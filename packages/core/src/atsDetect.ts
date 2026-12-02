@@ -5,14 +5,20 @@
  *  3. Every candidate is confirmed by calling its JSON endpoint.
  */
 import { z } from "zod";
-import { abJobsUrl, ghJobsUrl, lvJobsUrl } from "./adapters";
+import { abJobsUrl, ghJobsUrl, lvJobsUrl, srListUrl } from "./adapters";
 import { fetchText, politeFetch } from "./http";
+import { classifyLocation } from "./location";
 import { robotsAllowed } from "./robots";
 import { slugify } from "./text";
 import type { Ats, AtsConfig } from "./types";
 
 export type AtsCandidate = { ats: Ats; slug: string; config: AtsConfig; evidence: string };
-export type VerifiedAts = AtsCandidate & { jobCount: number; boardName?: string | null };
+export type VerifiedAts = AtsCandidate & {
+  jobCount: number;
+  /** Jobs located in India / remote-open-to-India (null when the ATS can't tell cheaply). */
+  indiaJobCount: number | null;
+  boardName?: string | null;
+};
 
 const PATTERNS: Array<{ ats: Ats; re: RegExp; build: (m: RegExpMatchArray) => { slug: string; config: AtsConfig } | null }> = [
   {
@@ -70,12 +76,35 @@ export function extractAtsCandidates(html: string, evidence = "html"): AtsCandid
 
 /* ------------------------------------------------------------ verification */
 
-const GhCount = z.object({ jobs: z.array(z.unknown()) });
+const GhCount = z.object({ jobs: z.array(z.object({ location: z.object({ name: z.string().nullish() }).nullish() })) });
 const GhBoardMeta = z.object({ name: z.string().nullish() });
-const LvCount = z.array(z.unknown());
-const AbCount = z.object({ jobs: z.array(z.unknown()) });
+const LvCount = z.array(
+  z.object({
+    country: z.string().nullish(),
+    workplaceType: z.string().nullish(),
+    categories: z.object({ location: z.string().nullish(), allLocations: z.array(z.string()).nullish() }).nullish(),
+  }),
+);
+const AbAddr = z.object({ postalAddress: z.object({ addressCountry: z.string().nullish(), addressLocality: z.string().nullish() }).nullish() }).nullish();
+const AbCount = z.object({
+  jobs: z.array(
+    z.object({
+      location: z.string().nullish(),
+      isRemote: z.boolean().nullish(),
+      address: AbAddr,
+      secondaryLocations: z.array(z.object({ location: z.string().nullish(), address: AbAddr })).nullish(),
+    }),
+  ),
+});
+
+const inIndia = (locations: Array<string | null | undefined>, extra: { countryCodes?: string[]; isRemote?: boolean } = {}) =>
+  classifyLocation({ locations: locations.filter((l): l is string => Boolean(l)), ...extra }).keep;
+const addrText = (a: z.infer<typeof AbAddr>) => [a?.postalAddress?.addressLocality, a?.postalAddress?.addressCountry].filter(Boolean).join(", ");
 const WdCount = z.object({ total: z.number().nullish(), jobPostings: z.array(z.unknown()).nullish() });
-const SrCount = z.object({ totalFound: z.number().nullish(), content: z.array(z.unknown()).nullish() });
+const SrCount = z.object({
+  totalFound: z.number().nullish(),
+  content: z.array(z.object({ company: z.object({ name: z.string().nullish() }).nullish() })).nullish(),
+});
 
 async function getJson(url: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}): Promise<unknown | null> {
   try {
@@ -97,15 +126,29 @@ export async function verifyCandidate(c: AtsCandidate): Promise<VerifiedAts | nu
       const d = GhCount.safeParse(await getJson(ghJobsUrl(c.slug).replace("?content=true", "")));
       if (!d.success) return null;
       const meta = GhBoardMeta.safeParse(await getJson(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.slug)}`));
-      return { ...c, jobCount: d.data.jobs.length, boardName: meta.success ? meta.data.name : null };
+      const india = d.data.jobs.filter((j) => inIndia([j.location?.name])).length;
+      return { ...c, jobCount: d.data.jobs.length, indiaJobCount: india, boardName: meta.success ? meta.data.name : null };
     }
     case "lever": {
       const d = LvCount.safeParse(await getJson(lvJobsUrl(c.slug, c.config.region)));
-      return d.success ? { ...c, jobCount: d.data.length } : null;
+      if (!d.success) return null;
+      const india = d.data.filter((j) =>
+        inIndia([...(j.categories?.allLocations ?? []), j.categories?.location], {
+          countryCodes: j.country ? [j.country.toUpperCase()] : [],
+          isRemote: j.workplaceType === "remote",
+        }),
+      ).length;
+      return { ...c, jobCount: d.data.length, indiaJobCount: india };
     }
     case "ashby": {
       const d = AbCount.safeParse(await getJson(abJobsUrl(c.slug)));
-      return d.success ? { ...c, jobCount: d.data.jobs.length } : null;
+      if (!d.success) return null;
+      const india = d.data.jobs.filter((j) =>
+        inIndia([j.location, addrText(j.address), ...(j.secondaryLocations ?? []).flatMap((x) => [x.location, addrText(x.address)])], {
+          isRemote: Boolean(j.isRemote),
+        }),
+      ).length;
+      return { ...c, jobCount: d.data.jobs.length, indiaJobCount: india };
     }
     case "workday": {
       const { host, tenant, site } = c.config;
@@ -117,11 +160,19 @@ export async function verifyCandidate(c: AtsCandidate): Promise<VerifiedAts | nu
           body: JSON.stringify({ appliedFacets: {}, limit: 1, offset: 0, searchText: "" }),
         }),
       );
-      return d.success && d.data.jobPostings ? { ...c, jobCount: d.data.total ?? d.data.jobPostings.length } : null;
+      return d.success && d.data.jobPostings ? { ...c, jobCount: d.data.total ?? d.data.jobPostings.length, indiaJobCount: null } : null;
     }
     case "smartrecruiters": {
-      const d = SrCount.safeParse(await getJson(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(c.slug)}/postings?limit=1`));
-      return d.success && d.data.content ? { ...c, jobCount: d.data.totalFound ?? 0 } : null;
+      // SmartRecruiters answers 200 + empty list for unknown companies, so require ≥1 posting.
+      const d = SrCount.safeParse(await getJson(srListUrl(c.slug).replace("limit=100", "limit=1")));
+      if (!d.success || !d.data.totalFound) return null;
+      const ind = SrCount.safeParse(await getJson(srListUrl(c.slug, 0, "in").replace("limit=100", "limit=1")));
+      return {
+        ...c,
+        jobCount: d.data.totalFound,
+        indiaJobCount: ind.success ? (ind.data.totalFound ?? 0) : null,
+        boardName: d.data.content?.[0]?.company?.name ?? null,
+      };
     }
     default:
       return null;
@@ -152,7 +203,14 @@ export function slugGuesses(name: string, domain?: string | null): string[] {
 
 /* ------------------------------------------------------------- detection */
 
-export type DetectInput = { name: string; domain?: string | null; careersUrl?: string | null; hint?: { ats: Ats; slug: string; config?: AtsConfig } | null };
+export type DetectInput = {
+  name: string;
+  domain?: string | null;
+  careersUrl?: string | null;
+  /** HQ country (ISO-2). Indian companies' guessed boards must show India jobs. */
+  hq?: string | null;
+  hint?: { ats: Ats; slug: string; config?: AtsConfig } | null;
+};
 export type DetectResult = { verified: VerifiedAts | null; tried: string[] };
 
 function careerPageUrls(input: DetectInput): string[] {
@@ -166,9 +224,21 @@ function careerPageUrls(input: DetectInput): string[] {
 }
 
 function rank(c: VerifiedAts): number {
-  // Prefer boards that actually have jobs; prefer JSON-friendly ATSs.
-  const order: Record<Ats, number> = { greenhouse: 5, ashby: 5, lever: 5, smartrecruiters: 3, workday: 2, other: 0 };
-  return (c.jobCount > 0 ? 100 : 0) + order[c.ats];
+  // Prefer boards with India jobs, then boards with any jobs, then JSON-friendly ATSs.
+  const order: Record<Ats, number> = { greenhouse: 5, ashby: 5, lever: 5, smartrecruiters: 4, workday: 2, other: 0 };
+  return ((c.indiaJobCount ?? 0) > 0 ? 10_000 + Math.min(c.indiaJobCount ?? 0, 999) : 0) + (c.jobCount > 0 ? 1000 : 0) + order[c.ats];
+}
+
+/**
+ * Accept rule for a verified candidate. Hints and careers-page links are trusted;
+ * slug guesses can collide with other companies ("clear", "pine", "navi"), so they must
+ * match the board name (when exposed) and, for Indian companies, actually list India jobs.
+ */
+export function acceptCandidate(v: VerifiedAts, input: Pick<DetectInput, "name" | "hq">): boolean {
+  if (v.evidence !== "guess") return true;
+  if (!nameMatches(v.boardName, input.name)) return false;
+  if (input.hq === "IN" && !(v.indiaJobCount && v.indiaJobCount > 0)) return false;
+  return v.jobCount > 0;
 }
 
 function nameMatches(boardName: string | null | undefined, name: string): boolean {
@@ -197,7 +267,7 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
 
   // 0. Hint from seed list.
   if (input.hint) await tryCandidates([{ ats: input.hint.ats, slug: input.hint.slug, config: input.hint.config ?? {}, evidence: "hint" }]);
-  if (verified.some((v) => v.jobCount > 0)) return { verified: best(verified), tried };
+  if (verified.some((v) => (v.indiaJobCount ?? v.jobCount) > 0)) return { verified: best(verified), tried };
 
   // 1. Careers pages.
   if (fetchPages) {
@@ -207,11 +277,11 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
           tried.push(`robots-disallowed ${url}`);
           continue;
         }
-        const page = await fetchText(url, { timeoutMs: 15_000 });
+        const page = await fetchText(url, { timeoutMs: 12_000, retries: 0 });
         if (!page) continue;
         const cands = extractAtsCandidates(`${page.url}\n${page.text}`, `page:${url}`);
         await tryCandidates(cands);
-        if (verified.some((v) => v.jobCount > 0)) break;
+        if (verified.some((v) => (v.indiaJobCount ?? v.jobCount) > 0)) break;
       } catch {
         tried.push(`fetch-failed ${url}`);
       }
@@ -223,13 +293,12 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
   if (guess) {
     const cands: AtsCandidate[] = [];
     for (const slug of slugGuesses(input.name, input.domain)) {
-      for (const ats of ["greenhouse", "lever", "ashby"] as const) cands.push({ ats, slug, config: {}, evidence: "guess" });
+      for (const ats of ["greenhouse", "lever", "ashby", "smartrecruiters"] as const) cands.push({ ats, slug, config: {}, evidence: "guess" });
     }
     await tryCandidates(cands);
   }
 
-  // Guessed greenhouse boards must carry a matching board name.
-  const filtered = verified.filter((v) => v.evidence !== "guess" || v.ats !== "greenhouse" || nameMatches(v.boardName, input.name));
+  const filtered = verified.filter((v) => acceptCandidate(v, input));
   return { verified: best(filtered), tried };
 }
 

@@ -33,6 +33,18 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
 
+  apps/worker:
+    dependencies:
+      '@job95/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@job95/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@neondatabase/serverless@1.2.2)(postgres@3.4.10)
+
   packages/core:
     dependencies:
       '@job95/db':

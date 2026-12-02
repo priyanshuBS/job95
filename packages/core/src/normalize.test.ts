@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractAtsCandidates, slugGuesses } from "./atsDetect";
+import { acceptCandidate, extractAtsCandidates, slugGuesses, type VerifiedAts } from "./atsDetect";
 import { enrichJob, withUtm } from "./enrich";
 import { bandFor, parseExperience } from "./experience";
 import { classifyLocation } from "./location";
@@ -237,6 +237,16 @@ describe("ats detection helpers", () => {
     expect(c).toEqual(
       expect.arrayContaining(["greenhouse:acme", "lever:beta-co", "ashby:Gamma", "greenhouse:groww", "workday:nvidia/NVIDIAExternalCareerSite"]),
     );
+  });
+  it("rejects colliding slug guesses", () => {
+    const v = (o: Partial<VerifiedAts>): VerifiedAts => ({ ats: "greenhouse", slug: "clear", config: {}, evidence: "guess", jobCount: 59, indiaJobCount: 0, boardName: "CLEAR", ...o });
+    // Indian company, guessed board has no India jobs → probably a different company
+    expect(acceptCandidate(v({}), { name: "Clear", hq: "IN" })).toBe(false);
+    expect(acceptCandidate(v({ indiaJobCount: 12 }), { name: "Clear", hq: "IN" })).toBe(true);
+    // Board name must match
+    expect(acceptCandidate(v({ boardName: "Pinecone Systems", slug: "pine" }), { name: "Acme", hq: "US" })).toBe(false);
+    // Hints and careers-page evidence are trusted
+    expect(acceptCandidate(v({ evidence: "hint" }), { name: "Clear", hq: "IN" })).toBe(true);
   });
   it("guesses slugs", () => {
     expect(slugGuesses("Acme Technologies Pvt Ltd", "acme.io")).toEqual(expect.arrayContaining(["acme", "acmetechnologiespvtltd"]));

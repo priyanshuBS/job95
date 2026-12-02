@@ -71,7 +71,7 @@ const COMPILED: Compiled[] = SKILL_DEFS.map(([name, ...aliases]) => {
 });
 
 /** Very short / ambiguous aliases that only count in the title or a skills-ish context. */
-const AMBIGUOUS = new Set(["Go", "R", "C", "REST", "Spring", "Express", "Node.js", "Swift", "Rust", "ARM", "Unity", "SAP", "Oracle", "Lambda", "Vault", "Excel", "HTTP", "DNS", "Git", "Ruby", "TypeScript", "JavaScript", "ML", "RAG", "Machine Learning", "Networking", "IAM", "ELK", "S3", "EC2"]);
+const AMBIGUOUS = new Set(["Go", "R", "C", "REST", "Spring", "Express", "Node.js", "Swift", "Rust", "ARM", "Unity", "SAP", "Oracle", "Lambda", "Vault", "Excel", "HTTP", "DNS", "Git", "Ruby", "TypeScript", "JavaScript", "ML", "RAG", "Machine Learning", "Networking", "IAM", "ELK", "S3", "EC2", "Stripe", "Shopify", "Workday", "Salesforce", "Cloudflare", "Vercel", "Heroku", "Statistics", "Agile"]);
 
 const SKILLS_CONTEXT = /(skills?|requirements?|qualifications?|experience\s+(with|in)|proficien|knowledge\s+of|familiar|expertise|tech\s*stack|stack|tools?|hands[\s-]?on|you\s+have|must\s+have|nice\s+to\s+have|what\s+you('|’)ll\s+need)/i;
 

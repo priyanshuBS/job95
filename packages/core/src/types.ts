@@ -18,6 +18,8 @@ export type RawJob = {
   department?: string | null;
   postedAt?: Date | null;
   salaryText?: string | null;
+  /** Adapter returned list data only (no description) — don't overwrite stored content. */
+  partial?: boolean;
 };
 
 export type AtsTarget = { ats: Ats; slug: string; config?: AtsConfig };
@@ -31,7 +33,12 @@ export type CompanyContext = {
   indiaPresence?: boolean;
 };
 
+export type FetchJobsOptions = {
+  /** External ids already in the DB — lets adapters skip expensive detail calls. */
+  knownIds?: Set<string>;
+};
+
 export type AtsAdapter = {
   ats: Ats;
-  fetchJobs(target: AtsTarget): Promise<RawJob[]>;
+  fetchJobs(target: AtsTarget, opts?: FetchJobsOptions): Promise<RawJob[]>;
 };

@@ -1,0 +1,2239 @@
+{
+  "_comment": "Seed companies that hire in India. ats/slug are GUESSES — discovery verifies every entry live; unverified ones are stored with active=false and retried. Fields: name, domain, type (startup|product|service|mnc), hq, ats?, slug?, careers_url?",
+  "companies": [
+    {
+      "name": "Groww",
+      "domain": "groww.in",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "greenhouse",
+      "slug": "groww",
+      "is_yc": true
+    },
+    {
+      "name": "CRED",
+      "domain": "cred.club",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "lever",
+      "slug": "cred"
+    },
+    {
+      "name": "Meesho",
+      "domain": "meesho.com",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "lever",
+      "slug": "meesho",
+      "is_yc": true
+    },
+    {
+      "name": "Zeta",
+      "domain": "zeta.tech",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "lever",
+      "slug": "zeta"
+    },
+    {
+      "name": "Paytm",
+      "domain": "paytm.com",
+      "type": "product",
+      "hq": "IN",
+      "ats": "lever",
+      "slug": "paytm"
+    },
+    {
+      "name": "Sarvam AI",
+      "domain": "sarvam.ai",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "ashby",
+      "slug": "sarvam"
+    },
+    {
+      "name": "Razorpay",
+      "domain": "razorpay.com",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true,
+      "ats": "greenhouse",
+      "slug": "razorpaysoftwareprivatelimited"
+    },
+    {
+      "name": "PhonePe",
+      "domain": "phonepe.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Swiggy",
+      "domain": "swiggy.com",
+      "type": "product",
+      "hq": "IN",
+      "ats": "smartrecruiters",
+      "slug": "swiggy"
+    },
+    {
+      "name": "Zepto",
+      "domain": "zeptonow.com",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true
+    },
+    {
+      "name": "Rapido",
+      "domain": "rapido.bike",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Urban Company",
+      "domain": "urbancompany.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Cars24",
+      "domain": "cars24.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Spinny",
+      "domain": "spinny.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "ShareChat",
+      "domain": "sharechat.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "InMobi",
+      "domain": "inmobi.com",
+      "type": "product",
+      "hq": "IN",
+      "ats": "greenhouse",
+      "slug": "inmobi"
+    },
+    {
+      "name": "Glance",
+      "domain": "glance.com",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "greenhouse",
+      "slug": "glance"
+    },
+    {
+      "name": "Dream Sports",
+      "domain": "dreamsports.group",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Games24x7",
+      "domain": "games24x7.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Nykaa",
+      "domain": "nykaa.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "BharatPe",
+      "domain": "bharatpe.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "slice",
+      "domain": "sliceit.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Jupiter",
+      "domain": "jupiter.money",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Fi Money",
+      "domain": "fi.money",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Jar",
+      "domain": "myjar.app",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "smallcase",
+      "domain": "smallcase.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Upstox",
+      "domain": "upstox.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "INDmoney",
+      "domain": "indmoney.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "CoinDCX",
+      "domain": "coindcx.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "CoinSwitch",
+      "domain": "coinswitch.co",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Polygon Labs",
+      "domain": "polygon.technology",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Unacademy",
+      "domain": "unacademy.com",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "smartrecruiters",
+      "slug": "unacademy"
+    },
+    {
+      "name": "upGrad",
+      "domain": "upgrad.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "PhysicsWallah",
+      "domain": "pw.live",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Vedantu",
+      "domain": "vedantu.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Eruditus",
+      "domain": "eruditus.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Scaler",
+      "domain": "scaler.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Freshworks",
+      "domain": "freshworks.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "smartrecruiters",
+      "slug": "Freshworks"
+    },
+    {
+      "name": "Chargebee",
+      "domain": "chargebee.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "BrowserStack",
+      "domain": "browserstack.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Postman",
+      "domain": "postman.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Hasura",
+      "domain": "hasura.io",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Druva",
+      "domain": "druva.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "druva"
+    },
+    {
+      "name": "Icertis",
+      "domain": "icertis.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Innovaccer",
+      "domain": "innovaccer.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Mindtickle",
+      "domain": "mindtickle.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "mindtickle"
+    },
+    {
+      "name": "Whatfix",
+      "domain": "whatfix.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Darwinbox",
+      "domain": "darwinbox.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "LeadSquared",
+      "domain": "leadsquared.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "MoEngage",
+      "domain": "moengage.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "CleverTap",
+      "domain": "clevertap.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "WebEngage",
+      "domain": "webengage.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Netcore Cloud",
+      "domain": "netcorecloud.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Exotel",
+      "domain": "exotel.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Gupshup",
+      "domain": "gupshup.io",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Yellow.ai",
+      "domain": "yellow.ai",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Observe.AI",
+      "domain": "observe.ai",
+      "type": "startup",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "observeai"
+    },
+    {
+      "name": "Uniphore",
+      "domain": "uniphore.com",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Sprinklr",
+      "domain": "sprinklr.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Capillary Technologies",
+      "domain": "capillarytech.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Zenoti",
+      "domain": "zenoti.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "zenoti"
+    },
+    {
+      "name": "HighRadius",
+      "domain": "highradius.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "highradius"
+    },
+    {
+      "name": "Amagi",
+      "domain": "amagi.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "BlackBuck",
+      "domain": "blackbuck.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Delhivery",
+      "domain": "delhivery.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Shiprocket",
+      "domain": "shiprocket.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Udaan",
+      "domain": "udaan.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "OfBusiness",
+      "domain": "ofbusiness.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Zetwerk",
+      "domain": "zetwerk.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Licious",
+      "domain": "licious.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Lenskart",
+      "domain": "lenskart.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "PharmEasy",
+      "domain": "pharmeasy.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Practo",
+      "domain": "practo.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "HealthifyMe",
+      "domain": "healthifyme.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Cult.fit",
+      "domain": "cult.fit",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Acko",
+      "domain": "acko.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Go Digit",
+      "domain": "godigit.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "PolicyBazaar",
+      "domain": "policybazaar.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Navi",
+      "domain": "navi.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Khatabook",
+      "domain": "khatabook.com",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true
+    },
+    {
+      "name": "OkCredit",
+      "domain": "okcredit.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Juspay",
+      "domain": "juspay.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Setu",
+      "domain": "setu.co",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Perfios",
+      "domain": "perfios.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "M2P Fintech",
+      "domain": "m2pfintech.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Open Financial Technologies",
+      "domain": "open.money",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Cashfree Payments",
+      "domain": "cashfree.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "PayU",
+      "domain": "payu.in",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Pine Labs",
+      "domain": "pinelabs.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "MobiKwik",
+      "domain": "mobikwik.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Rupeek",
+      "domain": "rupeek.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "apna",
+      "domain": "apna.co",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Pocket FM",
+      "domain": "pocketfm.com",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "lever",
+      "slug": "pocketfm"
+    },
+    {
+      "name": "Kuku FM",
+      "domain": "kukufm.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Classplus",
+      "domain": "classplusapp.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Teachmint",
+      "domain": "teachmint.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Leap Scholar",
+      "domain": "leapscholar.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Cuemath",
+      "domain": "cuemath.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Testbook",
+      "domain": "testbook.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Atlan",
+      "domain": "atlan.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "atlan"
+    },
+    {
+      "name": "Rocketlane",
+      "domain": "rocketlane.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Sprinto",
+      "domain": "sprinto.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Zluri",
+      "domain": "zluri.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "SpotDraft",
+      "domain": "spotdraft.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "spotdraft"
+    },
+    {
+      "name": "Plivo",
+      "domain": "plivo.com",
+      "type": "product",
+      "hq": "US",
+      "is_yc": true
+    },
+    {
+      "name": "Ather Energy",
+      "domain": "atherenergy.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Quizizz",
+      "domain": "quizizz.com",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Hevo Data",
+      "domain": "hevodata.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "hevodata"
+    },
+    {
+      "name": "Fyle",
+      "domain": "fylehq.com",
+      "type": "startup",
+      "hq": "US",
+      "is_yc": true
+    },
+    {
+      "name": "Park+",
+      "domain": "parkplus.io",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Truecaller",
+      "domain": "truecaller.com",
+      "type": "product",
+      "hq": "SE",
+      "ats": "greenhouse",
+      "slug": "truecaller"
+    },
+    {
+      "name": "Wingify",
+      "domain": "wingify.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "NoBroker",
+      "domain": "nobroker.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Livspace",
+      "domain": "livspace.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Purplle",
+      "domain": "purplle.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "ixigo",
+      "domain": "ixigo.com",
+      "type": "product",
+      "hq": "IN",
+      "ats": "smartrecruiters",
+      "slug": "ixigo"
+    },
+    {
+      "name": "MakeMyTrip",
+      "domain": "makemytrip.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Cleartrip",
+      "domain": "cleartrip.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Clear",
+      "domain": "cleartax.in",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true
+    },
+    {
+      "name": "Kredivo",
+      "domain": "kredivo.com",
+      "type": "startup",
+      "hq": "ID"
+    },
+    {
+      "name": "FamPay",
+      "domain": "fampay.in",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true,
+      "ats": "lever",
+      "slug": "fampay"
+    },
+    {
+      "name": "Seekho",
+      "domain": "seekho.ai",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Tartan",
+      "domain": "tartanhq.com",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true
+    },
+    {
+      "name": "Ultrahuman",
+      "domain": "ultrahuman.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Zomato",
+      "domain": "zomato.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Blinkit",
+      "domain": "blinkit.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Flipkart",
+      "domain": "flipkart.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Myntra",
+      "domain": "myntra.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Ola",
+      "domain": "olacabs.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Krutrim",
+      "domain": "olakrutrim.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "MPL",
+      "domain": "mpl.live",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Rippling",
+      "domain": "rippling.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Deel",
+      "domain": "deel.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Stripe",
+      "domain": "stripe.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "stripe"
+    },
+    {
+      "name": "Databricks",
+      "domain": "databricks.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "databricks"
+    },
+    {
+      "name": "Cloudflare",
+      "domain": "cloudflare.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "cloudflare"
+    },
+    {
+      "name": "Rubrik",
+      "domain": "rubrik.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "rubrik"
+    },
+    {
+      "name": "Palantir",
+      "domain": "palantir.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "palantir"
+    },
+    {
+      "name": "OpenAI",
+      "domain": "openai.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "openai"
+    },
+    {
+      "name": "Notion",
+      "domain": "notion.so",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "notion"
+    },
+    {
+      "name": "Ramp",
+      "domain": "ramp.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "ramp"
+    },
+    {
+      "name": "Linear",
+      "domain": "linear.app",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "linear"
+    },
+    {
+      "name": "Airbnb",
+      "domain": "airbnb.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "airbnb"
+    },
+    {
+      "name": "Dropbox",
+      "domain": "dropbox.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "dropbox"
+    },
+    {
+      "name": "Pinterest",
+      "domain": "pinterest.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "pinterest"
+    },
+    {
+      "name": "Reddit",
+      "domain": "reddit.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "reddit"
+    },
+    {
+      "name": "Discord",
+      "domain": "discord.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "discord"
+    },
+    {
+      "name": "Figma",
+      "domain": "figma.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "figma"
+    },
+    {
+      "name": "GitLab",
+      "domain": "gitlab.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "gitlab"
+    },
+    {
+      "name": "MongoDB",
+      "domain": "mongodb.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "mongodb"
+    },
+    {
+      "name": "Elastic",
+      "domain": "elastic.co",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "elastic"
+    },
+    {
+      "name": "Okta",
+      "domain": "okta.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "okta"
+    },
+    {
+      "name": "Twilio",
+      "domain": "twilio.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "twilio"
+    },
+    {
+      "name": "Datadog",
+      "domain": "datadoghq.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "datadog"
+    },
+    {
+      "name": "Coinbase",
+      "domain": "coinbase.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "coinbase"
+    },
+    {
+      "name": "Samsara",
+      "domain": "samsara.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "samsara"
+    },
+    {
+      "name": "Instacart",
+      "domain": "instacart.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "instacart"
+    },
+    {
+      "name": "Gusto",
+      "domain": "gusto.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "gusto"
+    },
+    {
+      "name": "Brex",
+      "domain": "brex.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "brex"
+    },
+    {
+      "name": "Affirm",
+      "domain": "affirm.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "affirm"
+    },
+    {
+      "name": "Toast",
+      "domain": "toasttab.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "toast"
+    },
+    {
+      "name": "Asana",
+      "domain": "asana.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "asana"
+    },
+    {
+      "name": "Airtable",
+      "domain": "airtable.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "airtable"
+    },
+    {
+      "name": "Intercom",
+      "domain": "intercom.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "intercom"
+    },
+    {
+      "name": "Zscaler",
+      "domain": "zscaler.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "zscaler"
+    },
+    {
+      "name": "Pure Storage",
+      "domain": "purestorage.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "purestorage"
+    },
+    {
+      "name": "Nutanix",
+      "domain": "nutanix.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Confluent",
+      "domain": "confluent.io",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "HashiCorp",
+      "domain": "hashicorp.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "New Relic",
+      "domain": "newrelic.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "newrelic"
+    },
+    {
+      "name": "PagerDuty",
+      "domain": "pagerduty.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Grafana Labs",
+      "domain": "grafana.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "grafanalabs"
+    },
+    {
+      "name": "Vercel",
+      "domain": "vercel.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "vercel"
+    },
+    {
+      "name": "Canonical",
+      "domain": "canonical.com",
+      "type": "product",
+      "hq": "GB",
+      "ats": "greenhouse",
+      "slug": "canonical"
+    },
+    {
+      "name": "Remote",
+      "domain": "remote.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Automattic",
+      "domain": "automattic.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "DigitalOcean",
+      "domain": "digitalocean.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Supabase",
+      "domain": "supabase.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "supabase"
+    },
+    {
+      "name": "Sentry",
+      "domain": "sentry.io",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Docker",
+      "domain": "docker.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Agoda",
+      "domain": "agoda.com",
+      "type": "product",
+      "hq": "SG",
+      "ats": "greenhouse",
+      "slug": "agoda"
+    },
+    {
+      "name": "Booking.com",
+      "domain": "booking.com",
+      "type": "product",
+      "hq": "NL"
+    },
+    {
+      "name": "Expedia Group",
+      "domain": "expediagroup.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Wise",
+      "domain": "wise.com",
+      "type": "product",
+      "hq": "GB",
+      "ats": "smartrecruiters",
+      "slug": "wise"
+    },
+    {
+      "name": "Revolut",
+      "domain": "revolut.com",
+      "type": "product",
+      "hq": "GB"
+    },
+    {
+      "name": "Thoughtworks",
+      "domain": "thoughtworks.com",
+      "type": "service",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "thoughtworks"
+    },
+    {
+      "name": "ZS Associates",
+      "domain": "zs.com",
+      "type": "service",
+      "hq": "US"
+    },
+    {
+      "name": "Tredence",
+      "domain": "tredence.com",
+      "type": "service",
+      "hq": "US"
+    },
+    {
+      "name": "Fractal Analytics",
+      "domain": "fractal.ai",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Tiger Analytics",
+      "domain": "tigeranalytics.com",
+      "type": "service",
+      "hq": "US"
+    },
+    {
+      "name": "Sigmoid",
+      "domain": "sigmoid.com",
+      "type": "service",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "sigmoid"
+    },
+    {
+      "name": "LatentView Analytics",
+      "domain": "latentview.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Nagarro",
+      "domain": "nagarro.com",
+      "type": "service",
+      "hq": "DE"
+    },
+    {
+      "name": "Publicis Sapient",
+      "domain": "publicissapient.com",
+      "type": "service",
+      "hq": "US"
+    },
+    {
+      "name": "EPAM Systems",
+      "domain": "epam.com",
+      "type": "service",
+      "hq": "US"
+    },
+    {
+      "name": "Globant",
+      "domain": "globant.com",
+      "type": "service",
+      "hq": "LU"
+    },
+    {
+      "name": "Persistent Systems",
+      "domain": "persistent.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Mphasis",
+      "domain": "mphasis.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Coforge",
+      "domain": "coforge.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Zensar",
+      "domain": "zensar.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Hexaware",
+      "domain": "hexaware.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Birlasoft",
+      "domain": "birlasoft.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Atlassian",
+      "domain": "atlassian.com",
+      "type": "mnc",
+      "hq": "AU"
+    },
+    {
+      "name": "Uber",
+      "domain": "uber.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Intuit",
+      "domain": "intuit.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Salesforce",
+      "domain": "salesforce.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "salesforce/External_Career_Site",
+      "config": {
+        "host": "salesforce.wd12.myworkdayjobs.com",
+        "tenant": "salesforce",
+        "site": "External_Career_Site"
+      }
+    },
+    {
+      "name": "NVIDIA",
+      "domain": "nvidia.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "nvidia/NVIDIAExternalCareerSite",
+      "config": {
+        "host": "nvidia.wd5.myworkdayjobs.com",
+        "tenant": "nvidia",
+        "site": "NVIDIAExternalCareerSite"
+      }
+    },
+    {
+      "name": "Walmart Global Tech",
+      "domain": "walmart.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "walmart/WalmartExternal",
+      "config": {
+        "host": "walmart.wd5.myworkdayjobs.com",
+        "tenant": "walmart",
+        "site": "WalmartExternal"
+      }
+    },
+    {
+      "name": "Adobe",
+      "domain": "adobe.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Visa",
+      "domain": "visa.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Arm",
+      "domain": "arm.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "Qualcomm",
+      "domain": "qualcomm.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Intel",
+      "domain": "intel.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "AMD",
+      "domain": "amd.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "PayPal",
+      "domain": "paypal.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Mastercard",
+      "domain": "mastercard.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Goldman Sachs",
+      "domain": "goldmansachs.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Target",
+      "domain": "target.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Booking Holdings",
+      "domain": "bookingholdings.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Sabre",
+      "domain": "sabre.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "ServiceNow",
+      "domain": "servicenow.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "smartrecruiters",
+      "slug": "ServiceNow"
+    },
+    {
+      "name": "Workday",
+      "domain": "workday.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Zoom",
+      "domain": "zoom.us",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Snowflake",
+      "domain": "snowflake.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "snowflake"
+    },
+    {
+      "name": "Hubspot",
+      "domain": "hubspot.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Unity",
+      "domain": "unity.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Lyft",
+      "domain": "lyft.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "lyft"
+    },
+    {
+      "name": "DoorDash",
+      "domain": "doordash.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "doordash"
+    },
+    {
+      "name": "Robinhood",
+      "domain": "robinhood.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "robinhood"
+    },
+    {
+      "name": "Chime",
+      "domain": "chime.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "chime"
+    },
+    {
+      "name": "Anthropic",
+      "domain": "anthropic.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "anthropic"
+    },
+    {
+      "name": "Scale AI",
+      "domain": "scale.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "scaleai"
+    },
+    {
+      "name": "Mixpanel",
+      "domain": "mixpanel.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "mixpanel"
+    },
+    {
+      "name": "Amplitude",
+      "domain": "amplitude.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "amplitude"
+    },
+    {
+      "name": "Braze",
+      "domain": "braze.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "braze"
+    },
+    {
+      "name": "Celonis",
+      "domain": "celonis.com",
+      "type": "product",
+      "hq": "DE",
+      "ats": "greenhouse",
+      "slug": "celonis"
+    },
+    {
+      "name": "Contentstack",
+      "domain": "contentstack.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "contentstack"
+    },
+    {
+      "name": "Harness",
+      "domain": "harness.io",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Zeta Global",
+      "domain": "zetaglobal.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Cohesity",
+      "domain": "cohesity.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Couchbase",
+      "domain": "couchbase.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Dremio",
+      "domain": "dremio.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Fivetran",
+      "domain": "fivetran.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "fivetran"
+    },
+    {
+      "name": "Hightouch",
+      "domain": "hightouch.com",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Algolia",
+      "domain": "algolia.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Miro",
+      "domain": "miro.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "realtimeboardglobal"
+    },
+    {
+      "name": "Klarna",
+      "domain": "klarna.com",
+      "type": "product",
+      "hq": "SE"
+    },
+    {
+      "name": "Checkout.com",
+      "domain": "checkout.com",
+      "type": "product",
+      "hq": "GB"
+    },
+    {
+      "name": "Coursera",
+      "domain": "coursera.org",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "coursera"
+    },
+    {
+      "name": "Udemy",
+      "domain": "udemy.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Duolingo",
+      "domain": "duolingo.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "duolingo"
+    },
+    {
+      "name": "Grammarly",
+      "domain": "grammarly.com",
+      "type": "product",
+      "hq": "US"
+    },
+    {
+      "name": "Canva",
+      "domain": "canva.com",
+      "type": "product",
+      "hq": "AU"
+    },
+    {
+      "name": "Freshtohome",
+      "domain": "freshtohome.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Jumbotail",
+      "domain": "jumbotail.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Signzy",
+      "domain": "signzy.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Leena AI",
+      "domain": "leena.ai",
+      "type": "startup",
+      "hq": "US",
+      "is_yc": true
+    },
+    {
+      "name": "Haptik",
+      "domain": "haptik.ai",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Gojek",
+      "domain": "gojek.com",
+      "type": "product",
+      "hq": "ID"
+    },
+    {
+      "name": "Grab",
+      "domain": "grab.com",
+      "type": "product",
+      "hq": "SG",
+      "ats": "smartrecruiters",
+      "slug": "grab"
+    },
+    {
+      "name": "Ninjacart",
+      "domain": "ninjacart.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "DeHaat",
+      "domain": "agrevolution.in",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Mamaearth",
+      "domain": "honasa.in",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "boAt",
+      "domain": "boat-lifestyle.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Pepperfry",
+      "domain": "pepperfry.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "FirstCry",
+      "domain": "firstcry.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Snapdeal",
+      "domain": "snapdeal.com",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "redBus",
+      "domain": "redbus.in",
+      "type": "product",
+      "hq": "IN"
+    },
+    {
+      "name": "Instamojo",
+      "domain": "instamojo.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Eloelo",
+      "domain": "eloelo.app",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Spry",
+      "domain": "sprytherapy.com",
+      "type": "startup",
+      "hq": "US",
+      "is_yc": true
+    },
+    {
+      "name": "Rupifi",
+      "domain": "rupifi.com",
+      "type": "startup",
+      "hq": "IN"
+    },
+    {
+      "name": "Kenko Health",
+      "domain": "kenkohealth.in",
+      "type": "startup",
+      "hq": "IN",
+      "is_yc": true
+    },
+    {
+      "name": "Docsumo",
+      "domain": "docsumo.com",
+      "type": "startup",
+      "hq": "US"
+    },
+    {
+      "name": "Mindtree",
+      "domain": "ltimindtree.com",
+      "type": "service",
+      "hq": "IN"
+    },
+    {
+      "name": "Tekion",
+      "domain": "tekion.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "tekion"
+    },
+    {
+      "name": "Cisco",
+      "domain": "cisco.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Bosch",
+      "domain": "bosch.com",
+      "type": "mnc",
+      "hq": "DE",
+      "ats": "smartrecruiters",
+      "slug": "BoschGroup"
+    },
+    {
+      "name": "Continental",
+      "domain": "continental.com",
+      "type": "mnc",
+      "hq": "DE",
+      "ats": "smartrecruiters",
+      "slug": "Continental"
+    },
+    {
+      "name": "Anaplan",
+      "domain": "anaplan.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "anaplan"
+    },
+    {
+      "name": "Tide",
+      "domain": "tide.co",
+      "type": "product",
+      "hq": "GB",
+      "ats": "greenhouse",
+      "slug": "tide"
+    },
+    {
+      "name": "OneTrust",
+      "domain": "onetrust.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "onetrust"
+    },
+    {
+      "name": "PubMatic",
+      "domain": "pubmatic.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "pubmatic"
+    },
+    {
+      "name": "Smartsheet",
+      "domain": "smartsheet.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "smartsheet"
+    },
+    {
+      "name": "HackerRank",
+      "domain": "hackerrank.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "hackerrank"
+    },
+    {
+      "name": "JumpCloud",
+      "domain": "jumpcloud.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "jumpcloud"
+    },
+    {
+      "name": "Netskope",
+      "domain": "netskope.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "netskope"
+    },
+    {
+      "name": "Zinnia",
+      "domain": "zinnia.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "zinnia"
+    },
+    {
+      "name": "Nium",
+      "domain": "nium.com",
+      "type": "startup",
+      "hq": "SG",
+      "ats": "lever",
+      "slug": "nium"
+    },
+    {
+      "name": "Airwallex",
+      "domain": "airwallex.com",
+      "type": "startup",
+      "hq": "AU",
+      "ats": "ashby",
+      "slug": "airwallex"
+    },
+    {
+      "name": "Sumo Logic",
+      "domain": "sumologic.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "sumologic"
+    },
+    {
+      "name": "Entrata",
+      "domain": "entrata.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "entrata"
+    },
+    {
+      "name": "Tower Research Capital",
+      "domain": "tower-research.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "towerresearchcapital"
+    },
+    {
+      "name": "ChargePoint",
+      "domain": "chargepoint.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "chargepoint"
+    },
+    {
+      "name": "Commvault",
+      "domain": "commvault.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "commvault"
+    },
+    {
+      "name": "Zuora",
+      "domain": "zuora.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "zuora"
+    },
+    {
+      "name": "Headout",
+      "domain": "headout.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "headout"
+    },
+    {
+      "name": "Oportun",
+      "domain": "oportun.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "oportun"
+    },
+    {
+      "name": "Tala",
+      "domain": "tala.co",
+      "type": "startup",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "tala"
+    },
+    {
+      "name": "YugabyteDB",
+      "domain": "yugabyte.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "yugabyte"
+    },
+    {
+      "name": "Gainsight",
+      "domain": "gainsight.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "gainsight"
+    },
+    {
+      "name": "Payoneer",
+      "domain": "payoneer.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "payoneer"
+    },
+    {
+      "name": "Bureau",
+      "domain": "bureau.id",
+      "type": "startup",
+      "hq": "IN",
+      "ats": "ashby",
+      "slug": "bureau"
+    },
+    {
+      "name": "IMC Trading",
+      "domain": "imc.com",
+      "type": "product",
+      "hq": "NL",
+      "ats": "greenhouse",
+      "slug": "imc"
+    },
+    {
+      "name": "BitGo",
+      "domain": "bitgo.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "bitgo"
+    },
+    {
+      "name": "Turing",
+      "domain": "turing.com",
+      "type": "startup",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "turing"
+    },
+    {
+      "name": "NICE",
+      "domain": "nice.com",
+      "type": "product",
+      "hq": "IL",
+      "ats": "greenhouse",
+      "slug": "nice"
+    },
+    {
+      "name": "Squarepoint Capital",
+      "domain": "squarepoint-capital.com",
+      "type": "product",
+      "hq": "GB",
+      "ats": "greenhouse",
+      "slug": "squarepointcapital"
+    },
+    {
+      "name": "Five9",
+      "domain": "five9.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "five9"
+    },
+    {
+      "name": "Appian",
+      "domain": "appian.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "appian"
+    },
+    {
+      "name": "ZoomInfo",
+      "domain": "zoominfo.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "zoominfo"
+    },
+    {
+      "name": "Graviton Research Capital",
+      "domain": "gravitontrading.com",
+      "type": "product",
+      "hq": "IN",
+      "ats": "greenhouse",
+      "slug": "gravitonresearchcapital"
+    },
+    {
+      "name": "SolarWinds",
+      "domain": "solarwinds.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "solarwinds"
+    },
+    {
+      "name": "6sense",
+      "domain": "6sense.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "6sense"
+    },
+    {
+      "name": "Coupa",
+      "domain": "coupa.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "coupa"
+    },
+    {
+      "name": "Vonage",
+      "domain": "vonage.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "vonage"
+    },
+    {
+      "name": "Ivalua",
+      "domain": "ivalua.com",
+      "type": "product",
+      "hq": "FR",
+      "ats": "greenhouse",
+      "slug": "ivalua"
+    },
+    {
+      "name": "Conga",
+      "domain": "conga.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "conga"
+    },
+    {
+      "name": "WorldQuant",
+      "domain": "worldquant.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "worldquant"
+    },
+    {
+      "name": "Showpad",
+      "domain": "showpad.com",
+      "type": "product",
+      "hq": "BE",
+      "ats": "greenhouse",
+      "slug": "showpad"
+    },
+    {
+      "name": "Yext",
+      "domain": "yext.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "greenhouse",
+      "slug": "yext"
+    },
+    {
+      "name": "Verint",
+      "domain": "verint.com",
+      "type": "product",
+      "hq": "US",
+      "ats": "ashby",
+      "slug": "verint"
+    },
+    {
+      "name": "Outreach",
+      "domain": "outreach.io",
+      "type": "product",
+      "hq": "US",
+      "ats": "lever",
+      "slug": "outreach"
+    }
+  ]
+}
