@@ -6,10 +6,10 @@ Job95 automatically finds fresh job openings at tech, startup, product, MNC, Y C
 recently-funded companies hiring in India, straight from the employers' own hiring systems (ATS feeds),
 several times a day. Every job links to the employer's own apply page.
 
-Delivered through a website and a Telegram bot + channel. Fully automatic — no admin approval of companies or jobs.
+Delivered through a **website** and a **Telegram bot + channel**. Fully automatic: no admin approval of companies or jobs.
 
-> Status: **Phase 1 (core pipeline)** complete. Telegram (Phase 2), website (Phase 3), discovery & signals
-> (Phase 4) and hardening (Phase 5) follow.
+> Status: Phase 1 (core pipeline), Phase 2 (Telegram) and Phase 3 (website) are built.
+> Phase 4 (discovery & signals) and Phase 5 (hardening) follow.
 
 ---
 
@@ -17,43 +17,51 @@ Delivered through a website and a Telegram bot + channel. Fully automatic — no
 
 ```
 job95/
-  apps/worker/          crawl / discover / seed scripts (run by GitHub Actions cron)
+  apps/web/             Next.js site + /api/telegram webhook + /api/jobs + /api/health (Vercel)
+  apps/worker/          crawl / notify / discover / seed scripts (GitHub Actions cron)
   packages/db/          Drizzle schema, migrations, Neon clients (postgres-js + neon-http)
-  packages/core/        ATS adapters, normalizers, classifiers, scam filter, ATS detector
+  packages/core/        ATS adapters, normalizers, classifiers, scam filter, ATS detector, Telegram formatting
+  packages/bot/         grammY bot (commands, setup flow), filter matching, rate-limited sender
   data/seed-companies.json   starting company list (every entry is verified live)
+  .github/workflows/    crawl-jobs (every 4h), discover (2x/day), ci
 ```
 
 ## Requirements
 
-- Node 20+ and pnpm 9+
-- A [Neon](https://neon.tech) Postgres database (free tier is enough)
+- Node 20+ and pnpm (the repo pins `pnpm@12.21.0` via `packageManager`)
+- A [Neon](https://neon.tech) Postgres database (free tier)
+- A Telegram bot from [@BotFather](https://t.me/BotFather) and a public channel with the bot as admin
 
-## Setup
+## Local setup
 
 ```bash
 pnpm install
-cp .env.example .env        # fill in DATABASE_URL and DATABASE_URL_UNPOOLED
-pnpm db:migrate             # creates tables, indexes and the search trigger on Neon
-pnpm --filter worker seed   # loads data/seed-companies.json and verifies each company's ATS live
-pnpm --filter worker crawl  # pulls jobs from every verified company
-pnpm --filter worker stats  # quick summary of what's in the DB
+cp .env.example .env              # fill in values (see below)
+pnpm db:migrate                   # tables, indexes, search trigger
+pnpm --filter worker seed         # load + verify data/seed-companies.json
+pnpm --filter worker crawl        # pull jobs from every verified company
+pnpm --filter worker notify -- --dry-run   # preview channel posts / alerts without sending
+pnpm bot:dev                      # run the Telegram bot locally (long polling)
+pnpm --filter web dev             # website on http://localhost:3000
 ```
 
 ### Environment variables
 
-| Variable | Required | Purpose |
+| Variable | Where | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes | Neon **pooled** connection string (host contains `-pooler`). Used by the app and worker. |
-| `DATABASE_URL_UNPOOLED` | yes | Neon **direct** connection string. Used for migrations. |
-| `TELEGRAM_BOT_TOKEN` | Phase 2 | From @BotFather. |
-| `TELEGRAM_CHANNEL_ID` | Phase 2 | `@channelname` or `-100…` id. The bot must be a channel admin. |
-| `TELEGRAM_WEBHOOK_SECRET` | Phase 2 | Random string; verifies Telegram webhook calls. |
-| `ADMIN_TELEGRAM_ID` | Phase 2 | Your numeric Telegram id (for `/stats` and failure alerts). |
-| `SITE_URL` | Phase 3 | e.g. `https://job95.in`. Also used in the crawler User-Agent. |
-| `CRON_SECRET` | Phase 3 | Protects `/api/cron/*` routes. |
-| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | optional | LLM enrichment; only used when `LLM_ENABLED=true`. |
+| `DATABASE_URL` | worker, web, GH Actions | Neon **pooled** connection string (host contains `-pooler`). |
+| `DATABASE_URL_UNPOOLED` | local | Neon **direct** connection, used for migrations. |
+| `TELEGRAM_BOT_TOKEN` | worker, web, GH Actions | From @BotFather. |
+| `TELEGRAM_CHANNEL_ID` | worker, web, GH Actions | `@channelname` (or `-100…` id). The bot must be a channel admin with *Post Messages*. |
+| `TELEGRAM_WEBHOOK_SECRET` | web | Random string; Telegram sends it in `X-Telegram-Bot-Api-Secret-Token`. |
+| `ADMIN_TELEGRAM_ID` | worker, web, GH Actions | Your numeric Telegram id (`/stats`, failure alerts). |
+| `TELEGRAM_BOT_USERNAME` | web (optional) | Defaults to `Job95AlertsBot`; used for "Join on Telegram" links. |
+| `SITE_URL` | web, worker, GH Actions | e.g. `https://job95.in`. Used for links, canonical URLs, sitemap, crawler User-Agent. |
+| `CRON_SECRET` | web | Protects `/api/cron/*` routes (if used). |
+| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `LLM_ENABLED` | optional | LLM enrichment, off by default. |
 | `CRAWL_CONCURRENCY` | optional | Companies crawled in parallel (default 5). |
-| `USD_TO_INR` | optional | Conversion rate for USD salaries (default 88). |
+| `CHANNEL_MAX_POSTS` | optional | Channel posts per run (default 40); the rest go into one "+N more" post. |
+| `USD_TO_INR` | optional | Conversion rate (default 88). |
 
 `.env` is gitignored. Never commit it.
 
@@ -61,49 +69,72 @@ pnpm --filter worker stats  # quick summary of what's in the DB
 
 | Command | What it does |
 |---|---|
-| `pnpm typecheck` | TypeScript across all packages |
-| `pnpm lint` | ESLint |
-| `pnpm test` | Vitest unit tests (normalizers, classifiers, scam filter, detector helpers) |
-| `pnpm db:generate` | Generate a new migration after editing `packages/db/src/schema.ts` |
-| `pnpm db:migrate` | Apply migrations (uses `DATABASE_URL_UNPOOLED`) |
-| `pnpm --filter worker seed [-- --all]` | Verify seed companies (`--all` re-verifies already-verified ones) |
+| `pnpm typecheck` / `pnpm lint` / `pnpm test` | TypeScript, ESLint, Vitest |
+| `pnpm db:generate` / `pnpm db:migrate` | New migration after editing the schema / apply migrations |
+| `pnpm --filter worker seed [-- --all]` | Verify seed companies (`--all` re-verifies verified ones too) |
 | `pnpm --filter worker crawl [-- --company=<slug>]` | Crawl all (or one) companies |
-| `pnpm --filter worker discover` | Discovery run (Phase 1: retries unverified seed companies) |
-| `pnpm --filter worker stats [-- --sample=<company-slug>\|all]` | DB summary |
+| `pnpm --filter worker notify [-- --dry-run] [--channel-limit=N] [--skip-channel] [--skip-alerts]` | Channel posts + subscriber alerts |
+| `pnpm --filter worker discover` | Discovery run |
+| `pnpm --filter worker stats [-- --sample=<slug>\|all]` | DB summary |
+| `pnpm bot:dev` | Bot with long polling (removes the webhook; run `telegram:set-webhook` again afterwards) |
+| `pnpm telegram:set-webhook [-- --info]` | Register `SITE_URL/api/telegram` as the bot webhook (and the command menu) |
 
 ## How the pipeline works
 
-1. **Sources (employer-owned only).** Public JSON APIs of Greenhouse, Lever and Ashby. Workday and
-   SmartRecruiters detection is built in; their crawl adapters come in Phase 4. Job boards (Naukri,
-   LinkedIn, Indeed, Glassdoor…) are never scraped.
-2. **ATS detection.** For each company: try the seed hint → scan careers pages (robots.txt respected) for
-   known ATS hosts, including iframes → try slug guesses against the JSON APIs. Every candidate is
-   confirmed by calling the real endpoint. Companies we can't verify stay `active=false` and are retried
-   by `discover`.
-3. **Crawl.** 5 companies at a time with 300–1500 ms random jitter, per-host politeness, 15–30 s timeouts,
-   3 retries with exponential backoff (honours `Retry-After`). User-Agent `Job95Bot/1.0 (+SITE_URL/bot)`.
-4. **Normalize & tag** (`packages/core`): India/remote location filter + city normalization, experience
-   band & fresher flag, role category/family, ~200 skills, salary → annual INR, scam/quality filter,
-   content hash.
-5. **Store.** Unique on `(company_id, ats, external_id)`. `first_seen_at` is set once and never
-   overwritten — it powers "Posted Xh ago". Near-duplicates (same company + normalized title + city
-   within 7 days) are kept as `rejected/duplicate` and promoted if the original closes.
-6. **Expiry.** A job missing from its company's feed in **2 consecutive successful fetches** is closed.
-   A failed fetch never closes anything. A board that fails 10 times in a row is deactivated and retried weekly.
-7. **Search.** `jobs.search_vector` (tsvector) is maintained by a trigger: title & company (A), skills (B),
-   description (C), with a GIN index.
-
-Every crawl writes a `crawl_runs` row with stats (companies checked, new, updated, closed, rejected, errors).
+1. **Sources (employer-owned only).** Public JSON APIs of Greenhouse, Lever, Ashby and SmartRecruiters.
+   Job boards (Naukri, LinkedIn, Indeed, Glassdoor…) are never scraped.
+2. **ATS detection.** Seed hint → careers pages (robots.txt respected) → slug guesses, each confirmed by calling
+   the real endpoint. Guessed slugs must match the company name and, for Indian companies, list India jobs.
+3. **Crawl.** 5 companies at a time, 300–1500 ms jitter, per-host politeness, timeouts, retries with backoff.
+4. **Normalize & tag.** India/remote filter, city normalization, experience band + fresher flag, role category/family,
+   ~200 skills, INR salary, scam filter, content hash (includes `ENRICH_VERSION`: bump it to re-tag all jobs).
+5. **Store.** `first_seen_at` is set once and never overwritten. Near-duplicates are kept as `rejected/duplicate`.
+6. **Expiry.** Missing from **2 consecutive successful** fetches → closed. Failed fetches never close anything.
+   Closed jobs show a banner for 30 days, then return **410 Gone**.
+7. **Notify.** Best fresh tech/semi-tech jobs to the channel (cap 40, max 2 per company, "+N more" summary);
+   personal alerts (instant outside 22:00–08:00 IST, or a 09:00 IST daily digest), ≤25 msg/s, 1 msg/s per chat,
+   honours `retry_after`; users who block the bot are paused.
 
 ## Cron (GitHub Actions)
 
-Added in Phase 2:
+- **`crawl-jobs.yml`**, every 4 hours (`0 */4 * * *` UTC): `crawl` then `notify`. `concurrency` prevents overlaps.
+- **`discover.yml`**, twice a day (`30 2,14 * * *` UTC = 08:00 and 20:00 IST).
+- **`ci.yml`**: typecheck, lint, tests and web build on every push.
 
-- `crawl-jobs.yml` — every 4 hours (`0 */4 * * *` UTC): `crawl` then `notify`, never overlapping.
-- `discover.yml` — twice a day (`30 2,14 * * *` UTC).
+All support **Run workflow** (manual `workflow_dispatch`). Required repo secrets
+(*Settings → Secrets and variables → Actions*): `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`,
+`ADMIN_TELEGRAM_ID`, and `SITE_URL` once the site is live. Without `DATABASE_URL` the jobs skip instead of failing.
 
-Both support manual runs via `workflow_dispatch`. Secrets come from GitHub Actions secrets.
+**Going faster later:** change the cron in `crawl-jobs.yml` (e.g. `0 * * * *` for hourly). A typical full crawl
+takes 2–4 minutes, so hourly fits easily in the free GitHub Actions minutes for a public repo.
+
+## Deploying the website (Vercel, free Hobby plan)
+
+1. On [vercel.com](https://vercel.com): **Add New → Project →** import the `job95` GitHub repo.
+2. **Root Directory:** `apps/web` (Framework preset: Next.js). Leave install/build commands at their defaults.
+3. **Environment variables** (Production): `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
+   `TELEGRAM_CHANNEL_ID`, `ADMIN_TELEGRAM_ID`, `SITE_URL` (your Vercel URL or custom domain), and
+   `ENABLE_EXPERIMENTAL_COREPACK=1` (so Vercel uses the pinned pnpm version).
+4. **Deploy.** Check `https://<your-site>/api/health`, which should return `"ok": true`.
+5. Put the same `SITE_URL` in your local `.env` and in the GitHub secret, then register the bot webhook:
+   ```bash
+   pnpm telegram:set-webhook
+   ```
+   From now on the bot runs on Vercel. Don't run `pnpm bot:dev` against the production bot (it removes the webhook).
+6. Optional: add a custom domain (e.g. `job95.in`) in Vercel → Domains, update `SITE_URL` everywhere, and re-run step 5.
+7. Submit `https://<your-site>/sitemap.xml` in Google Search Console.
+
+Note: Vercel's Hobby plan is for non-commercial use. If Job95 starts earning money, move to Pro.
+
+## Website
+
+- `/`: hero, live counters, filters (search, role, role type, experience, city, company type, posted within, remote, YC, funded).
+  All filters are URL params, so every view is shareable. Cursor pagination.
+- `/jobs/[slug]`: job detail with schema.org `JobPosting` JSON-LD (only on job pages), similar jobs, closed banner, 410 after 30 days.
+- `/companies/[slug]`, `/funded`, `/freshers`, `/remote`, `/city/[city]`, `/about`, `/privacy`, `/terms`.
+- `/sitemap.xml` (index, chunked by 5,000 jobs), `/robots.txt`, Open Graph images.
+- `GET /api/jobs` (public JSON, light rate limit), `GET /api/health`, `POST /api/telegram` (webhook).
 
 ## Cost
 
-Everything runs on free tiers: Neon free, Vercel Hobby, GitHub Actions.
+Everything runs on free tiers: Neon free, Vercel Hobby, GitHub Actions. Nothing paid is required.
