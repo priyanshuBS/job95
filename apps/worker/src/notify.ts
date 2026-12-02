@@ -22,7 +22,7 @@ const MAX_POSTED_AGE_DAYS = Number(process.env.MAX_POSTED_AGE_DAYS) || 3;
 const ALERT_MAX_JOBS = 10;
 const INDIVIDUAL_MAX = 3;
 
-type Opts = { dryRun: boolean; channelLimit: number; skipChannel: boolean; skipAlerts: boolean; now: Date };
+type Opts = { dryRun: boolean; channelLimit: number; skipChannel: boolean; skipAlerts: boolean; ignoreQuietHours?: boolean; now: Date };
 
 /* ------------------------------------------------------------- IST time */
 
@@ -112,13 +112,13 @@ async function postToChannel(db: NodeDb, sender: TelegramSender | null, channelI
 
 /* ---------------------------------------------------------------- alerts */
 
-function dueFor(sub: Subscriber, now: Date): boolean {
+function dueFor(sub: Subscriber, now: Date, ignoreQuietHours = false): boolean {
   if (sub.frequency === "daily") {
     const h = istHour(now);
     if (h < 9 || h >= 22) return false;
     return !sub.lastAlertAt || sub.lastAlertAt < lastIst9am(now);
   }
-  return !inQuietHours(now);
+  return ignoreQuietHours || !inQuietHours(now);
 }
 
 async function alertSubscriber(db: NodeDb, sender: TelegramSender | null, sub: Subscriber, run: Run, o: Opts) {
@@ -221,7 +221,7 @@ export async function runNotify(o: Opts) {
         .select()
         .from(subscribers)
         .where(and(eq(subscribers.paused, false), isNull(subscribers.setupStep), isNotNull(subscribers.consentAt)));
-      const due = subs.filter((s) => dueFor(s, o.now));
+      const due = subs.filter((s) => dueFor(s, o.now, o.ignoreQuietHours));
       run.stats.subscribers_total = subs.length;
       run.stats.subscribers_due = due.length;
       console.log(`Alerts: ${due.length}/${subs.length} subscribers due (IST hour ${istHour(o.now)}${inQuietHours(o.now) ? ", quiet hours" : ""})`);
@@ -249,6 +249,7 @@ if (isMain) {
     channelLimit: arg("channel-limit") !== undefined ? Number(arg("channel-limit")) : CHANNEL_MAX_POSTS,
     skipChannel: process.argv.includes("--skip-channel"),
     skipAlerts: process.argv.includes("--skip-alerts"),
+    ignoreQuietHours: process.argv.includes("--ignore-quiet-hours"), // manual testing only
     now: new Date(),
   });
 }
