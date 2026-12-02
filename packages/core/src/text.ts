@@ -30,7 +30,7 @@ export function htmlToText(html: string | null | undefined, maxLen = 5000): stri
     .replace(/<\/(p|div|h[1-6]|li|ul|ol|tr|section)>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
   s = decodeEntities(s)
-    .replace(/[ \t\f\v00a0]+/g, " ")
+    .replace(/[^\S\n]+/g, " ") // all whitespace except newlines (incl. nbsp)
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

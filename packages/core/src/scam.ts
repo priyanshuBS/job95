@@ -45,15 +45,17 @@ const NEGATION = /\b(never|not|no|don['’]?t|do\s+not|doesn['’]?t|does\s+not|
 
 const FEE_RE =
   /\b(registration\s+(fee|charges?|amount)|security\s+deposit|refundable\s+deposit|processing\s+fee|training\s+fee|joining\s+fee|pay\s+(a\s+)?(fee|deposit)\s+to|pay\s+to\s+apply|application\s+fee|kit\s+charges?|document(ation)?\s+(verification\s+)?(fee|charges?))\b/i;
+/** A fee sentence only counts if it asks the *candidate* to pay. */
+const CANDIDATE_PAYS = /\b(pay|paid|deposit|candidates?|applicants?|you|your|rs\.?|inr)\b|₹/i;
 const EARN_RE = /\bearn\s+(up\s*to\s+)?(₹|rs\.?|inr|\$)\s*[\d,]+\s*(\/|per|a|each)\s*(day|task|hour|click|form|page)\b/i;
 const CHAT_ONLY_RE =
   /\b(whats\s*app|telegram)\b[^.\n]{0,60}(\+?\d[\d\s-]{8,}|only|contact|message|dm|ping|reach)|\b(contact|message|dm|ping|reach)\b[^.\n]{0,40}\b(whats\s*app|telegram)\b/i;
 const FREEMAIL_RE = /[a-z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|rediffmail|ymail|live|protonmail)\.(com|co\.in|in)\b/i;
 
 /** Split into sentences and return true if any non-negated sentence matches. */
-function affirmativeMatch(text: string, re: RegExp): boolean {
+function affirmativeMatch(text: string, re: RegExp, also?: RegExp): boolean {
   for (const sentence of text.split(/(?<=[.!?\n])\s+/)) {
-    if (re.test(sentence) && !NEGATION.test(sentence)) return true;
+    if (re.test(sentence) && !NEGATION.test(sentence) && (!also || also.test(sentence))) return true;
   }
   return false;
 }
@@ -80,7 +82,7 @@ export function scamCheck(j: ScamInput): string | null {
   }
 
   const text = `${j.title}\n${j.description}`;
-  if (affirmativeMatch(text, FEE_RE)) return "asks_for_fee";
+  if (affirmativeMatch(text, FEE_RE, CANDIDATE_PAYS)) return "asks_for_fee";
   if (affirmativeMatch(text, EARN_RE)) return "earn_per_task";
   if (affirmativeMatch(text, CHAT_ONLY_RE)) return "chat_app_contact";
   const bigBrand = j.companyType === "mnc" || j.companyType === "service" || j.companyType === "product";

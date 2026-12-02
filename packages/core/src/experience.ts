@@ -23,7 +23,8 @@ const TITLE_RULES: TitleRule[] = [
   { re: /\b(principal|architect)\b/i, min: 10, max: null },
   { re: /\bstaff\b/i, min: 8, max: null },
   { re: /\b(sde|swe|engineer|developer)[\s-]*(iii|3)\b|\bsenior\s+staff\b/i, min: 5, max: 10 },
-  { re: /\b(senior|sr\.?|lead|manager)\b/i, min: 5, max: null },
+  // Plain "Manager" is too broad (Account / Assistant / Project Manager) — no guess for it.
+  { re: /\b(senior|sr\.?|lead)\b/i, min: 5, max: null },
   { re: /\b(sde|swe|engineer|developer|analyst)[\s-]*(ii|2)\b/i, min: 2, max: 5 },
   { re: /\b(sde|swe|engineer|developer|analyst|associate)[\s-]*(i|1)\b|\b(junior|jr\.?|associate)\b/i, min: 0, max: 2 },
 ];

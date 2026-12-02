@@ -84,6 +84,7 @@ describe("experience", () => {
     expect(parseExperience("Software Engineer I").band).toBe("0-2");
     expect(parseExperience("Associate Product Manager").band).toBe("0-2");
     expect(parseExperience("Software Engineer").band).toBe("unknown");
+    expect(parseExperience("Account Manager").band).toBe("unknown");
   });
 
   it("bands", () => {
@@ -188,6 +189,9 @@ describe("scam filter", () => {
     expect(scamCheck({ ...base, description: "A refundable security deposit of Rs 2000 is required." })).toBe("asks_for_fee");
     expect(scamCheck({ ...base, description: "We never ask candidates for a registration fee or deposit." })).toBeNull();
   });
+  it("ignores fees that are part of the job itself", () => {
+    expect(scamCheck({ ...base, description: "Model monthly interest accruals, processing fee (PF) yields and FLDG provisions." })).toBeNull();
+  });
   it("rejects earn-per-task and WhatsApp-only", () => {
     expect(scamCheck({ ...base, description: "Earn ₹5000 per day from home!" })).toBe("earn_per_task");
     expect(scamCheck({ ...base, description: "Contact HR on WhatsApp +91 98765 43210" })).toBe("chat_app_contact");
@@ -210,6 +214,9 @@ describe("scam filter", () => {
 });
 
 describe("text", () => {
+  it("keeps every letter and digit (regression: whitespace class once ate 'a' and '0')", () => {
+    expect(htmlToText("<p>Merchant&nbsp;Loans\tand 10 years</p>")).toBe("Merchant Loans and 10 years");
+  });
   it("decodes greenhouse double-escaped html", () => {
     expect(htmlToText("&lt;div&gt;&lt;strong&gt;About&lt;/strong&gt; us&amp;co&lt;/div&gt;")).toBe("About us&co");
   });
