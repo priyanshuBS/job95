@@ -1,0 +1,239 @@
+/**
+ * ATS detector: careers page / domain / company name → verified ATS target.
+ *  1. Fetch careers page(s) (robots.txt respected), regex known ATS hosts (incl. iframes/scripts).
+ *  2. Try common slug guesses directly against Greenhouse / Lever / Ashby JSON APIs.
+ *  3. Every candidate is confirmed by calling its JSON endpoint.
+ */
+import { z } from "zod";
+import { abJobsUrl, ghJobsUrl, lvJobsUrl } from "./adapters";
+import { fetchText, politeFetch } from "./http";
+import { robotsAllowed } from "./robots";
+import { slugify } from "./text";
+import type { Ats, AtsConfig } from "./types";
+
+export type AtsCandidate = { ats: Ats; slug: string; config: AtsConfig; evidence: string };
+export type VerifiedAts = AtsCandidate & { jobCount: number; boardName?: string | null };
+
+const PATTERNS: Array<{ ats: Ats; re: RegExp; build: (m: RegExpMatchArray) => { slug: string; config: AtsConfig } | null }> = [
+  {
+    ats: "greenhouse",
+    re: /(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io\/(?:embed\/job_board(?:\/js)?\?for=|v1\/boards\/)?([a-z0-9_-]+)/gi,
+    build: (m) => ({ slug: (m[1] ?? "").toLowerCase(), config: {} }),
+  },
+  {
+    ats: "greenhouse",
+    re: /boards-api\.greenhouse\.io\/v1\/boards\/([a-z0-9_-]+)/gi,
+    build: (m) => ({ slug: (m[1] ?? "").toLowerCase(), config: {} }),
+  },
+  {
+    ats: "lever",
+    re: /(?:jobs|api)(\.eu)?\.lever\.co\/(?:v0\/postings\/)?([a-z0-9_.-]+)/gi,
+    build: (m) => ({ slug: (m[2] ?? "").toLowerCase(), config: m[1] ? { region: "eu" } : {} }),
+  },
+  {
+    ats: "ashby",
+    re: /(?:jobs\.ashbyhq\.com|api\.ashbyhq\.com\/posting-api\/job-board)\/([a-z0-9_.%-]+)/gi,
+    build: (m) => ({ slug: decodeURIComponent(m[1] ?? ""), config: {} }),
+  },
+  {
+    ats: "workday",
+    re: /([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com\/(?:wday\/cxs\/[a-z0-9_-]+\/)?(?:[a-z]{2}-[a-z]{2}\/)?([a-z0-9_-]+)/gi,
+    build: (m) => {
+      const tenant = (m[1] ?? "").toLowerCase();
+      const site = m[3] ?? "";
+      if (!tenant || !site || /^(wday|job|jobs|en-us)$/i.test(site)) return null;
+      return { slug: `${tenant}/${site}`, config: { host: `${tenant}.${m[2]}.myworkdayjobs.com`, tenant, site } };
+    },
+  },
+  {
+    ats: "smartrecruiters",
+    re: /(?:careers|jobs)\.smartrecruiters\.com\/([a-z0-9_-]+)/gi,
+    build: (m) => ({ slug: m[1] ?? "", config: {} }),
+  },
+];
+
+const IGNORE_SLUGS = new Set(["embed", "v1", "jobs", "api", "js", "css", "static", "assets", "favicon.ico", "careers", "job", "search", "home", "include", "en", "s"]);
+
+/** Extract ATS candidates from arbitrary HTML/text. */
+export function extractAtsCandidates(html: string, evidence = "html"): AtsCandidate[] {
+  const out = new Map<string, AtsCandidate>();
+  for (const p of PATTERNS) {
+    for (const m of html.matchAll(p.re)) {
+      const built = p.build(m);
+      if (!built || !built.slug || IGNORE_SLUGS.has(built.slug.toLowerCase())) continue;
+      const key = `${p.ats}:${built.slug.toLowerCase()}`;
+      if (!out.has(key)) out.set(key, { ats: p.ats, slug: built.slug, config: built.config, evidence });
+    }
+  }
+  return [...out.values()];
+}
+
+/* ------------------------------------------------------------ verification */
+
+const GhCount = z.object({ jobs: z.array(z.unknown()) });
+const GhBoardMeta = z.object({ name: z.string().nullish() });
+const LvCount = z.array(z.unknown());
+const AbCount = z.object({ jobs: z.array(z.unknown()) });
+const WdCount = z.object({ total: z.number().nullish(), jobPostings: z.array(z.unknown()).nullish() });
+const SrCount = z.object({ totalFound: z.number().nullish(), content: z.array(z.unknown()).nullish() });
+
+async function getJson(url: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}): Promise<unknown | null> {
+  try {
+    const res = await politeFetch(url, { ...init, retries: 1, timeoutMs: 20_000 });
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Confirm a candidate by calling the ATS JSON endpoint. Returns null if it doesn't respond like a real board. */
+export async function verifyCandidate(c: AtsCandidate): Promise<VerifiedAts | null> {
+  switch (c.ats) {
+    case "greenhouse": {
+      const d = GhCount.safeParse(await getJson(ghJobsUrl(c.slug).replace("?content=true", "")));
+      if (!d.success) return null;
+      const meta = GhBoardMeta.safeParse(await getJson(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(c.slug)}`));
+      return { ...c, jobCount: d.data.jobs.length, boardName: meta.success ? meta.data.name : null };
+    }
+    case "lever": {
+      const d = LvCount.safeParse(await getJson(lvJobsUrl(c.slug, c.config.region)));
+      return d.success ? { ...c, jobCount: d.data.length } : null;
+    }
+    case "ashby": {
+      const d = AbCount.safeParse(await getJson(abJobsUrl(c.slug)));
+      return d.success ? { ...c, jobCount: d.data.jobs.length } : null;
+    }
+    case "workday": {
+      const { host, tenant, site } = c.config;
+      if (!host || !tenant || !site) return null;
+      const d = WdCount.safeParse(
+        await getJson(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ appliedFacets: {}, limit: 1, offset: 0, searchText: "" }),
+        }),
+      );
+      return d.success && d.data.jobPostings ? { ...c, jobCount: d.data.total ?? d.data.jobPostings.length } : null;
+    }
+    case "smartrecruiters": {
+      const d = SrCount.safeParse(await getJson(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(c.slug)}/postings?limit=1`));
+      return d.success && d.data.content ? { ...c, jobCount: d.data.totalFound ?? 0 } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/* --------------------------------------------------------------- guessing */
+
+export function slugGuesses(name: string, domain?: string | null): string[] {
+  const clean = name
+    .replace(/\b(inc|llc|ltd|limited|pvt|private|technologies|technology|tech|labs|software|solutions|india|corp|corporation|co)\b\.?/gi, " ")
+    .trim();
+  const g = new Set<string>();
+  const add = (s: string) => {
+    const v = s.toLowerCase().replace(/^-+|-+$/g, "");
+    if (v.length >= 2 && v.length <= 60) g.add(v);
+  };
+  add(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  add(clean.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  add(slugify(name));
+  add(slugify(clean));
+  if (domain) {
+    const base = domain.replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[./]/)[0] ?? "";
+    add(base);
+  }
+  return [...g];
+}
+
+/* ------------------------------------------------------------- detection */
+
+export type DetectInput = { name: string; domain?: string | null; careersUrl?: string | null; hint?: { ats: Ats; slug: string; config?: AtsConfig } | null };
+export type DetectResult = { verified: VerifiedAts | null; tried: string[] };
+
+function careerPageUrls(input: DetectInput): string[] {
+  const urls: string[] = [];
+  if (input.careersUrl) urls.push(input.careersUrl);
+  if (input.domain) {
+    const d = input.domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    urls.push(`https://${d}/careers`, `https://${d}/jobs`, `https://careers.${d.replace(/^www\./, "")}`);
+  }
+  return [...new Set(urls)];
+}
+
+function rank(c: VerifiedAts): number {
+  // Prefer boards that actually have jobs; prefer JSON-friendly ATSs.
+  const order: Record<Ats, number> = { greenhouse: 5, ashby: 5, lever: 5, smartrecruiters: 3, workday: 2, other: 0 };
+  return (c.jobCount > 0 ? 100 : 0) + order[c.ats];
+}
+
+function nameMatches(boardName: string | null | undefined, name: string): boolean {
+  if (!boardName) return true;
+  const a = boardName.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const b = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return a.includes(b.slice(0, 5)) || b.includes(a.slice(0, 5));
+}
+
+export async function detectAts(input: DetectInput, opts: { guess?: boolean; fetchPages?: boolean } = {}): Promise<DetectResult> {
+  const { guess = true, fetchPages = true } = opts;
+  const tried: string[] = [];
+  const verified: VerifiedAts[] = [];
+  const seen = new Set<string>();
+
+  const tryCandidates = async (cands: AtsCandidate[]) => {
+    for (const c of cands) {
+      const key = `${c.ats}:${c.slug.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      tried.push(`${key} (${c.evidence})`);
+      const v = await verifyCandidate(c);
+      if (v) verified.push(v);
+    }
+  };
+
+  // 0. Hint from seed list.
+  if (input.hint) await tryCandidates([{ ats: input.hint.ats, slug: input.hint.slug, config: input.hint.config ?? {}, evidence: "hint" }]);
+  if (verified.some((v) => v.jobCount > 0)) return { verified: best(verified), tried };
+
+  // 1. Careers pages.
+  if (fetchPages) {
+    for (const url of careerPageUrls(input)) {
+      try {
+        if (!(await robotsAllowed(url))) {
+          tried.push(`robots-disallowed ${url}`);
+          continue;
+        }
+        const page = await fetchText(url, { timeoutMs: 15_000 });
+        if (!page) continue;
+        const cands = extractAtsCandidates(`${page.url}\n${page.text}`, `page:${url}`);
+        await tryCandidates(cands);
+        if (verified.some((v) => v.jobCount > 0)) break;
+      } catch {
+        tried.push(`fetch-failed ${url}`);
+      }
+    }
+  }
+  if (verified.some((v) => v.jobCount > 0)) return { verified: best(verified), tried };
+
+  // 2. Slug guesses against JSON APIs.
+  if (guess) {
+    const cands: AtsCandidate[] = [];
+    for (const slug of slugGuesses(input.name, input.domain)) {
+      for (const ats of ["greenhouse", "lever", "ashby"] as const) cands.push({ ats, slug, config: {}, evidence: "guess" });
+    }
+    await tryCandidates(cands);
+  }
+
+  // Guessed greenhouse boards must carry a matching board name.
+  const filtered = verified.filter((v) => v.evidence !== "guess" || v.ats !== "greenhouse" || nameMatches(v.boardName, input.name));
+  return { verified: best(filtered), tried };
+}
+
+function best(list: VerifiedAts[]): VerifiedAts | null {
+  if (!list.length) return null;
+  return [...list].sort((a, b) => rank(b) - rank(a))[0] ?? null;
+}

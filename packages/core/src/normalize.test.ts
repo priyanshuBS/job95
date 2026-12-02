@@ -1,0 +1,288 @@
+import { describe, expect, it } from "vitest";
+import { extractAtsCandidates, slugGuesses } from "./atsDetect";
+import { enrichJob, withUtm } from "./enrich";
+import { bandFor, parseExperience } from "./experience";
+import { classifyLocation } from "./location";
+import { isAllowedByRules, parseRobots } from "./robots";
+import { classifyRole } from "./role";
+import { formatSalaryInr, parseSalary, USD_TO_INR } from "./salary";
+import { registrableDomain, scamCheck } from "./scam";
+import { extractSkills } from "./skills";
+import { htmlToText, normalizeTitle, slugify } from "./text";
+
+describe("location", () => {
+  const loc = (locations: string[], extra: Partial<Parameters<typeof classifyLocation>[0]> = {}) =>
+    classifyLocation({ locations, ...extra });
+
+  it("normalises Indian city aliases", () => {
+    expect(loc(["Bangalore, Karnataka, India"]).cities).toEqual(["bengaluru"]);
+    expect(loc(["Gurgaon"]).cities).toEqual(["gurugram"]);
+    expect(loc(["Bombay"]).cities).toEqual(["mumbai"]);
+    expect(loc(["Madras"]).cities).toEqual(["chennai"]);
+    expect(loc(["Calcutta"]).cities).toEqual(["kolkata"]);
+    expect(loc(["New Delhi"]).cities).toEqual(["delhi"]);
+    expect(loc(["Cochin"]).cities).toEqual(["kochi"]);
+    expect(loc(["Bengaluru-VTP, India"]).cities).toEqual(["bengaluru"]);
+  });
+
+  it("keeps India and drops other countries", () => {
+    expect(loc(["Hyderabad, Telangana"]).keep).toBe(true);
+    expect(loc(["India"]).country).toBe("IN");
+    expect(loc(["San Francisco, CA"]).keep).toBe(false);
+    expect(loc(["Indianapolis, Indiana"]).keep).toBe(false);
+    expect(loc(["Singapore"], { countryCodes: ["SG"] }).keep).toBe(false);
+    expect(loc([], { countryCodes: ["IN"] }).keep).toBe(true);
+  });
+
+  it("handles remote scopes", () => {
+    expect(loc(["Remote - India"]).keep).toBe(true);
+    expect(loc(["Remote - India"]).isRemote).toBe(true);
+    expect(loc(["Remote (APAC)"]).keep).toBe(true);
+    expect(loc(["Anywhere"]).keep).toBe(true);
+    expect(loc(["Remote - US"]).keep).toBe(false);
+    expect(loc(["Remote, EMEA"]).keep).toBe(false);
+    expect(loc(["Remote"]).keep).toBe(false);
+    expect(loc(["Remote"], { indiaPresence: true }).keep).toBe(true);
+  });
+
+  it("multi-location jobs including India are kept", () => {
+    const r = loc(["London, UK", "Pune, India"]);
+    expect(r.keep).toBe(true);
+    expect(r.cities).toEqual(["pune"]);
+  });
+});
+
+describe("experience", () => {
+  it("detects freshers from title", () => {
+    expect(parseExperience("Software Engineering Intern").band).toBe("fresher");
+    expect(parseExperience("Graduate Engineer Trainee - 2025 Batch").band).toBe("fresher");
+    expect(parseExperience("New Grad Software Engineer").fresherFriendly).toBe(true);
+  });
+
+  it("reads explicit year ranges", () => {
+    const r = parseExperience("Backend Engineer", "We need 2-4 years of experience in Go.");
+    expect([r.min, r.max, r.band]).toEqual([2, 4, "2-5"]);
+    expect(parseExperience("Engineer", "5+ years of professional experience").band).toBe("5-10");
+    expect(parseExperience("Engineer", "Minimum 0-1 years experience. Freshers welcome").band).toBe("fresher");
+    expect(parseExperience("Engineer", "1+ yrs hands-on experience").fresherFriendly).toBe(true);
+  });
+
+  it("prefers the most lenient requirement", () => {
+    expect(parseExperience("Engineer", "3+ years experience required; 6+ years experience preferred").min).toBe(3);
+  });
+
+  it("ignores company-age numbers", () => {
+    expect(parseExperience("Engineer", "With 25 years of history serving customers").band).toBe("unknown");
+  });
+
+  it("falls back to title seniority", () => {
+    expect(parseExperience("Senior Software Engineer").band).toBe("5-10");
+    expect(parseExperience("Staff Engineer").band).toBe("5-10");
+    expect(parseExperience("Principal Engineer").band).toBe("10+");
+    expect(parseExperience("SDE 1").band).toBe("0-2");
+    expect(parseExperience("SDE-II").band).toBe("2-5");
+    expect(parseExperience("Software Engineer I").band).toBe("0-2");
+    expect(parseExperience("Associate Product Manager").band).toBe("0-2");
+    expect(parseExperience("Software Engineer").band).toBe("unknown");
+  });
+
+  it("bands", () => {
+    expect(bandFor(0, 1)).toBe("fresher");
+    expect(bandFor(1, 3)).toBe("0-2");
+    expect(bandFor(12, null)).toBe("10+");
+    expect(bandFor(null, null)).toBe("unknown");
+  });
+});
+
+describe("role", () => {
+  const cases: Array<[string, string, string]> = [
+    ["Backend Engineer (SDE-1)", "tech", "backend"],
+    ["Senior Frontend Developer", "tech", "frontend"],
+    ["Full Stack Engineer", "tech", "fullstack"],
+    ["Android Developer", "tech", "mobile"],
+    ["Data Scientist", "tech", "data"],
+    ["Machine Learning Engineer", "tech", "ml"],
+    ["Site Reliability Engineer", "tech", "devops"],
+    ["SDET II", "tech", "qa"],
+    ["Security Engineer", "tech", "security"],
+    ["Software Engineer", "tech", "swe"],
+    ["Engineering Manager", "tech", "swe"],
+    ["Financial Software Engineer", "tech", "swe"],
+    ["Product Manager", "semi_tech", "product"],
+    ["Associate Product Manager", "semi_tech", "product"],
+    ["Product Designer", "semi_tech", "design"],
+    ["UI/UX Designer", "semi_tech", "design"],
+    ["Business Analyst", "semi_tech", "analyst"],
+    ["Data Analyst", "semi_tech", "analyst"],
+    ["Technical Support Engineer", "semi_tech", "support"],
+    ["Solutions Engineer", "semi_tech", "sales_eng"],
+    ["Technical Writer", "semi_tech", "tech_writer"],
+    ["IT Support Specialist", "semi_tech", "it_support"],
+    ["Product Marketing Manager", "non_tech", "other"],
+    ["Account Executive", "non_tech", "other"],
+    ["Talent Acquisition Partner", "non_tech", "other"],
+    ["Financial Analyst", "non_tech", "other"],
+  ];
+  it.each(cases)("%s → %s/%s", (title, cat, fam) => {
+    expect(classifyRole(title)).toEqual({ category: cat, family: fam });
+  });
+
+  it("uses department as fallback", () => {
+    expect(classifyRole("Member, Platform Team", "Engineering").category).toBe("tech");
+  });
+});
+
+describe("skills", () => {
+  it("extracts tricky names", () => {
+    const s = extractSkills("Backend Engineer", "Requirements:\n• Strong in C++ and C#\n• Node.js, React and PostgreSQL\n• AWS, Docker, Kubernetes (k8s)");
+    expect(s).toEqual(expect.arrayContaining(["C++", "C#", "Node.js", "React", "PostgreSQL", "AWS", "Docker", "Kubernetes"]));
+  });
+  it("does not match Go in ordinary prose", () => {
+    expect(extractSkills("Engineer", "We go above and beyond for customers.")).not.toContain("Go");
+    expect(extractSkills("Golang Developer", "")).toContain("Go");
+  });
+  it("does not match Java inside JavaScript", () => {
+    const s = extractSkills("Frontend Engineer", "Skills: JavaScript, TypeScript");
+    expect(s).toContain("JavaScript");
+    expect(s).not.toContain("Java");
+  });
+});
+
+describe("salary", () => {
+  it("parses LPA ranges", () => {
+    expect(parseSalary("₹18 - 25 LPA")).toMatchObject({ min: 1_800_000, max: 2_500_000 });
+    expect(parseSalary("CTC: 12-18 LPA", { requireContext: true })).toMatchObject({ min: 1_200_000, max: 1_800_000 });
+  });
+  it("parses Indian digit grouping", () => {
+    expect(parseSalary("INR 12,00,000 - 18,00,000")).toMatchObject({ min: 1_200_000, max: 1_800_000 });
+  });
+  it("parses lakhs and monthly stipends", () => {
+    expect(parseSalary("Salary: Rs. 8 lakhs per annum", { requireContext: true })).toMatchObject({ min: 800_000 });
+    expect(parseSalary("Stipend: ₹40,000 per month", { requireContext: true })).toMatchObject({ min: 480_000 });
+  });
+  it("converts USD with K suffix", () => {
+    expect(parseSalary("$120K – $150K")).toMatchObject({ min: 120_000 * USD_TO_INR, max: 150_000 * USD_TO_INR });
+  });
+  it("parses Ashby-style summaries", () => {
+    expect(parseSalary("₹2.5M – ₹4M • Offers Equity")).toMatchObject({ min: 2_500_000, max: 4_000_000 });
+  });
+  it("ignores funding amounts", () => {
+    expect(parseSalary("We raised $50M in Series B funding. Competitive salary.", { requireContext: true }).min).toBeNull();
+  });
+  it("formats", () => {
+    expect(formatSalaryInr(1_800_000, 2_500_000)).toBe("₹18–25 LPA");
+    expect(formatSalaryInr(450_000, 450_000)).toBe("₹4.5 LPA");
+  });
+});
+
+describe("scam filter", () => {
+  const base = { title: "Backend Engineer", applyUrl: "https://boards.greenhouse.io/acme/jobs/1", description: "Build APIs." };
+  it("passes normal jobs", () => {
+    expect(scamCheck(base)).toBeNull();
+  });
+  it("rejects missing fields", () => {
+    expect(scamCheck({ ...base, title: "" })).toBe("missing_title");
+    expect(scamCheck({ ...base, applyUrl: "" })).toBe("missing_apply_url");
+  });
+  it("rejects fees but not disclaimers", () => {
+    expect(scamCheck({ ...base, description: "A refundable security deposit of Rs 2000 is required." })).toBe("asks_for_fee");
+    expect(scamCheck({ ...base, description: "We never ask candidates for a registration fee or deposit." })).toBeNull();
+  });
+  it("rejects earn-per-task and WhatsApp-only", () => {
+    expect(scamCheck({ ...base, description: "Earn ₹5000 per day from home!" })).toBe("earn_per_task");
+    expect(scamCheck({ ...base, description: "Contact HR on WhatsApp +91 98765 43210" })).toBe("chat_app_contact");
+  });
+  it("rejects freemail recruiters for big brands only", () => {
+    const d = { ...base, description: "Send CV to hr.acme@gmail.com" };
+    expect(scamCheck({ ...d, companyType: "mnc" })).toBe("freemail_recruiter");
+    expect(scamCheck({ ...d, companyType: "startup" })).toBeNull();
+  });
+  it("checks apply domain for untrusted sources", () => {
+    const j = { ...base, applyUrl: "https://apply-now-jobs.xyz/acme", companyDomain: "acme.com" };
+    expect(scamCheck(j)).toBe("apply_domain_mismatch");
+    expect(scamCheck({ ...j, applyUrl: "https://careers.acme.com/1" })).toBeNull();
+    expect(scamCheck({ ...j, trustedSource: true })).toBeNull();
+  });
+  it("registrable domains", () => {
+    expect(registrableDomain("careers.foo.co.in")).toBe("foo.co.in");
+    expect(registrableDomain("www.stripe.com")).toBe("stripe.com");
+  });
+});
+
+describe("text", () => {
+  it("decodes greenhouse double-escaped html", () => {
+    expect(htmlToText("&lt;div&gt;&lt;strong&gt;About&lt;/strong&gt; us&amp;co&lt;/div&gt;")).toBe("About us&co");
+  });
+  it("slugifies", () => {
+    expect(slugify("Backend Engineer (SDE-1) — Razorpay")).toBe("backend-engineer-sde-1-razorpay");
+  });
+  it("normalises titles", () => {
+    expect(normalizeTitle("Sr. Backend Eng.")).toBe("senior backend engineer");
+  });
+  it("adds utm safely", () => {
+    expect(withUtm("https://jobs.lever.co/acme/123")).toBe("https://jobs.lever.co/acme/123?utm_source=job95");
+    expect(withUtm("https://x.com/a?token=abc")).toBe("https://x.com/a?token=abc");
+  });
+});
+
+describe("ats detection helpers", () => {
+  it("extracts candidates from html", () => {
+    const html = `
+      <iframe src="https://boards.greenhouse.io/embed/job_board?for=acme"></iframe>
+      <a href="https://jobs.lever.co/beta-co/abc">x</a>
+      <a href="https://jobs.ashbyhq.com/Gamma">y</a>
+      <a href="https://job-boards.eu.greenhouse.io/groww/jobs/1">z</a>
+      <a href="https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite">w</a>`;
+    const c = extractAtsCandidates(html).map((x) => `${x.ats}:${x.slug}`);
+    expect(c).toEqual(
+      expect.arrayContaining(["greenhouse:acme", "lever:beta-co", "ashby:Gamma", "greenhouse:groww", "workday:nvidia/NVIDIAExternalCareerSite"]),
+    );
+  });
+  it("guesses slugs", () => {
+    expect(slugGuesses("Acme Technologies Pvt Ltd", "acme.io")).toEqual(expect.arrayContaining(["acme", "acmetechnologiespvtltd"]));
+  });
+});
+
+describe("robots", () => {
+  it("respects disallow and allow", () => {
+    const r = parseRobots("User-agent: *\nDisallow: /private\nAllow: /private/careers\n");
+    expect(isAllowedByRules(r, "/careers")).toBe(true);
+    expect(isAllowedByRules(r, "/private/x")).toBe(false);
+    expect(isAllowedByRules(r, "/private/careers")).toBe(true);
+  });
+  it("uses agent-specific group", () => {
+    const r = parseRobots("User-agent: Job95Bot\nDisallow: /\n\nUser-agent: *\nDisallow:\n");
+    expect(isAllowedByRules(r, "/careers")).toBe(false);
+  });
+});
+
+describe("enrichJob", () => {
+  it("produces a full row", () => {
+    const e = enrichJob(
+      {
+        externalId: "123",
+        title: "Backend Engineer (SDE-1)",
+        descriptionHtml: "<p>1-3 years of experience with Go and PostgreSQL. CTC: ₹18 - 25 LPA</p>",
+        applyUrl: "https://jobs.lever.co/razorpay/123",
+        locations: ["Bangalore"],
+        postedAt: new Date("2026-12-01T00:00:00Z"),
+      },
+      "lever",
+      { id: 1, name: "Razorpay", slug: "razorpay", companyType: "product" },
+    );
+    expect(e).toMatchObject({
+      inScope: true,
+      cityNormalized: ["bengaluru"],
+      country: "IN",
+      roleCategory: "tech",
+      roleFamily: "backend",
+      experienceBand: "0-2",
+      isFresherFriendly: true,
+      salaryMinInr: 1_800_000,
+      salaryMaxInr: 2_500_000,
+      rejectReason: null,
+    });
+    expect(e.skills).toEqual(expect.arrayContaining(["Go", "PostgreSQL"]));
+    expect(e.slug).toMatch(/^backend-engineer-sde-1-razorpay-[a-z0-9]+$/);
+  });
+});
