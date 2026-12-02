@@ -8,11 +8,14 @@
     "seed": "tsx src/seed.ts",
     "crawl": "tsx src/crawl.ts",
     "discover": "tsx src/discover.ts",
-    "stats": "tsx src/stats.ts"
+    "stats": "tsx src/stats.ts",
+    "notify": "tsx src/notify.ts"
   },
   "dependencies": {
+    "@job95/bot": "workspace:*",
     "@job95/core": "workspace:*",
     "@job95/db": "workspace:*",
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "grammy": "^1.48.0"
   }
 }

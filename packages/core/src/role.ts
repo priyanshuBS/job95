@@ -60,6 +60,7 @@ const RULES: Rule[] = [
   { re: /\b(recruit(er|ing|ment)|talent\s+(acquisition|partner)|human\s+resources|hr\b|hrbp|people\s+(partner|operations|ops)|payroll|compensation\s+(analyst|partner))\b/i, category: "non_tech", family: "other" },
   { re: /\b(account(ant|ing)|finance|financial|tax|treasury|audit(or)?|controller|fp&a|accounts\s+(payable|receivable)|credit\s+analyst|investment|actuar)/i, category: "non_tech", family: "other" },
   { re: /\b(legal|counsel|attorney|lawyer|paralegal|compliance\s+officer|company\s+secretary)\b/i, category: "non_tech", family: "other" },
+  { re: /\b(business\s+development|lead\s+generation|sales|account\s+(executive|manager|director)|inside\s+sales|bdr|sdr|bde|key\s+account|customer\s+success|partnerships?)\b/i, category: "non_tech", family: "other" },
   { re: /\b(chef|cook|driver|delivery\s+(associate|executive|partner)|warehouse|picker|packer|housekeeping|security\s+guard|receptionist|office\s+(manager|assistant|admin)|facilit(y|ies)|nurse|doctor|physician|pharmacist|teacher|tutor)\b/i, category: "non_tech", family: "other" },
 
   // --- semi-tech (before generic engineer rules)
@@ -102,7 +103,7 @@ export function classifyRole(title: string, department?: string | null): RoleRes
   // Fall back to the department ("Engineering", "Data", ...).
   const d = (department ?? "").trim();
   if (d) {
-    if (/\b(engineering|technology|r&d|platform|infrastructure|development)\b/i.test(d))
+    if (/\b(engineering|technology|r&d|platform|infrastructure|(?<!business\s)development)\b/i.test(d))
       return { category: "tech", family: "swe" };
     if (/\b(data|analytics|machine\s+learning|ai)\b/i.test(d)) return { category: "tech", family: "data" };
     if (/\bproduct\b/i.test(d) && !/marketing/i.test(d)) return { category: "semi_tech", family: "product" };

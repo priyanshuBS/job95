@@ -68,7 +68,14 @@ function toInr(amount: number, cur: Currency): number {
 }
 
 /** Parse a salary string (e.g. from an ATS compensation field). */
-export function parseSalary(text: string | null | undefined, opts: { requireContext?: boolean } = {}): SalaryResult {
+export function parseSalary(
+  text: string | null | undefined,
+  /**
+   * inrOnly: ignore USD/EUR/GBP ranges. Foreign ranges in job posts are usually US/EU
+   * pay-transparency figures, which would mislead Indian job seekers once converted.
+   */
+  opts: { requireContext?: boolean; inrOnly?: boolean } = {},
+): SalaryResult {
   if (!text) return NONE;
   const src = text.slice(0, 20_000);
   if (opts.requireContext && !PAY_CONTEXT.test(src)) return NONE;
@@ -85,7 +92,7 @@ export function parseSalary(text: string | null | undefined, opts: { requireCont
     }
 
     const cur = currencyOf(sym1) ?? currencyOf(sym2) ?? (/(lpa|lakh|lac|crore|\bcr\b|ctc)/i.test(whole) ? "INR" : null);
-    if (!cur) continue;
+    if (!cur || (opts.inrOnly && cur !== "INR")) continue;
 
     const unit1 = u1 ?? u2; // "18 - 25 LPA" → unit applies to both
     const unit2 = u2 ?? u1;
@@ -114,10 +121,14 @@ export function parseSalary(text: string | null | undefined, opts: { requireCont
 /** "₹18–25 LPA" style label for UI / Telegram. */
 export function formatSalaryInr(min: number | null, max: number | null): string | null {
   if (!min && !max) return null;
-  const lpa = (n: number) => {
-    const v = n / 1e5;
-    return v >= 100 ? `${(v / 100).toFixed(1).replace(/\.0$/, "")} Cr` : `${v >= 10 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, "")}`;
-  };
+  const top = Math.max(min ?? 0, max ?? 0);
+  const trim = (v: number) => (v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ""));
+  // ₹1 Cr+ reads better in crores: "₹1.2–1.5 Cr"
+  if (top >= 1e7) {
+    const cr = (n: number) => trim(n / 1e7);
+    return min && max && min !== max ? `₹${cr(min)}–${cr(max)} Cr` : `₹${cr(top)} Cr`;
+  }
+  const lpa = (n: number) => trim(n / 1e5);
   if (min && max && min !== max) return `₹${lpa(min)}–${lpa(max)} LPA`;
   return `₹${lpa((min ?? max) as number)} LPA`;
 }

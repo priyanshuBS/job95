@@ -123,6 +123,9 @@ describe("role", () => {
     ["Account Executive", "non_tech", "other"],
     ["Talent Acquisition Partner", "non_tech", "other"],
     ["Financial Analyst", "non_tech", "other"],
+    ["Business Development- Lead Generation (Outbound- International)", "non_tech", "other"],
+    ["Sales Engineer - Public Sector", "semi_tech", "sales_eng"],
+    ["Customer Success Manager", "non_tech", "other"],
   ];
   it.each(cases)("%s → %s/%s", (title, cat, fam) => {
     expect(classifyRole(title)).toEqual({ category: cat, family: fam });
@@ -130,6 +133,7 @@ describe("role", () => {
 
   it("uses department as fallback", () => {
     expect(classifyRole("Member, Platform Team", "Engineering").category).toBe("tech");
+    expect(classifyRole("Associate, Outbound", "Business Development").category).toBe("non_tech");
   });
 });
 
@@ -170,9 +174,14 @@ describe("salary", () => {
   it("ignores funding amounts", () => {
     expect(parseSalary("We raised $50M in Series B funding. Competitive salary.", { requireContext: true }).min).toBeNull();
   });
+  it("can ignore foreign-currency (pay-transparency) ranges", () => {
+    expect(parseSalary("$285,000 - $395,000 USD", { inrOnly: true }).min).toBeNull();
+    expect(parseSalary("₹18 - 25 LPA", { inrOnly: true }).min).toBe(1_800_000);
+  });
   it("formats", () => {
     expect(formatSalaryInr(1_800_000, 2_500_000)).toBe("₹18–25 LPA");
     expect(formatSalaryInr(450_000, 450_000)).toBe("₹4.5 LPA");
+    expect(formatSalaryInr(12_000_000, 15_000_000)).toBe("₹1.2–1.5 Cr");
   });
 });
 

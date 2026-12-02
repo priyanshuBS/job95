@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "db:generate": "pnpm --filter @job95/db generate",
-    "db:migrate": "pnpm --filter @job95/db migrate"
+    "db:migrate": "pnpm --filter @job95/db migrate",
+    "telegram:set-webhook": "pnpm --filter @job95/bot set-webhook",
+    "bot:dev": "pnpm --filter @job95/bot dev"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -22,5 +24,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.21.0"
 }

@@ -11,6 +11,9 @@ import { extractSkills } from "./skills";
 import { htmlToText, normalizeTitle, sha256, shortHash, slugify } from "./text";
 import type { Ats, CompanyContext, ExperienceBand, RawJob, RoleCategory, WorkplaceType } from "./types";
 
+/** Bump when tagging rules change (role / experience / salary / skills) to re-process stored jobs. */
+export const ENRICH_VERSION = 2;
+
 export type EnrichedJob = {
   ats: Ats;
   externalId: string;
@@ -81,8 +84,8 @@ export function enrichJob(raw: RawJob, ats: Ats, company: CompanyContext): Enric
   const role = classifyRole(title, raw.department);
   const skills = extractSkills(title, descriptionText);
 
-  const fromField = parseSalary(raw.salaryText);
-  const sal = fromField.min ? fromField : parseSalary(descriptionText, { requireContext: true });
+  const fromField = parseSalary(raw.salaryText, { inrOnly: true });
+  const sal = fromField.min ? fromField : parseSalary(descriptionText, { requireContext: true, inrOnly: true });
 
   const workplaceType: WorkplaceType | null =
     raw.workplaceType ?? (loc.isRemote ? "remote" : /\bhybrid\b/i.test(raw.locations.join(" ")) ? "hybrid" : null);
@@ -96,8 +99,9 @@ export function enrichJob(raw: RawJob, ats: Ats, company: CompanyContext): Enric
     trustedSource: ats !== "other",
   });
 
+  // ENRICH_VERSION is part of the hash: bumping it re-tags every job on the next crawl.
   const contentHash = sha256(
-    JSON.stringify([title, descriptionText, raw.applyUrl, raw.locations, raw.salaryText ?? null, raw.employmentType ?? null]),
+    JSON.stringify([ENRICH_VERSION, title, descriptionText, raw.applyUrl, raw.locations, raw.salaryText ?? null, raw.employmentType ?? null]),
   );
 
   return {
