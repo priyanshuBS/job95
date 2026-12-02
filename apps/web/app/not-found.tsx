@@ -2,11 +2,12 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="py-20 text-center">
-      <h1 className="text-3xl font-extrabold">Page not found</h1>
-      <p className="muted mt-2">This page doesn&apos;t exist, or the job has been removed.</p>
-      <Link href="/" className="mt-6 inline-block rounded-lg bg-brand-700 px-5 py-2.5 font-semibold text-white">
-        Browse fresh jobs
+    <div className="mx-auto max-w-xl px-4 py-24 text-center">
+      <p className="font-mono text-7xl font-bold text-line-strong">404</p>
+      <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight">This page has moved on</h1>
+      <p className="mt-3 text-muted">The link may be broken, or the job was removed. Plenty of fresh ones are waiting, though.</p>
+      <Link href="/" className="mt-8 inline-flex rounded-full bg-btn px-6 py-3 font-bold text-btn-ink">
+        See the latest jobs
       </Link>
     </div>
   );

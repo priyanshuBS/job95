@@ -13,7 +13,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function Freshers({ searchParams }: Props) {
   return (
     <Landing
-      title="Fresher jobs in India"
+      eyebrow="Freshers · New grads · 0–2 years"
+      title="Fresher jobs in India, found early"
+      highlight="found early"
       intro="New-grad, intern-to-hire and 0-2 years roles from companies' own hiring systems. Freshers get hired fastest when they apply in the first few days. Job95 finds these jobs within hours."
       params={parseParams(await searchParams)}
       fixed={{ exp: "fresher" }}

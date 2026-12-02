@@ -9,7 +9,7 @@ import { telegramBotUrl } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Recently funded companies hiring in India",
+  title: "Recently funded startups hiring in India",
   description: "Startups that just raised funding and are hiring in India. Funded companies hire fast, so apply early.",
   alternates: { canonical: "/funded" },
 };
@@ -20,52 +20,65 @@ const usd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? 
 
 export default async function Funded({ searchParams }: Props) {
   const companies = await hotCompanies();
+  const params = parseParams(await searchParams);
   return (
     <>
-      <section className="py-4">
-        <h1 className="text-3xl font-extrabold tracking-tight">Recently funded &amp; hiring</h1>
-        <p className="muted mt-2 max-w-3xl">
-          Fresh funding usually means a hiring spree. Job95 reads funding news every day, matches it to the company&apos;s careers page and starts tracking their jobs automatically.
-        </p>
-        <a href={telegramBotUrl("funded")} target="_blank" rel="noopener" className="mt-4 inline-block rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white">
-          Alert me about funded companies
-        </a>
+      <section className="relative overflow-hidden border-b border-line">
+        <div className="grain pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-10 md:pt-14">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">Funding radar</p>
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
+            Just raised. <span className="marker">Now hiring.</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+            A fresh funding round usually means a hiring spree. We read funding news every day, find the company&apos;s careers page and start tracking its jobs
+            automatically.
+          </p>
+          <a href={telegramBotUrl("funded")} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full bg-btn px-5 py-2.5 text-sm font-bold text-btn-ink">
+            Alert me about funded startups
+          </a>
+        </div>
       </section>
 
-      {companies.length === 0 ? (
-        <div className="card rounded-xl p-8 text-center">
-          <p className="font-semibold">Funding tracking is warming up.</p>
-          <p className="muted mt-1 text-sm">Recently funded companies will appear here as funding news is processed.</p>
-        </div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {companies.map((c) => (
-            <Link key={c.slug} href={`/companies/${c.slug}`} className="card flex gap-3 rounded-xl p-4 hover:shadow-md">
-              <CompanyLogo name={c.name} logoUrl={c.logoUrl} />
-              <div className="min-w-0">
-                <p className="font-semibold">{c.name}</p>
-                <p className="muted text-sm">
-                  {c.lastFundingRound ?? "Funding"}
-                  {c.lastFundingAmountUsd ? ` · ${usd(c.lastFundingAmountUsd)}` : ""}
-                  {c.lastFundingAt ? ` · ${new Date(c.lastFundingAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Badge tone="green">{c.openJobs} open jobs</Badge>
-                  {c.isYc && <Badge tone="orange">YC</Badge>}
-                  {COMPANY_TYPE_LABEL[c.companyType] && <Badge>{COMPANY_TYPE_LABEL[c.companyType]}</Badge>}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {companies.length > 0 && (
-        <>
-          <h2 className="mt-10 text-lg font-bold">Latest jobs at funded companies</h2>
-          <JobBrowser params={{ ...parseParams(await searchParams), funded: true }} basePath="/funded" hidden={["funded"]} telegramStart="funded" />
-        </>
-      )}
+      <div className="mx-auto max-w-6xl px-4 pt-8">
+        {companies.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
+            <p className="font-display text-2xl font-bold">The radar is warming up</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">Recently funded companies appear here automatically as funding news is processed, usually within a day of the announcement.</p>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {companies.map((c) => (
+                <Link key={c.slug} href={`/companies/${c.slug}`} className="group rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-soft">
+                  <div className="flex items-center gap-3">
+                    <CompanyLogo name={c.name} logoUrl={c.logoUrl} />
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-lg font-bold group-hover:underline group-hover:decoration-lime group-hover:decoration-2 group-hover:underline-offset-4">{c.name}</p>
+                      <p className="text-xs text-muted">{COMPANY_TYPE_LABEL[c.companyType] || "Company"}</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-end justify-between">
+                    <div>
+                      <p className="font-mono text-xl font-bold">{c.lastFundingAmountUsd ? usd(c.lastFundingAmountUsd) : "Undisclosed"}</p>
+                      <p className="text-xs text-muted">
+                        {c.lastFundingRound ?? "Funding"}
+                        {c.lastFundingAt ? ` · ${new Date(c.lastFundingAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <Badge tone="lime">{c.openJobs} open roles</Badge>
+                      {c.isYc && <Badge tone="orange">YC</Badge>}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <h2 className="mb-5 mt-14 font-display text-3xl font-extrabold tracking-tight">Jobs at funded startups</h2>
+            <JobBrowser params={{ ...params, funded: true }} basePath="/funded" hidden={["funded"]} telegramStart="funded" />
+          </>
+        )}
+      </div>
     </>
   );
 }

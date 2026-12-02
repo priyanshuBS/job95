@@ -1,80 +1,118 @@
 import Link from "next/link";
 import { COMPANY_TYPE_LABEL, experienceLabel, formatSalaryInr, freshnessDate, locationLabel, timeAgo, withUtm } from "@job95/core";
 import type { JobListItem } from "@/lib/queries";
+import { ArrowUpRight, CapIcon, PinIcon, WalletIcon } from "./Icons";
 
-export function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "green" | "amber" | "orange" | "blue" | "violet" | "slate" }) {
-  const tones = {
-    green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30",
-    amber: "bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-500/30",
-    orange: "bg-orange-500/10 text-orange-700 dark:text-orange-300 ring-orange-500/30",
-    blue: "bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-sky-500/30",
-    violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-violet-500/30",
-    slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300 ring-slate-500/30",
-  } as const;
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}>{children}</span>;
+type Tone = "lime" | "coral" | "orange" | "sky" | "violet" | "plain";
+
+export function Badge({ children, tone = "plain", className = "" }: { children: React.ReactNode; tone?: Tone; className?: string }) {
+  const tones: Record<Tone, string> = {
+    lime: "bg-lime-soft text-ink",
+    coral: "bg-coral-soft text-coral-ink",
+    orange: "bg-orange-soft text-orange-ink",
+    sky: "bg-sky-soft text-sky-ink",
+    violet: "bg-violet-soft text-violet-ink",
+    plain: "bg-surface-2 text-ink-soft",
+  };
+  return <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${tones[tone]} ${className}`}>{children}</span>;
 }
 
-export function CompanyLogo({ name, logoUrl, size = 40 }: { name: string; logoUrl: string | null; size?: number }) {
-  if (!logoUrl)
+/** Company mark: favicon on a white tile, or a monogram in a colour derived from the name. */
+export function CompanyLogo({ name, logoUrl, size = 44 }: { name: string; logoUrl: string | null; size?: number }) {
+  if (!logoUrl) {
+    const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
     return (
-      <span className="grid shrink-0 place-items-center rounded-lg bg-slate-500/10 font-bold muted" style={{ width: size, height: size }} aria-hidden>
+      <span
+        className="grid shrink-0 place-items-center rounded-xl font-display text-lg font-bold text-white"
+        style={{ width: size, height: size, background: `hsl(${hue} 45% 38%)` }}
+        aria-hidden
+      >
         {name.slice(0, 1)}
       </span>
     );
-  // Plain <img>: favicons are tiny and already cached by the CDN; avoids image-optimizer cost.
-  return <img src={logoUrl} alt="" width={size} height={size} loading="lazy" className="shrink-0 rounded-lg bg-white object-contain p-1 ring-1 ring-slate-500/15" />;
+  }
+  return (
+    <span className="grid shrink-0 place-items-center rounded-xl border border-line bg-white" style={{ width: size, height: size }}>
+      {/* Favicons are tiny and CDN-cached; a plain <img> avoids image-optimizer cost. */}
+      <img src={logoUrl} alt="" width={size - 16} height={size - 16} loading="lazy" decoding="async" className="object-contain" />
+    </span>
+  );
 }
 
-export function FreshBadge({ job, now = new Date() }: { job: Pick<JobListItem, "firstSeenAt" | "postedAt">; now?: Date }) {
+/** Mono "age" pill. Colour encodes freshness: lime < 6h, soft lime < 24h, neutral after. */
+export function AgePill({ job, now = new Date(), size = "sm" }: { job: Pick<JobListItem, "firstSeenAt" | "postedAt">; now?: Date; size?: "sm" | "lg" }) {
   const d = freshnessDate(job);
   const hours = (now.getTime() - d.getTime()) / 3_600_000;
-  const label = `Posted ${timeAgo(d, now)}`;
-  return hours <= 24 ? <Badge tone="green">🟢 {label}</Badge> : <Badge>{label}</Badge>;
+  const tone = hours < 6 ? "bg-lime text-lime-ink" : hours < 24 ? "bg-lime-soft text-ink" : "bg-surface-2 text-muted";
+  const pad = size === "lg" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-[11px]";
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-mono font-bold ${tone} ${pad}`} title={`Posted ${d.toLocaleString("en-IN")}`}>
+      {hours < 24 && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
+      {timeAgo(d, now)}
+    </span>
+  );
 }
 
-/** `headingLevel`: 2 in top-level lists (under the page h1), 3 inside a titled section. */
+/** Kept for pages that still import it. */
+export const FreshBadge = AgePill;
+
 export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLevel?: 2 | 3 }) {
   const exp = experienceLabel(job);
   const salary = formatSalaryInr(job.salaryMinInr, job.salaryMaxInr);
   const type = COMPANY_TYPE_LABEL[job.companyType];
   const H = headingLevel === 3 ? "h3" : "h2";
   return (
-    <article className="card group relative flex gap-4 rounded-xl p-4 transition hover:shadow-md">
-      <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} />
-      <div className="min-w-0 flex-1">
-        <H className="text-base font-semibold leading-snug">
-          <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 hover:underline">
-            {job.title}
-          </Link>
-        </H>
-        <p className="mt-0.5 text-sm">
-          <Link href={`/companies/${job.companySlug}`} className="relative z-10 font-medium hover:underline">
-            {job.companyName}
-          </Link>
-          {type && <span className="muted"> · {type}</span>}
-        </p>
-        <p className="muted mt-1 text-sm">
-          📍 {locationLabel(job)}
-          {exp && <> · 🎓 {exp}</>}
-          {salary && <> · 💰 {salary}</>}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <FreshBadge job={job} />
-          {job.isYc && <Badge tone="orange">YC</Badge>}
-          {job.isHot && <Badge tone="amber">🔥 Funded</Badge>}
-          {job.isRemote && <Badge tone="blue">Remote</Badge>}
-          {job.isFresherFriendly && <Badge tone="violet">Fresher-friendly</Badge>}
+    <article className="group relative rounded-2xl border border-line bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-soft sm:px-5">
+      <div className="flex gap-4">
+        <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm">
+            <Link href={`/companies/${job.companySlug}`} className="relative z-10 font-semibold text-ink-soft hover:underline">
+              {job.companyName}
+            </Link>
+            {type && <span className="text-muted"> · {type}</span>}
+          </p>
+          <H className="mt-0.5 font-display text-[17px] font-bold leading-snug tracking-tight sm:text-lg">
+            <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-lime group-hover:decoration-2 group-hover:underline-offset-4">
+              {job.title}
+            </Link>
+          </H>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <PinIcon /> {locationLabel(job)}
+            </span>
+            {exp && (
+              <span className="inline-flex items-center gap-1.5">
+                <CapIcon /> {exp}
+              </span>
+            )}
+            {salary && (
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink-soft">
+                <WalletIcon /> {salary}
+              </span>
+            )}
+            {(job.isFresherFriendly || job.isRemote || job.isHot || job.isYc) && (
+              <span className="flex flex-wrap gap-1.5">
+                {job.isFresherFriendly && <Badge tone="violet">Fresher-friendly</Badge>}
+                {job.isRemote && <Badge tone="sky">Remote</Badge>}
+                {job.isHot && <Badge tone="coral">Recently funded</Badge>}
+                {job.isYc && <Badge tone="orange">Y Combinator</Badge>}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="relative z-10 hidden shrink-0 self-center sm:block">
-        <a
-          href={withUtm(job.applyUrl)}
-          target="_blank"
-          rel="noopener nofollow"
-          className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
-        >
-          Apply
-        </a>
+        <div className="flex shrink-0 flex-col items-end justify-between gap-3">
+          <AgePill job={job} />
+          <a
+            href={withUtm(job.applyUrl)}
+            target="_blank"
+            rel="noopener nofollow"
+            className="relative z-10 hidden items-center gap-1 rounded-full bg-btn px-4 py-1.5 text-sm font-semibold text-btn-ink transition hover:opacity-90 sm:inline-flex"
+            aria-label={`Apply for ${job.title} at ${job.companyName} (opens company site)`}
+          >
+            Apply <ArrowUpRight />
+          </a>
+        </div>
       </div>
     </article>
   );

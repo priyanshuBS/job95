@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { SITE_NAME, TAGLINE, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
 
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap", weight: ["600", "700", "800"] });
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["500", "700"] });
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE_NAME} — ${TAGLINE} Fresh tech jobs in India`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: ${TAGLINE} Fresh tech jobs in India`, template: `%s · ${SITE_NAME}` },
   description:
-    "Fresh job openings from startups, product companies, MNCs, YC and recently funded companies hiring in India — pulled straight from employers' own hiring systems several times a day.",
+    "Fresh job openings from startups, product companies, MNCs, YC and recently funded companies hiring in India, pulled straight from employers' own hiring systems several times a day.",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
@@ -15,85 +21,131 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0e11" },
   ],
 };
 
 const NAV = [
-  { href: "/", label: "Jobs" },
+  { href: "/", label: "Latest" },
   { href: "/freshers", label: "Freshers" },
   { href: "/remote", label: "Remote" },
   { href: "/funded", label: "Funded" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "How it works" },
 ];
+
+function TelegramIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 3.1c.9-.3 1.7.2 1.4 1.5Z" />
+    </svg>
+  );
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const channel = telegramChannelUrl();
   return (
-    <html lang="en-IN">
-      <body className="min-h-screen font-sans antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
+    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 border-b line" style={{ background: "var(--bg)" }}>
-          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-            <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight text-lg">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-700 text-sm text-white">95</span>
-              <span>Job95</span>
-            </Link>
-            <nav className="hidden gap-1 text-sm sm:flex" aria-label="Main">
+
+        <header className="sticky top-0 z-40 border-b border-line bg-paper/95">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+            <Logo />
+            <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Main">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-md px-3 py-1.5 muted hover:text-[var(--text)]">
+                <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-muted transition hover:bg-surface hover:text-ink">
                   {n.label}
                 </Link>
               ))}
             </nav>
             <a
               href={telegramBotUrl()}
-              className="ml-auto rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800"
               target="_blank"
               rel="noopener"
+              className="ml-auto inline-flex items-center gap-2 rounded-full bg-btn px-4 py-2 text-sm font-semibold text-btn-ink transition hover:opacity-90"
             >
-              Get alerts on Telegram
+              <TelegramIcon />
+              <span className="hidden sm:inline">Get job alerts</span>
+              <span className="sm:hidden">Alerts</span>
             </a>
           </div>
-          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 pb-2 text-sm sm:hidden" aria-label="Main mobile">
+          <nav className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 pb-2 text-sm font-medium md:hidden" aria-label="Main mobile">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-md px-3 py-1 muted">
+              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1 text-muted">
                 {n.label}
               </Link>
             ))}
           </nav>
         </header>
 
-        <main id="main" className="mx-auto max-w-6xl px-4 py-6">
-          {children}
-        </main>
+        <main id="main">{children}</main>
 
-        <footer className="mt-16 border-t line">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
+        <footer className="mt-24 border-t border-line">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-              <p className="font-bold">Job95</p>
-              <p className="muted mt-1">{TAGLINE} Fresh jobs from employers&apos; own hiring systems — every job links to the official apply page.</p>
+              <Logo />
+              <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+                {TAGLINE} Fresh openings from employers&apos; own hiring systems. Every job links to the official apply page, and we never ask you for money.
+              </p>
+              <a
+                href={telegramBotUrl()}
+                target="_blank"
+                rel="noopener"
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold transition hover:bg-surface"
+              >
+                <TelegramIcon /> @Job95AlertsBot
+              </a>
             </div>
-            <div className="flex flex-col gap-1">
-              <Link href="/freshers" className="muted hover:underline">Fresher jobs</Link>
-              <Link href="/remote" className="muted hover:underline">Remote jobs</Link>
-              <Link href="/city/bengaluru" className="muted hover:underline">Jobs in Bengaluru</Link>
-              <Link href="/city/hyderabad" className="muted hover:underline">Jobs in Hyderabad</Link>
-              <Link href="/city/pune" className="muted hover:underline">Jobs in Pune</Link>
-            </div>
-            <div className="flex flex-col gap-1">
-              <a href={telegramBotUrl()} className="muted hover:underline" target="_blank" rel="noopener">Telegram bot</a>
-              {channel && <a href={channel} className="muted hover:underline" target="_blank" rel="noopener">Telegram channel</a>}
-              <Link href="/about" className="muted hover:underline">About</Link>
-              <Link href="/privacy" className="muted hover:underline">Privacy</Link>
-              <Link href="/terms" className="muted hover:underline">Terms</Link>
-            </div>
+            <FooterCol title="Browse">
+              <FooterLink href="/">Latest jobs</FooterLink>
+              <FooterLink href="/freshers">Fresher jobs</FooterLink>
+              <FooterLink href="/remote">Remote jobs</FooterLink>
+              <FooterLink href="/funded">Funded startups</FooterLink>
+            </FooterCol>
+            <FooterCol title="Cities">
+              <FooterLink href="/city/bengaluru">Bengaluru</FooterLink>
+              <FooterLink href="/city/hyderabad">Hyderabad</FooterLink>
+              <FooterLink href="/city/pune">Pune</FooterLink>
+              <FooterLink href="/city/ncr">Delhi NCR</FooterLink>
+              <FooterLink href="/city/mumbai">Mumbai</FooterLink>
+              <FooterLink href="/city/chennai">Chennai</FooterLink>
+            </FooterCol>
+            <FooterCol title="Job95">
+              <FooterLink href="/about">How it works</FooterLink>
+              {channel && (
+                <a href={channel} target="_blank" rel="noopener" className="text-muted transition hover:text-ink">
+                  Telegram channel
+                </a>
+              )}
+              <FooterLink href="/privacy">Privacy</FooterLink>
+              <FooterLink href="/terms">Terms</FooterLink>
+            </FooterCol>
+          </div>
+          <div className="border-t border-line">
+            <p className="mx-auto max-w-6xl px-4 py-5 font-mono text-xs text-muted">Made in India · Updated every few hours · © {new Date().getFullYear()} Job95</p>
           </div>
         </footer>
       </body>
     </html>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted">{title}</p>
+      <div className="mt-4 flex flex-col gap-2.5 text-sm">{children}</div>
+    </div>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="text-muted transition hover:text-ink">
+      {children}
+    </Link>
   );
 }

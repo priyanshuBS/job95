@@ -1,37 +1,84 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TAGLINE, telegramBotUrl } from "@/lib/site";
+import { BellIcon, BoltIcon, ClockIcon, SearchIcon, ShieldIcon } from "@/components/Icons";
+import { telegramBotUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About Job95",
-  description: "How Job95 finds fresh jobs straight from employers' own hiring systems, fully automatically.",
+  title: "How Job95 works",
+  description: "How Job95 finds fresh jobs straight from employers' own hiring systems, fully automatically, and why that helps you apply early.",
   alternates: { canonical: "/about" },
 };
 
+const STEPS = [
+  {
+    icon: <SearchIcon className="h-5 w-5" />,
+    title: "We watch employers directly",
+    body: "Every few hours we check the official hiring systems (Greenhouse, Lever, Ashby, SmartRecruiters…) of hundreds of startups, product companies and MNCs hiring in India.",
+  },
+  {
+    icon: <BoltIcon className="h-5 w-5" />,
+    title: "New jobs show up within hours",
+    body: "When a role appears, we tag it (experience, city, role type, salary if listed) and publish it here and on Telegram. No middlemen, no reposts, no waiting for a job board to catch up.",
+  },
+  {
+    icon: <BellIcon className="h-5 w-5" />,
+    title: "You apply while it's quiet",
+    body: "Recruiters often read applications in the order they arrive. Seeing a job on day one, not day ten, puts you near the top of that pile.",
+  },
+];
+
+const PROMISES = [
+  { icon: <ShieldIcon className="h-4 w-4" />, text: "Every job links to the company's official apply page." },
+  { icon: <ShieldIcon className="h-4 w-4" />, text: "We never ask you for money, and nobody can pay to post a job here." },
+  { icon: <ClockIcon className="h-4 w-4" />, text: "“Found 2h ago” is real. If the employer posted it earlier, we show their date instead." },
+  { icon: <ClockIcon className="h-4 w-4" />, text: "When a job disappears from the company's site, we mark it closed." },
+];
+
 export default function About() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-4 leading-7">
-      <h1 className="text-3xl font-extrabold">About Job95</h1>
-      <p className="text-lg font-semibold">{TAGLINE}</p>
-      <p>
-        Most job seekers find openings days after they go live, when hundreds of people have already applied. Job95 checks the official hiring systems of startups,
-        product companies, MNCs, Y Combinator companies and recently funded companies several times a day, so you see new jobs within hours.
+    <div className="mx-auto max-w-6xl px-4 pt-12">
+      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">How it works</p>
+      <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+        Most people find a job a week late. <span className="marker">You won&apos;t.</span>
+      </h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+        Job95 is a fully automatic job radar for India. No recruiters, no listing fees, no spam: just fresh openings from companies&apos; own systems.
       </p>
-      <h2 className="text-xl font-bold">How it works</h2>
-      <ul className="list-disc space-y-2 pl-6">
-        <li>We read jobs from employers&apos; own applicant tracking systems (Greenhouse, Lever, Ashby, SmartRecruiters and more). We never scrape job boards.</li>
-        <li>Every job links to the company&apos;s official apply page. We never ask you for money, and nobody can pay to post a job here.</li>
-        <li>New companies are added automatically from startup lists and daily funding news.</li>
-        <li>When a job disappears from the company&apos;s careers page, we mark it closed.</li>
-        <li>&quot;Posted Xh ago&quot; is when Job95 first found the job (or the employer&apos;s own date, if that is older). We never fake freshness.</li>
-      </ul>
-      <h2 className="text-xl font-bold">Get alerts</h2>
-      <p>
-        <a href={telegramBotUrl()} className="font-semibold text-brand-700 dark:text-emerald-400 underline" target="_blank" rel="noopener">Start the Job95 Telegram bot</a>, pick your role,
-        experience and cities, and get matching jobs right after each update, or as a daily digest at 9:00 IST.
-      </p>
-      <p className="muted text-sm">
-        Questions? See our <Link href="/privacy" className="underline">privacy policy</Link> and <Link href="/terms" className="underline">terms</Link>.
+
+      <ol className="mt-12 grid gap-4 md:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="relative rounded-2xl border border-line bg-surface p-6">
+            <span className="font-mono text-5xl font-bold text-line-strong" aria-hidden>
+              0{i + 1}
+            </span>
+            <span className="absolute right-5 top-6 grid h-10 w-10 place-items-center rounded-xl bg-lime text-lime-ink">{s.icon}</span>
+            <h2 className="mt-4 font-display text-xl font-bold">{s.title}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <section className="mt-12 grid gap-8 rounded-3xl border border-line bg-board p-7 text-board-ink md:grid-cols-2 md:p-10" aria-labelledby="promise-h">
+        <div>
+          <h2 id="promise-h" className="font-display text-3xl font-extrabold tracking-tight">Our promises</h2>
+          <p className="mt-3 opacity-75">Fake listings and &ldquo;registration fees&rdquo; hurt job seekers. Job95 is built so they can&apos;t happen here.</p>
+          <a href={telegramBotUrl()} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-lime-ink">
+            Start the Telegram bot
+          </a>
+        </div>
+        <ul className="space-y-4">
+          {PROMISES.map((p) => (
+            <li key={p.text} className="flex gap-3">
+              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/10 text-lime">{p.icon}</span>
+              <span className="leading-6 opacity-90">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-10 text-sm text-muted">
+        Read our <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4">privacy policy</Link> and{" "}
+        <Link href="/terms" className="font-semibold text-ink underline underline-offset-4">terms</Link>.
       </p>
     </div>
   );

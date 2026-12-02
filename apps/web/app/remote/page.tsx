@@ -13,7 +13,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function Remote({ searchParams }: Props) {
   return (
     <Landing
-      title="Remote jobs open to India"
+      eyebrow="Remote · Work from anywhere in India"
+      title="Remote jobs you can actually apply to"
+      highlight="actually apply to"
       intro="Work-from-anywhere and remote-in-India roles. We only list remote jobs whose location includes India, APAC or worldwide, so you can actually apply."
       params={parseParams(await searchParams)}
       fixed={{ remote: true }}

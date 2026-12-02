@@ -1,62 +1,228 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-500: #10b981;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-800: #065f46;
-  --color-ink: #0f172a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-}
-
+/*
+ * Job95 design tokens
+ * Light: warm paper + ink + electric lime (freshness) + coral (funded/hot).
+ * Dark:  near-black ink + soft white + the same lime, slightly brighter surfaces.
+ */
 :root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
+  --paper: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --ink: #111318;
+  --ink-soft: #2b2f38;
+  --muted: #5b606c;
+  --line: #e3dfd4;
+  --line-strong: #cfc9bb;
+  --lime: #c8f04a;
+  --lime-ink: #1a2400;
+  --lime-soft: #eefac9;
+  --coral: #ff6a3d;
+  --coral-soft: #ffe6dc;
+  --coral-ink: #8a2a0c;
+  --sky-soft: #e2efff;
+  --sky-ink: #0b4a8f;
+  --violet-soft: #ece6ff;
+  --violet-ink: #4b2aa8;
+  --orange-soft: #ffead6;
+  --orange-ink: #8f3d00;
+  --btn: #111318;
+  --btn-ink: #ffffff;
+  --board: #111318;
+  --board-ink: #f6f4ee;
+  --ring: #6d8f00;
+  --shadow: 0 1px 0 rgba(17, 19, 24, 0.04), 0 8px 24px -12px rgba(17, 19, 24, 0.18);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1120;
-    --card: #111827;
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --line: #1f2937;
+    --paper: #0c0e11;
+    --surface: #14171c;
+    --surface-2: #1b1f25;
+    --ink: #eef0f2;
+    --ink-soft: #d3d6db;
+    --muted: #9ba1ab;
+    --line: #23272e;
+    --line-strong: #323844;
+    --lime: #c8f04a;
+    --lime-ink: #141c00;
+    --lime-soft: #26300c;
+    --coral: #ff7a52;
+    --coral-soft: #3a1b11;
+    --coral-ink: #ffb59c;
+    --sky-soft: #10243b;
+    --sky-ink: #9dc9ff;
+    --violet-soft: #221a3d;
+    --violet-ink: #c7b8ff;
+    --orange-soft: #33200f;
+    --orange-ink: #ffc58f;
+    --btn: #c8f04a;
+    --btn-ink: #111318;
+    --board: #171b21;
+    --board-ink: #eef0f2;
+    --ring: #c8f04a;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px -14px rgba(0, 0, 0, 0.8);
     color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-lime-soft: var(--lime-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-ink: var(--coral-ink);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-ink: var(--sky-ink);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-ink: var(--violet-ink);
+  --color-orange-soft: var(--orange-soft);
+  --color-orange-ink: var(--orange-ink);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-board: var(--board);
+  --color-board-ink: var(--board-ink);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-soft: var(--shadow);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-.muted {
-  color: var(--muted);
-}
-.line {
-  border-color: var(--line);
+::selection {
+  background: var(--lime);
+  color: var(--lime-ink);
 }
 
-/* Job description: keep plain-text line breaks readable */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Subtle paper grain on the hero, pure CSS, no image request. */
+.grain {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Live ticker */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker 60s linear infinite;
+  width: max-content;
+  will-change: transform;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* Pulsing "live" dot: transform/opacity only, so it runs on the compositor (no repaints). */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--lime);
+  animation: pulse-ring 1.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Marker highlight behind a word */
+.marker {
+  background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%);
+  padding: 0 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (prefers-color-scheme: dark) {
+  .marker {
+    background: none;
+    color: var(--lime);
+  }
+}
+
+/* Job description typography */
 .prose-job {
   white-space: pre-line;
-  line-height: 1.7;
+  line-height: 1.75;
   overflow-wrap: anywhere;
+  color: var(--ink-soft);
 }
 
+/* Native controls follow the theme */
 select,
-input[type="search"] {
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--text);
+input[type="search"],
+input[type="text"] {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+select:hover,
+input[type="search"]:hover {
+  border-color: var(--muted);
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Hide scrollbars on horizontal chip rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .live-dot::after {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
 }

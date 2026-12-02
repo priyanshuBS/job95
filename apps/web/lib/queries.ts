@@ -1,7 +1,7 @@
 import "server-only";
 import { getHttpDb } from "@job95/db/http";
 import { companies, crawlRuns, fundingEvents, jobs, type CompanyType, type ExperienceBand, type RoleCategory } from "@job95/db/schema";
-import { and, desc, eq, gt, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 /* ------------------------------------------------------------ URL params */
@@ -71,7 +71,12 @@ export function toQuery(p: ListParams, overrides: Partial<Record<keyof ListParam
  * which made the last row of a page reappear on the next one.)
  */
 const CURSOR_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
-export const cursorTsColumn = sql<string>`to_char(${jobs.firstSeenAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+/**
+ * Freshness = the earlier of "Job95 found it" and "employer says it was posted".
+ * A 14-month-old posting at a newly added company must not look new. Indexed (jobs_fresh_idx).
+ */
+export const freshExpr = sql`least(${jobs.firstSeenAt}, coalesce(${jobs.postedAt}, ${jobs.firstSeenAt}))`;
+export const cursorTsColumn = sql<string>`to_char(${freshExpr} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
 function encodeCursor(tsText: string, id: number) {
   return Buffer.from(`${tsText}|${id}`).toString("base64url");
@@ -152,7 +157,7 @@ export function listConditions(p: ListParams): SQL[] {
   if (p.type) c.push(eq(companies.companyType, p.type));
   if (p.yc) c.push(eq(companies.isYc, true));
   if (p.funded) c.push(eq(companies.isHot, true));
-  if (p.posted) c.push(gt(jobs.firstSeenAt, new Date(Date.now() - POSTED_WINDOWS[p.posted] * 3_600_000)));
+  if (p.posted) c.push(sql`${freshExpr} > ${new Date(Date.now() - POSTED_WINDOWS[p.posted] * 3_600_000)}`);
   if (p.q) c.push(sql`${jobs.searchVector} @@ websearch_to_tsquery('english', ${p.q})`);
   return c;
 }
@@ -161,14 +166,14 @@ export async function listJobs(p: ListParams, limit = 20): Promise<{ jobs: JobLi
   const db = getHttpDb();
   const conds = listConditions(p);
   const cur = decodeCursor(p.cursor);
-  if (cur) conds.push(sql`(${jobs.firstSeenAt}, ${jobs.id}) < (${cur.ts}::timestamptz, ${cur.id})`);
+  if (cur) conds.push(sql`(${freshExpr}, ${jobs.id}) < (${cur.ts}::timestamptz, ${cur.id})`);
   const rows = (
     await db
       .select({ ...jobListColumns, cursorTs: cursorTsColumn })
       .from(jobs)
       .innerJoin(companies, eq(companies.id, jobs.companyId))
       .where(and(...conds))
-      .orderBy(desc(jobs.firstSeenAt), desc(jobs.id))
+      .orderBy(desc(freshExpr), desc(jobs.id))
       .limit(limit + 1)
   ).map(normalizeDates);
   const page = rows.slice(0, limit);
@@ -177,6 +182,30 @@ export async function listJobs(p: ListParams, limit = 20): Promise<{ jobs: JobLi
     jobs: page.map(({ cursorTs: _c, ...j }) => j),
     nextCursor: rows.length > limit && last ? encodeCursor(last.cursorTs, last.id) : null,
   };
+}
+
+/** Total matching jobs (for the result count). */
+export async function countJobs(p: ListParams): Promise<number> {
+  const db = getHttpDb();
+  const [r] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(jobs)
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(and(...listConditions(p)));
+  return Number(r?.n ?? 0);
+}
+
+/** Newest jobs for the live ticker. */
+export async function tickerJobs(limit = 14) {
+  const db = getHttpDb();
+  const rows = await db
+    .select({ slug: jobs.slug, title: jobs.title, companyName: companies.name, firstSeenAt: jobs.firstSeenAt, postedAt: jobs.postedAt, cityNormalized: jobs.cityNormalized, isRemote: jobs.isRemote })
+    .from(jobs)
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(and(eq(jobs.status, "open"), inArray(jobs.roleCategory, ["tech", "semi_tech"])))
+    .orderBy(desc(freshExpr), desc(jobs.id))
+    .limit(limit);
+  return rows.map(normalizeDates);
 }
 
 export async function getJob(slug: string) {
@@ -218,7 +247,7 @@ export async function similarJobs(job: JobDetail, limit = 6): Promise<JobListIte
     .orderBy(
       desc(sql`(${jobs.cityNormalized} && ${sql`array[${sql.join((job.cityNormalized.length ? job.cityNormalized : ["_"]).map((c) => sql`${c}`), sql`, `)}]::text[]`})`),
       desc(sql`(${jobs.experienceBand} = ${job.experienceBand})`),
-      desc(jobs.firstSeenAt),
+      desc(freshExpr),
     )
     .limit(limit);
   return rows.map(normalizeDates);
@@ -236,7 +265,7 @@ export async function getCompany(slug: string) {
       .from(jobs)
       .innerJoin(companies, eq(companies.id, jobs.companyId))
       .where(and(eq(jobs.companyId, c.id), eq(jobs.status, "open")))
-      .orderBy(desc(jobs.firstSeenAt))
+      .orderBy(desc(freshExpr))
       .limit(100)
   ).map(normalizeDates);
   const funding = await db
@@ -276,7 +305,7 @@ export const getCounters = unstable_cache(
     const db = getHttpDb();
     const [r] = await db
       .select({
-        today: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and first_seen_at > now() - interval '24 hours')`,
+        today: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '24 hours')`,
         open: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech')`,
         companies: sql<number>`(select count(*)::int from companies where active)`,
         lastCrawl: sql<string | null>`(select max(finished_at)::text from crawl_runs where kind = 'jobs')`,

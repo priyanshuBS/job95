@@ -26,7 +26,9 @@ export default async function CityPage({ params, searchParams }: Props) {
   if (!name) notFound();
   return (
     <Landing
-      title={`Jobs in ${name}`}
+      eyebrow={`City · ${name}`}
+      title={`Fresh jobs in ${name}`}
+      highlight={name}
       intro={`Fresh openings in ${name} from companies' own hiring systems, so you can apply before the rush.`}
       params={parseParams(await searchParams)}
       fixed={{ city }}
