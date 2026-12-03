@@ -60,6 +60,7 @@ const RULES: Rule[] = [
   { re: /\b(recruit(er|ing|ment)|talent\s+(acquisition|partner)|human\s+resources|hr\b|hrbp|people\s+(partner|operations|ops)|payroll|compensation\s+(analyst|partner))\b/i, category: "non_tech", family: "other" },
   { re: /\b(account(ant|ing)|finance|financial|tax|treasury|audit(or)?|controller|fp&a|accounts\s+(payable|receivable)|credit\s+analyst|investment|actuar)/i, category: "non_tech", family: "other" },
   { re: /\b(legal|counsel|attorney|lawyer|paralegal|compliance\s+officer|company\s+secretary)\b/i, category: "non_tech", family: "other" },
+  { re: /\b(executive\s+assistant|personal\s+assistant|administrative|admin\s+(assistant|executive)|chief\s+of\s+staff|office\s+coordinator|front\s+desk|travel\s+(desk|coordinator))\b/i, category: "non_tech", family: "other" },
   { re: /\b(business\s+development|lead\s+generation|sales|account\s+(executive|manager|director)|inside\s+sales|bdr|sdr|bde|key\s+account|customer\s+success|partnerships?)\b/i, category: "non_tech", family: "other" },
   { re: /\b(chef|cook|driver|delivery\s+(associate|executive|partner)|warehouse|picker|packer|housekeeping|security\s+guard|receptionist|office\s+(manager|assistant|admin)|facilit(y|ies)|nurse|doctor|physician|pharmacist|teacher|tutor)\b/i, category: "non_tech", family: "other" },
 

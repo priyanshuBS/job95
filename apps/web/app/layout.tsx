@@ -1,30 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Sora } from "next/font/google";
+import { Manrope } from "next/font/google";
 import Link from "next/link";
 import { TelegramIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { THEME_INIT_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
-import { SITE_NAME, TAGLINE, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
+import { FEATURES, SITE_NAME, TAGLINE, contactEmail, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
 
-const display = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap", weight: ["600", "700", "800"] });
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap", weight: ["400", "500", "600", "700"] });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["500", "700"] });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE_NAME}: ${TAGLINE} Fresh tech jobs in India`, template: `%s · ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: fresh tech jobs in India, ${TAGLINE.toLowerCase()}`, template: `%s · ${SITE_NAME}` },
   description:
-    "Fresh job openings from startups, product companies, MNCs, YC and recently funded companies hiring in India, pulled straight from employers' own hiring systems several times a day.",
+    "Fresh job openings from startups, product companies and MNCs hiring in India, collected from employers' own career pages several times a day. Every job links to the official apply page.",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f6fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#07080e" },
+    { media: "(prefers-color-scheme: light)", color: "#fffaf2" },
+    { media: "(prefers-color-scheme: dark)", color: "#100e24" },
   ],
 };
 
@@ -32,49 +31,45 @@ const NAV = [
   { href: "/", label: "Jobs" },
   { href: "/freshers", label: "Freshers" },
   { href: "/remote", label: "Remote" },
-  { href: "/funded", label: "Funded" },
+  ...(FEATURES.funded ? [{ href: "/funded", label: "Funded" }] : []),
   { href: "/about", label: "How it works" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const channel = telegramChannelUrl();
+  const email = contactEmail();
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="aurora min-h-screen font-sans text-fg antialiased">
+      <body className="min-h-screen font-sans text-fg antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
 
-        <header className="glass sticky top-0 z-40 border-b border-line">
+        <header className="sticky top-0 z-40 border-b border-line bg-bg">
           <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
             <Logo />
-            <nav className="hidden items-center gap-1 text-sm font-medium lg:flex" aria-label="Main">
+            <nav className="hidden items-center gap-1 text-[15px] font-semibold md:flex" aria-label="Main">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-muted transition hover:bg-surface-2 hover:text-fg">
+                <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-fg-soft transition hover:bg-surface-2 hover:text-fg">
                   {n.label}
                 </Link>
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-2">
               <ThemeToggle />
-              <a
-                href={telegramBotUrl()}
-                target="_blank"
-                rel="noopener"
-                className="btn-primary inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-glow transition"
-              >
+              <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition">
                 <TelegramIcon />
-                <span className="hidden sm:inline">Get alerts</span>
+                <span className="hidden sm:inline">Get job alerts</span>
                 <span className="sm:hidden">Alerts</span>
               </a>
             </div>
           </div>
-          <nav className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 pb-2 text-sm font-medium lg:hidden" aria-label="Main mobile">
+          <nav className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 pb-2 text-sm font-semibold md:hidden" aria-label="Main mobile">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-muted hover:text-fg">
+              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-fg-soft hover:text-fg">
                 {n.label}
               </Link>
             ))}
@@ -83,30 +78,30 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <main id="main">{children}</main>
 
-        <footer className="mt-28 border-t border-line">
+        <footer className="mt-24 border-t border-line bg-bg-2">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div>
               <Logo />
               <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
-                {TAGLINE} A fully automatic job radar for India. Every job links to the employer&apos;s official apply page, and we never ask you for money.
+                {TAGLINE} Fresh openings from employers&apos; own career pages, updated several times a day. Every job links to the official apply page. Job95 is free and
+                never asks you for money.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <a href={telegramBotUrl()} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-primary">
+                <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
                   <TelegramIcon /> Alerts bot
                 </a>
                 {channel && (
-                  <a href={channel} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold hover:border-primary">
-                    <TelegramIcon /> Channel
+                  <a href={channel} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
+                    <TelegramIcon /> Telegram channel
                   </a>
                 )}
               </div>
             </div>
-            <FooterCol title="Explore">
+            <FooterCol title="Browse">
               <FooterLink href="/">Latest jobs</FooterLink>
               <FooterLink href="/freshers">Fresher jobs</FooterLink>
               <FooterLink href="/remote">Remote jobs</FooterLink>
-              <FooterLink href="/funded">Funded startups</FooterLink>
-              <FooterLink href="/?yc=1">YC companies</FooterLink>
+              {FEATURES.funded && <FooterLink href="/funded">Funded startups</FooterLink>}
             </FooterCol>
             <FooterCol title="Cities">
               <FooterLink href="/city/bengaluru">Bengaluru</FooterLink>
@@ -118,17 +113,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </FooterCol>
             <FooterCol title="Job95">
               <FooterLink href="/about">How it works</FooterLink>
-              <FooterLink href="/privacy">Privacy</FooterLink>
-              <FooterLink href="/terms">Terms</FooterLink>
+              <FooterLink href="/privacy">Privacy policy</FooterLink>
+              <FooterLink href="/terms">Terms of use</FooterLink>
+              {email && (
+                <a href={`mailto:${email}`} className="text-fg-soft transition hover:text-saffron-text">
+                  Contact
+                </a>
+              )}
             </FooterCol>
           </div>
           <div className="border-t border-line">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-xs text-muted sm:px-6">
-              <span>© {new Date().getFullYear()} Job95 · Made in India</span>
-              <span className="inline-flex items-center gap-2">
-                <span className="live-dot h-1.5 w-1.5 rounded-full bg-fresh" aria-hidden /> Radar refreshes every 4 hours
-              </span>
-            </div>
+            <p className="mx-auto max-w-7xl px-4 py-5 text-[13px] text-muted sm:px-6">© {new Date().getFullYear()} Job95. Company names and logos belong to their owners.</p>
           </div>
         </footer>
       </body>
@@ -139,7 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{title}</p>
+      <p className="text-sm font-bold text-fg">{title}</p>
       <div className="mt-4 flex flex-col gap-2.5 text-sm">{children}</div>
     </div>
   );
@@ -147,7 +142,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-fg-soft transition hover:text-primary-text">
+    <Link href={href} className="text-fg-soft transition hover:text-saffron-text">
       {children}
     </Link>
   );

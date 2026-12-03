@@ -1,6 +1,6 @@
 import { freshnessDate, withUtm } from "@job95/core";
 import { listJobs, parseParams } from "@/lib/queries";
-import { siteUrl } from "@/lib/site";
+import { safeExternalUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,13 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const params = parseParams(Object.fromEntries(url.searchParams));
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
-  const { jobs, nextCursor } = await listJobs(params, limit);
+  let page: Awaited<ReturnType<typeof listJobs>>;
+  try {
+    page = await listJobs(params, limit);
+  } catch {
+    return Response.json({ error: "unavailable" }, { status: 503 });
+  }
+  const { jobs, nextCursor } = page;
   const site = siteUrl();
   return Response.json(
     {
@@ -41,7 +47,7 @@ export async function GET(req: Request) {
         salaryInr: j.salaryMinInr ? { min: j.salaryMinInr, max: j.salaryMaxInr } : null,
         postedAt: freshnessDate(j).toISOString(),
         url: `${site}/jobs/${j.slug}`,
-        applyUrl: withUtm(j.applyUrl),
+        applyUrl: safeExternalUrl(withUtm(j.applyUrl), `${site}/jobs/${j.slug}`),
       })),
       nextCursor,
     },

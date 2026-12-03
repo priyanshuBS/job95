@@ -10,7 +10,8 @@ const GONE_AFTER_DAYS = 30;
 export async function proxy(req: NextRequest) {
   const slug = req.nextUrl.pathname.split("/")[2];
   const url = process.env.DATABASE_URL;
-  if (!slug || !url) return NextResponse.next();
+  // Job slugs are lowercase words + a short id; anything else never touches the database.
+  if (!slug || !url || !/^[a-z0-9-]{3,120}$/.test(slug)) return NextResponse.next();
   try {
     const sql = neon(url);
     const rows = (await sql`select 1 from jobs where slug = ${slug} and status = 'closed' and closed_at < now() - make_interval(days => ${GONE_AFTER_DAYS}) limit 1`) as unknown[];

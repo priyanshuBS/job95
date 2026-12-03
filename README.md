@@ -58,6 +58,8 @@ pnpm --filter web dev             # website on http://localhost:3000
 | `TELEGRAM_BOT_USERNAME` | web (optional) | Defaults to `Job95AlertsBot`; used for "Join on Telegram" links. |
 | `SITE_URL` | web, worker, GH Actions | e.g. `https://job95.in`. Used for links, canonical URLs, sitemap, crawler User-Agent. |
 | `CRON_SECRET` | web | Protects `/api/cron/*` routes (if used). |
+| `CONTACT_EMAIL` | web | Public contact address (footer, privacy, terms). Set before launch. |
+| `FEATURE_FUNDED` / `FEATURE_YC` | web | `1` to show the Funded section / YC filter once Phase 4 data exists. |
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `LLM_ENABLED` | optional | LLM enrichment, off by default. |
 | `CRAWL_CONCURRENCY` | optional | Companies crawled in parallel (default 5). |
 | `CHANNEL_MAX_POSTS` | optional | Channel posts per run (default 40); the rest go into one "+N more" post. |
@@ -134,6 +136,21 @@ Note: Vercel's Hobby plan is for non-commercial use. If Job95 starts earning mon
 - `/companies/[slug]`, `/funded`, `/freshers`, `/remote`, `/city/[city]`, `/about`, `/privacy`, `/terms`.
 - `/sitemap.xml` (index, chunked by 5,000 jobs), `/robots.txt`, Open Graph images.
 - `GET /api/jobs` (public JSON, light rate limit), `GET /api/health`, `POST /api/telegram` (webhook).
+
+## Security
+
+- HTTP security headers on every response (`apps/web/next.config.ts`): Content-Security-Policy (own scripts/styles only,
+  images from self + Google's favicon service), HSTS with preload, `X-Frame-Options: DENY`, `nosniff`, strict
+  Referrer-Policy, Permissions-Policy (no camera/mic/location), COOP. No `X-Powered-By`.
+- Telegram webhook: secret header compared in constant time, POST only, body size limit, no internals in errors.
+- Every outbound link (apply URLs from employer ATS feeds) must be http(s); anything else falls back to the job page.
+  Jobs that fail the scam filter or have invalid URLs are never shown.
+- All SQL goes through Drizzle / tagged templates (parameterised); search uses `websearch_to_tsquery` with a 100-char cap.
+- `/api/jobs` is rate-limited per IP (best effort per instance); `/api/health` exposes only up/down and crawl age.
+- Secrets live only in `.env` (gitignored), Vercel env vars and GitHub Actions secrets. Git history was scanned: no secrets.
+- `pnpm audit`: 0 known vulnerabilities (an old esbuild inside drizzle-kit is overridden in `pnpm-workspace.yaml`).
+- Recommended on Vercel: enable the Firewall's bot protection / attack challenge mode if you see abuse, and
+  rotate `TELEGRAM_BOT_TOKEN` via @BotFather if it is ever exposed.
 
 ## Cost
 

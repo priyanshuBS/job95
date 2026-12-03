@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CITIES, ROLE_FAMILY_LABELS, type RoleFamily } from "@job95/core";
 import { FAMILY_VALUES, toQuery, type ListParams } from "@/lib/queries";
+import { FEATURES } from "@/lib/site";
 import { AutoSubmitForm } from "./AutoSubmitForm";
 import { SearchIcon, SlidersIcon, XIcon } from "./Icons";
 
@@ -29,7 +30,7 @@ export function SearchBar({ params, ctx }: { params: ListParams; ctx: Ctx }) {
       {keep.map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v === true ? "1" : String(v)} />
       ))}
-      <div className="flex gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-card focus-within:border-primary">
+      <div className="flex gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-card focus-within:border-saffron">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Search jobs</span>
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
@@ -72,7 +73,7 @@ export function ResultBar({ total, ctx }: { total: number; ctx: Ctx }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p className="mr-1 text-sm text-muted">
-        <span className="font-display text-lg font-bold text-fg">{nf.format(total)}</span> open {total === 1 ? "role" : "roles"} · freshest first
+        <span className="text-lg font-extrabold tabular-nums text-fg">{nf.format(total)}</span> open {total === 1 ? "role" : "roles"} · freshest first
       </p>
       {active.map((a) => (
         <Link
@@ -99,7 +100,7 @@ export function ResultBar({ total, ctx }: { total: number; ctx: Ctx }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-line py-4 first:pt-0 last:border-0">
-      <p className="mb-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-muted">{title}</p>
+      <p className="mb-2 text-[13px] font-extrabold text-fg">{title}</p>
       <ul className="space-y-0.5">{children}</ul>
     </div>
   );
@@ -115,11 +116,11 @@ function Option({ ctx, k, value, label, count }: { ctx: Ctx; k: keyof ListParams
         className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] transition ${on ? "bg-primary-soft font-semibold text-primary-text" : "text-fg-soft hover:bg-surface-2 hover:text-fg"}`}
       >
         <span className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border ${on ? "border-primary bg-primary" : "border-line-strong"}`} aria-hidden>
-          {on && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+          {on && <span className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
         </span>
         <span className="flex-1 truncate">{label}</span>
         {on && <span className="sr-only">(selected, click to remove)</span>}
-        {count !== undefined && <span className="font-mono text-[11px] text-muted">{count}</span>}
+        {count !== undefined && <span className="text-xs tabular-nums text-muted">{count}</span>}
       </Link>
     </li>
   );
@@ -169,8 +170,8 @@ export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts 
       )}
       <Group title="Only show">
         {show("remote") && <Option ctx={ctx} k="remote" value label="Remote jobs" />}
-        {show("funded") && <Option ctx={ctx} k="funded" value label="Recently funded" />}
-        {show("yc") && <Option ctx={ctx} k="yc" value label="Y Combinator" />}
+        {FEATURES.funded && show("funded") && <Option ctx={ctx} k="funded" value label="Recently funded" />}
+        {FEATURES.yc && show("yc") && <Option ctx={ctx} k="yc" value label="Y Combinator" />}
       </Group>
       {show("cat") && (
         <Group title="Role type">
@@ -188,7 +189,7 @@ export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts 
 type Chip = { label: string; key: keyof ListParams; value: string | boolean };
 const QUICK: Chip[] = [
   { label: "Last 24h", key: "posted", value: "24h" },
-  { label: "🌱 Fresher", key: "exp", value: "fresher" },
+  { label: "Fresher", key: "exp", value: "fresher" },
   { label: "Remote", key: "remote", value: true },
   { label: "Bengaluru", key: "city", value: "bengaluru" },
   { label: "Hyderabad", key: "city", value: "hyderabad" },
@@ -197,15 +198,15 @@ const QUICK: Chip[] = [
   { label: "Backend", key: "fam", value: "backend" },
   { label: "Frontend", key: "fam", value: "frontend" },
   { label: "Data", key: "fam", value: "data" },
-  { label: "🔥 Funded", key: "funded", value: true },
-  { label: "YC", key: "yc", value: true },
+  ...(FEATURES.funded ? [{ label: "Funded", key: "funded" as const, value: true }] : []),
+  ...(FEATURES.yc ? [{ label: "YC", key: "yc" as const, value: true }] : []),
 ];
 
 export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx }) {
   const show = (k: keyof ListParams) => !ctx.hidden.includes(k);
   const sel = (name: keyof ListParams, label: string, value: string | undefined, options: Array<[string, string]>, any = "Any") => (
     <label className="flex flex-col gap-1.5">
-      <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-muted">{label}</span>
+      <span className="text-xs font-bold text-fg-soft">{label}</span>
       <select name={name} defaultValue={value ?? ""} className="h-10 rounded-xl px-3 text-sm">
         <option value="">{any}</option>
         {options.map(([v, l]) => (
@@ -227,7 +228,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
               href={hrefFor(ctx, c.key, on ? undefined : (c.value as string | boolean))}
               scroll={false}
               className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-fg-soft"
+                on ? "border-primary bg-primary text-on-primary" : "border-line-strong bg-surface text-fg-soft"
               }`}
             >
               {c.label}
@@ -260,9 +261,9 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
                 ["yc", "YC", params.yc],
               ] as const
             )
-              .filter(([k]) => show(k))
+              .filter(([k]) => show(k) && (k !== "funded" || FEATURES.funded) && (k !== "yc" || FEATURES.yc))
               .map(([k, l, on]) => (
-                <label key={k} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white">
+                <label key={k} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary">
                   <input type="checkbox" name={k} value="1" defaultChecked={on} className="sr-only" />
                   {l}
                 </label>

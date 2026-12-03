@@ -1,6 +1,5 @@
-import { CITIES } from "@job95/core";
-import { sitemapCompanies, sitemapJobs } from "@/lib/queries";
-import { siteUrl } from "@/lib/site";
+import { getHomeCounts, sitemapCompanies, sitemapJobs } from "@/lib/queries";
+import { FEATURES, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 const PER = 5000;
@@ -14,7 +13,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const site = siteUrl();
   let body = "";
   if (id === "static") {
-    const pages = ["/", "/freshers", "/remote", "/funded", "/about", "/privacy", "/terms", ...Object.keys(CITIES).slice(0, 20).map((c) => `/city/${c}`), "/city/ncr"];
+    // Only cities that currently have jobs, so search engines never index an empty page.
+    const { cities } = await getHomeCounts();
+    const pages = ["/", "/freshers", "/remote", ...(FEATURES.funded ? ["/funded"] : []), "/about", "/privacy", "/terms", ...cities.filter((c) => c.n >= 5).map((c) => `/city/${c.city}`)];
     body = pages.map((p) => url(`${site}${p}`, null, p === "/" ? "hourly" : "daily")).join("");
     body += (await sitemapCompanies()).map((c) => url(`${site}/companies/${c.slug}`, c.updatedAt)).join("");
   } else {

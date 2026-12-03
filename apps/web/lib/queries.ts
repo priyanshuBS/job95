@@ -157,8 +157,16 @@ function toListItem<T extends { firstSeenAt: unknown; postedAt: unknown; descHea
   return { ...rest, snippet: jobSnippet(descHead, 180) };
 }
 
+/**
+ * Lists show jobs posted in the last LIST_MAX_AGE_DAYS. Older postings that are technically still
+ * open look stale to visitors; they stay reachable from company pages and search engines.
+ */
+export const LIST_MAX_AGE_DAYS = 60;
+const recentEnough = sql`least(${jobs.firstSeenAt}, coalesce(${jobs.postedAt}, ${jobs.firstSeenAt})) > now() - make_interval(days => ${LIST_MAX_AGE_DAYS})`;
+
 export function listConditions(p: ListParams): SQL[] {
   const c: SQL[] = [eq(jobs.status, "open")];
+  if (!p.posted) c.push(recentEnough);
   if (!p.cat) c.push(inArray(jobs.roleCategory, ["tech", "semi_tech"]));
   else if (p.cat !== "all") c.push(eq(jobs.roleCategory, p.cat));
   if (p.fam) c.push(eq(jobs.roleFamily, p.fam));
@@ -210,19 +218,6 @@ export async function countJobs(p: ListParams): Promise<number> {
   return Number(r?.n ?? 0);
 }
 
-/** Newest jobs for the live ticker. */
-export async function tickerJobs(limit = 14) {
-  const db = getHttpDb();
-  const rows = await db
-    .select({ slug: jobs.slug, title: jobs.title, companyName: companies.name, firstSeenAt: jobs.firstSeenAt, postedAt: jobs.postedAt, cityNormalized: jobs.cityNormalized, isRemote: jobs.isRemote })
-    .from(jobs)
-    .innerJoin(companies, eq(companies.id, jobs.companyId))
-    .where(and(eq(jobs.status, "open"), inArray(jobs.roleCategory, ["tech", "semi_tech"])))
-    .orderBy(desc(freshExpr), desc(jobs.id))
-    .limit(limit);
-  return rows.map(normalizeDates);
-}
-
 export async function getJob(slug: string) {
   const db = getHttpDb();
   const [row] = await db
@@ -264,7 +259,7 @@ export async function similarJobs(job: JobDetail, limit = 6): Promise<JobListIte
     .select(jobListColumns)
     .from(jobs)
     .innerJoin(companies, eq(companies.id, jobs.companyId))
-    .where(and(eq(jobs.status, "open"), eq(jobs.roleFamily, job.roleFamily), ne(jobs.id, job.id)))
+    .where(and(eq(jobs.status, "open"), recentEnough, eq(jobs.roleFamily, job.roleFamily), ne(jobs.id, job.id)))
     .orderBy(
       desc(sql`(${jobs.cityNormalized} && ${sql`array[${sql.join((job.cityNormalized.length ? job.cityNormalized : ["_"]).map((c) => sql`${c}`), sql`, `)}]::text[]`})`),
       desc(sql`(${jobs.experienceBand} = ${job.experienceBand})`),
@@ -327,7 +322,7 @@ export const getCounters = unstable_cache(
     const [r] = await db
       .select({
         today: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '24 hours')`,
-        open: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech')`,
+        open: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '60 days')`,
         companies: sql<number>`(select count(*)::int from companies where active)`,
         lastCrawl: sql<string | null>`(select max(finished_at)::text from crawl_runs where kind = 'jobs')`,
       })
@@ -381,7 +376,7 @@ export async function sitemapCompanies() {
 
 /* ------------------------------------------------------------ home page */
 
-const OPEN_TECH = sql`${jobs.status} = 'open' and ${jobs.roleCategory} <> 'non_tech'`;
+const OPEN_TECH = sql`${jobs.status} = 'open' and ${jobs.roleCategory} <> 'non_tech' and ${recentEnough}`;
 
 /** Open jobs per role family (for the "Explore by role" tiles). Cached 10 min. */
 export const getRoleCounts = unstable_cache(
@@ -421,19 +416,3 @@ export const getHomeCounts = unstable_cache(
   ["home-counts"],
   { revalidate: 600 },
 );
-
-/** Freshest jobs from distinct companies (with logos) for the hero radar. */
-export async function radarJobs(limit = 7) {
-  const db = getHttpDb();
-  const rows = await db.execute(sql`
-    select distinct on (c.id) j.slug, j.title, c.name as "companyName", c.logo_url as "logoUrl",
-      least(j.first_seen_at, coalesce(j.posted_at, j.first_seen_at)) as fresh
-    from jobs j join companies c on c.id = j.company_id
-    where j.status = 'open' and j.role_category <> 'non_tech' and c.logo_url is not null
-    order by c.id, fresh desc`);
-  const list = (rows as unknown as { rows?: unknown[] }).rows ?? (rows as unknown as unknown[]);
-  return (list as Array<{ slug: string; title: string; companyName: string; logoUrl: string; fresh: string | Date }>)
-    .map((r) => ({ ...r, fresh: new Date(r.fresh) }))
-    .sort((a, b) => b.fresh.getTime() - a.fresh.getTime())
-    .slice(0, limit);
-}

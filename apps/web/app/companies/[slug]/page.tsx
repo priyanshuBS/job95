@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div>
-      <p className="font-mono text-2xl font-bold tabular-nums">{value}</p>
+      <p className="tabular-nums text-2xl font-bold tabular-nums">{value}</p>
       <p className="text-xs text-muted">{label}</p>
     </div>
   );
@@ -49,29 +49,29 @@ export default async function CompanyPage({ params }: Props) {
   return (
     <div>
       <header className="relative overflow-hidden border-b border-line">
-        <div className="grid-lines pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+        <div className="hidden pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pb-10 pt-8">
-          <nav className="font-mono text-xs text-muted" aria-label="Breadcrumb">
+          <nav className="tabular-nums text-xs text-muted" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-fg">Jobs</Link> <span aria-hidden>/</span> Companies
           </nav>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <CompanyLogo name={company.name} logoUrl={company.logoUrl} size={72} />
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{company.name}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{company.name}</h1>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {COMPANY_TYPE_LABEL[company.companyType] && <Badge>{COMPANY_TYPE_LABEL[company.companyType]}</Badge>}
-                {company.isYc && <Badge tone="amber">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
+                {company.isYc && <Badge tone="saffron">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
                 {company.isHot && <Badge tone="hot">Recently funded</Badge>}
                 {company.teamSize && <Badge>~{company.teamSize} people</Badge>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {company.domain && (
-                <a href={`https://${company.domain}`} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-primary">
+                <a href={`https://${company.domain}`} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
                   Website <ArrowUpRight />
                 </a>
               )}
-              <a href={telegramBotUrl()} target="_blank" rel="noopener" className="rounded-full btn-primary px-4 py-2 text-sm font-bold">
+              <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="rounded-full btn-primary px-4 py-2 text-sm font-bold">
                 Get alerts
               </a>
             </div>
@@ -93,12 +93,12 @@ export default async function CompanyPage({ params }: Props) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {funding.length > 0 && (
           <section className="mt-8 rounded-2xl border border-line bg-surface p-5 text-sm" aria-labelledby="funding-h">
-            <h2 id="funding-h" className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">Funding history</h2>
+            <h2 id="funding-h" className="text-sm font-bold text-fg-soft">Funding history</h2>
             <ul className="mt-3 divide-y divide-line">
               {funding.map((f) => (
                 <li key={f.id} className="flex flex-wrap gap-x-3 py-2">
                   <span className="font-semibold">{f.round ?? "Funding"}</span>
-                  {f.amountUsd ? <span className="font-mono">{usd(f.amountUsd)}</span> : null}
+                  {f.amountUsd ? <span className="tabular-nums">{usd(f.amountUsd)}</span> : null}
                   {f.announcedAt ? <span className="text-muted">{new Date(f.announcedAt).toLocaleDateString("en-IN")}</span> : null}
                   {f.investors.length ? <span className="text-muted">· {f.investors.slice(0, 4).join(", ")}</span> : null}
                 </li>
@@ -108,8 +108,8 @@ export default async function CompanyPage({ params }: Props) {
         )}
 
         <section className="mt-10" aria-labelledby="tech-h">
-          <h2 id="tech-h" className="font-display text-2xl font-extrabold tracking-tight">
-            Tech &amp; semi-tech roles <span className="font-mono text-lg text-muted">{tech.length}</span>
+          <h2 id="tech-h" className="text-2xl font-extrabold tracking-tight">
+            Tech &amp; semi-tech roles <span className="tabular-nums text-lg text-muted">{tech.length}</span>
           </h2>
           <div className="mt-5 grid gap-3">
             {tech.length ? (
@@ -121,8 +121,8 @@ export default async function CompanyPage({ params }: Props) {
         </section>
         {other.length > 0 && (
           <section className="mt-12" aria-labelledby="other-h">
-            <h2 id="other-h" className="font-display text-2xl font-extrabold tracking-tight">
-              Other roles <span className="font-mono text-lg text-muted">{other.length}</span>
+            <h2 id="other-h" className="text-2xl font-extrabold tracking-tight">
+              Other roles <span className="tabular-nums text-lg text-muted">{other.length}</span>
             </h2>
             <div className="mt-5 grid gap-3">
               {other.map((j) => (

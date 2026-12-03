@@ -126,6 +126,8 @@ describe("role", () => {
     ["Business Development- Lead Generation (Outbound- International)", "non_tech", "other"],
     ["Sales Engineer - Public Sector", "semi_tech", "sales_eng"],
     ["Customer Success Manager", "non_tech", "other"],
+    ["Senior Executive Assistant - EPD Leadership", "non_tech", "other"],
+    ["Chief of Staff, Engineering", "non_tech", "other"],
   ];
   it.each(cases)("%s → %s/%s", (title, cat, fam) => {
     expect(classifyRole(title)).toEqual({ category: cat, family: fam });
