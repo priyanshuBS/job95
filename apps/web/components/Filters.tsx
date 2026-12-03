@@ -103,7 +103,7 @@ function Option({ ctx, k, value, label, count }: { ctx: Ctx; k: keyof ListParams
       <Link
         href={hrefFor(ctx, k, on ? undefined : value)}
         scroll={false}
-        className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] transition ${on ? "bg-primary-soft font-semibold text-primary-text" : "text-fg-soft hover:bg-surface-2 hover:text-fg"}`}
+        className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] transition focus-visible:bg-surface-2 focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-line-strong ${on ? "bg-primary-soft font-semibold text-primary-text" : "text-fg-soft hover:bg-surface-2 hover:text-fg"}`}
       >
         <span className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border ${on ? "border-primary bg-primary" : "border-line-strong"}`} aria-hidden>
           {on && <span className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
@@ -197,7 +197,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
   const sel = (name: keyof ListParams, label: string, value: string | undefined, options: Array<[string, string]>, any = "Any") => (
     <label className="flex flex-col gap-1.5">
       <span className="text-xs font-bold text-fg-soft">{label}</span>
-      <select name={name} defaultValue={value ?? ""} className="h-10 rounded-xl px-3 text-sm">
+      <select name={name} defaultValue={value ?? ""} className="h-11 w-full rounded-xl pl-3 text-sm">
         <option value="">{any}</option>
         {options.map(([v, l]) => (
           <option key={v} value={v}>

@@ -104,7 +104,7 @@ export function SearchBox({
           <input key={k} type="hidden" name={k} value={v} />
         ))}
         <div
-          className={`flex items-center gap-2 rounded-full border border-line bg-search-bg p-1.5 shadow-search transition focus-within:border-line-strong focus-within:ring-4 focus-within:ring-primary/15 ${big ? "sm:p-2" : ""}`}
+          className={`field-shell flex items-center gap-2 rounded-full border border-line bg-search-bg p-1.5 shadow-search ${big ? "sm:p-2" : ""}`}
         >
           <label className="relative flex min-w-0 flex-1 items-center">
             <span className="sr-only">Search jobs</span>
@@ -126,7 +126,7 @@ export function SearchBox({
               className={`w-full min-w-0 rounded-xl border-0 bg-transparent pl-11 pr-10 text-search-ink outline-none placeholder:text-search-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden ${
                 big ? "h-12 text-base sm:h-14 sm:text-lg" : "h-11 text-[15px]"
               }`}
-              style={{ background: "transparent", border: 0 }}
+              style={{ background: "transparent", border: 0, boxShadow: "none" }}
             />
             {q ? (
               <button

@@ -22,7 +22,7 @@ function readRecent(): string[] {
   }
 }
 
-const selectStyle = { background: "transparent", border: 0 } as const;
+const selectStyle = { background: "transparent", border: 0, boxShadow: "none" } as const;
 
 /**
  * Home search: What (role/skill/company) + Where (city or remote) + Experience, in one step.
@@ -97,10 +97,10 @@ export function HeroSearch({ cities }: { cities: Array<{ value: string; label: s
         role="search"
         aria-label="Search jobs"
         onSubmit={onSubmit}
-        className="grid grid-cols-2 gap-2 rounded-[28px] border border-line bg-search-bg p-2 shadow-search transition focus-within:border-line-strong md:grid-cols-[1.45fr_1fr_1fr_auto] md:items-center md:gap-0 md:rounded-full md:p-2 md:pl-0"
+        className="grid grid-cols-2 gap-2 rounded-[28px] border border-line bg-search-bg p-2 shadow-search transition-colors duration-200 md:grid-cols-[1.45fr_1fr_1fr_auto] md:items-center md:gap-0 md:rounded-full md:p-2 md:pl-0 md:focus-within:bg-seg-idle"
       >
         {/* What */}
-        <label className="col-span-2 flex min-w-0 flex-col rounded-[20px] px-5 py-2.5 transition hover:bg-surface-2 focus-within:bg-surface-2 md:col-span-1 md:rounded-full md:px-7">
+        <label className="col-span-2 flex min-w-0 cursor-text flex-col rounded-[20px] px-5 py-2.5 transition-[background-color,box-shadow] duration-200 hover:bg-[color-mix(in_srgb,var(--fg)_5%,transparent)] focus-within:!bg-seg-active focus-within:shadow-[0_10px_28px_-12px_rgb(60_30_10/0.35),0_0_0_1px_var(--line)] md:col-span-1 md:rounded-full md:px-7">
           <span className="text-[12.5px] font-bold text-fg">What</span>
           <span className="flex items-center gap-2">
             <input
@@ -141,7 +141,7 @@ export function HeroSearch({ cities }: { cities: Array<{ value: string; label: s
         </label>
 
         {/* Where */}
-        <label className="relative flex min-w-0 flex-col rounded-[20px] bg-surface-2 px-5 py-2.5 transition hover:bg-surface-2 focus-within:bg-surface-2 md:rounded-full md:bg-transparent md:px-6 md:before:absolute md:before:left-0 md:before:top-1/2 md:before:h-8 md:before:-translate-y-1/2 md:before:border-l md:before:border-line">
+        <label className="relative flex min-w-0 cursor-pointer flex-col rounded-[20px] bg-seg-idle px-5 py-2.5 transition-[background-color,box-shadow] duration-200 hover:bg-[color-mix(in_srgb,var(--fg)_5%,transparent)] focus-within:!bg-seg-active focus-within:shadow-[0_10px_28px_-12px_rgb(60_30_10/0.35),0_0_0_1px_var(--line)] md:rounded-full md:bg-transparent md:px-6 md:focus-within:before:opacity-0 md:before:absolute md:before:left-0 md:before:top-1/2 md:before:h-8 md:before:-translate-y-1/2 md:before:border-l md:before:border-line">
           <span className="text-[12.5px] font-bold text-fg">Where</span>
           <select name="city" defaultValue="" className="w-full cursor-pointer appearance-none p-0 text-[15px] text-search-ink outline-none focus-visible:outline-none" style={selectStyle}>
             <option value="">Anywhere in India</option>
@@ -155,7 +155,7 @@ export function HeroSearch({ cities }: { cities: Array<{ value: string; label: s
         </label>
 
         {/* Experience */}
-        <label className="relative flex min-w-0 flex-col rounded-[20px] bg-surface-2 px-5 py-2.5 transition hover:bg-surface-2 focus-within:bg-surface-2 md:rounded-full md:bg-transparent md:px-6 md:before:absolute md:before:left-0 md:before:top-1/2 md:before:h-8 md:before:-translate-y-1/2 md:before:border-l md:before:border-line">
+        <label className="relative flex min-w-0 cursor-pointer flex-col rounded-[20px] bg-seg-idle px-5 py-2.5 transition-[background-color,box-shadow] duration-200 hover:bg-[color-mix(in_srgb,var(--fg)_5%,transparent)] focus-within:!bg-seg-active focus-within:shadow-[0_10px_28px_-12px_rgb(60_30_10/0.35),0_0_0_1px_var(--line)] md:rounded-full md:bg-transparent md:px-6 md:focus-within:before:opacity-0 md:before:absolute md:before:left-0 md:before:top-1/2 md:before:h-8 md:before:-translate-y-1/2 md:before:border-l md:before:border-line">
           <span className="text-[12.5px] font-bold text-fg">Experience</span>
           <select name="exp" defaultValue="" className="w-full cursor-pointer appearance-none p-0 text-[15px] text-search-ink outline-none focus-visible:outline-none" style={selectStyle}>
             {EXP.map(([v, l]) => (

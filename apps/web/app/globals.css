@@ -52,6 +52,8 @@
   --shadow-card: 0 1px 2px rgba(90, 50, 20, 0.04), 0 6px 18px -12px rgba(90, 50, 20, 0.18);
   --shadow-lift: 0 2px 4px rgba(90, 50, 20, 0.05), 0 22px 40px -22px rgba(90, 50, 20, 0.38);
   --shadow-search: 0 1px 2px rgba(90, 50, 20, 0.06), 0 16px 36px -18px rgba(120, 60, 20, 0.35);
+  --seg-idle: #f3ece4;
+  --seg-active: #ffffff;
   color-scheme: light;
 }
 
@@ -100,6 +102,8 @@
   --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
   --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
   --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+  --seg-idle: #1d1714;
+  --seg-active: #3a2f28;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -148,6 +152,8 @@
     --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
     --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
     --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+  --seg-idle: #1d1714;
+  --seg-active: #3a2f28;
     color-scheme: dark;
   }
 }
@@ -197,6 +203,8 @@
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
   --shadow-search: var(--shadow-search);
+  --color-seg-idle: var(--seg-idle);
+  --color-seg-active: var(--seg-active);
 }
 
 html {
@@ -252,10 +260,37 @@ h3,
   background: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 8px;
+/* Base layer, so a component's own focus-visible utilities can override it. */
+@layer base {
+  /* Focus: one calm ring for keyboard users. Never changes the element's shape. */
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
+    outline-offset: 2px;
+  }
+  /* Text fields show focus on their own border (below), not with an outline. */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+  /* Visually hidden checkboxes inside chips: show keyboard focus on the chip. */
+  label:has(> input.sr-only:focus-visible) {
+    outline: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* Search shells (pill around a bare input): soft tint + halo while typing. */
+.field-shell {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease;
+}
+.field-shell:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--line-strong));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--primary) 9%, transparent),
+    var(--shadow-search);
 }
 
 /* ------------------------------------------------------------- motion (subtle) */
@@ -336,13 +371,52 @@ h3,
   color: var(--fg-soft);
 }
 
-select,
-input[type="search"],
-input[type="text"],
-input[type="password"] {
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  color: var(--fg);
+@layer base {
+  /* Standalone fields: quiet border; on focus a soft terracotta tint and halo. */
+  select,
+  textarea,
+  input[type="search"],
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  select:hover,
+  textarea:hover,
+  input[type="text"]:hover,
+  input[type="email"]:hover,
+  input[type="password"]:hover {
+    border-color: color-mix(in srgb, var(--fg) 22%, var(--line-strong));
+  }
+  select:focus,
+  textarea:focus,
+  input[type="search"]:focus,
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--line-strong));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23998a80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--search-muted);
+  }
 }
 
 details > summary {
