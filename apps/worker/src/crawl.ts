@@ -14,6 +14,7 @@ import { enrichJob, getAdapter, jitter, mapLimit, sleep, type EnrichedJob } from
 import { createNodeDb, type NodeDb } from "@job95/db/node";
 import { companies, companyAts, jobs, type Ats, type AtsConfig, type CompanyType } from "@job95/db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
+import { cleanup } from "./lib/cleanup";
 import { Run } from "./lib/runs";
 
 const CONCURRENCY = Number(process.env.CRAWL_CONCURRENCY) || 5;
@@ -352,6 +353,11 @@ export async function runCrawl(opts: CrawlOpts = {}) {
         console.error(`  ❌ ${t.companyName.padEnd(28)} ${(err as Error).message}`);
       }
     });
+    try {
+      Object.assign(run.stats, await cleanup(db));
+    } catch (err) {
+      run.error("cleanup", err);
+    }
   } catch (err) {
     run.error("crawl", err);
     throw err;

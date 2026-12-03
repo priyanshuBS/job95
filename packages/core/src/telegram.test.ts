@@ -71,7 +71,7 @@ describe("telegram formatting", () => {
 
 describe("deep links", () => {
   it("parses tokens", () => {
-    expect(parseDeepLink("fresher_blr")).toEqual({ experience_bands: ["fresher", "0-2"], cities: ["bengaluru"] });
+    expect(parseDeepLink("fresher_blr")).toEqual({ experience_bands: ["fresher", "0-1"], cities: ["bengaluru"] });
     expect(parseDeepLink("backend_ncr_remote")).toEqual({ role_families: ["backend"], cities: ["delhi", "gurugram", "noida"], remote_ok: true });
     expect(parseDeepLink("garbage")).toBeNull();
     expect(parseDeepLink(undefined)).toBeNull();

@@ -223,7 +223,8 @@ export const fundingEvents = pgTable(
 export type SubscriberFilters = {
   role_categories?: RoleCategory[];
   role_families?: string[];
-  experience_bands?: ExperienceBand[];
+  /** Experience levels (see levels.ts); older subscribers may still have coarse bands like "0-2". */
+  experience_bands?: string[];
   cities?: string[];
   remote_ok?: boolean;
   company_types?: CompanyType[];

@@ -1,7 +1,8 @@
 import "server-only";
 import { jobSnippet } from "@job95/core";
 import { getHttpDb } from "@job95/db/http";
-import { companies, crawlRuns, fundingEvents, jobs, type CompanyType, type ExperienceBand, type RoleCategory } from "@job95/db/schema";
+import { EXP_FILTER_VALUES, expCondition, type ExpFilter } from "@job95/db/levels";
+import { companies, crawlRuns, fundingEvents, jobs, type CompanyType, type RoleCategory } from "@job95/db/schema";
 import { and, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
@@ -14,7 +15,7 @@ export type ListParams = {
   q?: string;
   cat?: RoleCategory | "all";
   fam?: string;
-  exp?: ExperienceBand;
+  exp?: ExpFilter;
   city?: string;
   remote?: boolean;
   type?: CompanyType;
@@ -30,7 +31,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 const pick = <T extends string>(v: string | undefined, allowed: readonly T[]) => (v && (allowed as readonly string[]).includes(v) ? (v as T) : undefined);
 
 export const CATEGORY_VALUES = ["tech", "semi_tech", "non_tech", "all"] as const;
-export const EXP_VALUES = ["fresher", "0-2", "2-5", "5-10", "10+"] as const;
+export const EXP_VALUES = EXP_FILTER_VALUES;
 export const TYPE_VALUES = ["startup", "product", "service", "mnc"] as const;
 export const FAMILY_VALUES = ["swe", "frontend", "backend", "fullstack", "mobile", "data", "ml", "devops", "qa", "security", "embedded", "product", "design", "analyst", "support", "sales_eng", "tech_writer", "it_support", "implementation"] as const;
 export const NCR = ["delhi", "gurugram", "noida"];
@@ -172,8 +173,7 @@ export function listConditions(p: ListParams): SQL[] {
   if (!p.cat) c.push(inArray(jobs.roleCategory, ["tech", "semi_tech"]));
   else if (p.cat !== "all") c.push(eq(jobs.roleCategory, p.cat));
   if (p.fam) c.push(eq(jobs.roleFamily, p.fam));
-  if (p.exp === "fresher") c.push(or(eq(jobs.experienceBand, "fresher"), eq(jobs.isFresherFriendly, true)) as SQL);
-  else if (p.exp) c.push(eq(jobs.experienceBand, p.exp));
+  if (p.exp) c.push(expCondition(p.exp));
   if (p.city) {
     const cities = p.city === "ncr" ? NCR : [p.city];
     const cityCond = sql`${jobs.cityNormalized} && array[${sql.join(cities.map((x) => sql`${x}`), sql`, `)}]::text[]`;
@@ -395,7 +395,9 @@ export const getRoleCounts = unstable_cache(
   { revalidate: 600 },
 );
 
-/** Open jobs per city, plus remote, freshers and funded counts. Cached 10 min. */
+const LEVEL_KEYS = ["fresher", "0-1", "1-2", "2-3", "3-4", "early"] as const;
+
+/** Open jobs per city, plus remote, fresher and early-career level counts. Cached 10 min. */
 export const getHomeCounts = unstable_cache(
   async () => {
     const db = getHttpDb();
@@ -409,13 +411,16 @@ export const getHomeCounts = unstable_cache(
     const [r] = await db
       .select({
         remote: sql<number>`count(*) filter (where ${jobs.isRemote})::int`,
-        freshers: sql<number>`count(*) filter (where ${jobs.isFresherFriendly} or ${jobs.experienceBand} = 'fresher')::int`,
+        freshers: sql<number>`count(*) filter (where ${expCondition("0-1")})::int`,
+        ...Object.fromEntries(LEVEL_KEYS.map((l) => [`lv_${l}`, sql<number>`count(*) filter (where ${expCondition(l)})::int`])),
       })
       .from(jobs)
       .where(OPEN_TECH);
-    return { cities: cities.map((c) => ({ city: c.city, n: Number(c.n) })), remote: Number(r?.remote ?? 0), freshers: Number(r?.freshers ?? 0) };
+    const row = (r ?? {}) as Record<string, unknown>;
+    const levels = Object.fromEntries(LEVEL_KEYS.map((l) => [l, Number(row[`lv_${l}`] ?? 0)])) as Record<(typeof LEVEL_KEYS)[number], number>;
+    return { cities: cities.map((c) => ({ city: c.city, n: Number(c.n) })), remote: Number(r?.remote ?? 0), freshers: Number(r?.freshers ?? 0), levels };
   },
-  ["home-counts"],
+  ["home-counts-v2"],
   { revalidate: 600 },
 );
 

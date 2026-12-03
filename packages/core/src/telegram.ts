@@ -167,7 +167,11 @@ export function formatJobLine(j: JobCard, now = new Date()): string {
 /** Channel priority: fresher-friendly, hot/funded, YC, big product companies, tech, salary, recency. */
 export function channelScore(j: JobCard, now = new Date()): number {
   let s = 0;
-  if (j.isFresherFriendly) s += 50;
+  // Most of our audience is fresher to 4 years: rank those roles first.
+  if (j.experienceBand === "fresher" || j.experienceMin === 0) s += 60;
+  else if (j.isFresherFriendly) s += 50;
+  else if (j.experienceMin !== null && j.experienceMin <= 4) s += 35 - j.experienceMin * 5;
+  else if (j.experienceMin !== null && j.experienceMin >= 8) s -= 15;
   if (j.isHot) s += 40;
   if (j.isYc) s += 30;
   if (j.companyType === "product" || j.companyType === "mnc") s += 20;
@@ -184,7 +188,7 @@ export function channelScore(j: JobCard, now = new Date()): number {
 export type DeepLinkFilters = {
   role_categories?: RoleCategory[];
   role_families?: string[];
-  experience_bands?: ExperienceBand[];
+  experience_bands?: string[];
   cities?: string[];
   remote_ok?: boolean;
   company_types?: CompanyType[];
@@ -193,10 +197,11 @@ export type DeepLinkFilters = {
 };
 
 const DEEP_TOKENS: Record<string, (f: DeepLinkFilters) => void> = {
-  fresher: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "fresher", "0-2"]),
-  junior: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "0-2"]),
-  mid: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "2-5"]),
-  senior: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "5-10", "10+"]),
+  fresher: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "fresher", "0-1"]),
+  junior: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "0-1", "1-2"]),
+  early: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "fresher", "0-1", "1-2", "2-3", "3-4"]),
+  mid: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "2-3", "3-4"]),
+  senior: (f) => (f.experience_bands = [...(f.experience_bands ?? []), "5+"]),
   remote: (f) => (f.remote_ok = true),
   tech: (f) => (f.role_categories = [...(f.role_categories ?? []), "tech"]),
   semitech: (f) => (f.role_categories = [...(f.role_categories ?? []), "semi_tech"]),

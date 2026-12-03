@@ -1,5 +1,6 @@
 /** Subscriber filters: option lists for the setup keyboards, SQL matching, human summary. */
 import { ROLE_FAMILY_LABELS, jobSnippet, type JobCard, type RoleFamily } from "@job95/core";
+import { EXP_LEVEL_LABEL, expConditions } from "@job95/db/levels";
 import { companies, jobs, type SubscriberFilters } from "@job95/db/schema";
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 
@@ -14,13 +15,16 @@ export const CATEGORY_OPTIONS: Option[] = [
 const FAMILIES: RoleFamily[] = ["swe", "frontend", "backend", "fullstack", "mobile", "data", "ml", "devops", "qa", "security", "embedded", "product", "design", "analyst", "support", "sales_eng"];
 export const FAMILY_OPTIONS: Option[] = FAMILIES.map((f) => ({ value: f, label: ROLE_FAMILY_LABELS[f] }));
 
+/** Fine-grained up to 4 years, where most of our users are. Older subscribers may still hold "0-2" etc. */
 export const EXPERIENCE_OPTIONS: Option[] = [
   { value: "fresher", label: "🎓 Fresher" },
-  { value: "0-2", label: "0–2 yrs" },
-  { value: "2-5", label: "2–5 yrs" },
-  { value: "5-10", label: "5–10 yrs" },
-  { value: "10+", label: "10+ yrs" },
+  { value: "0-1", label: "0–1 yr" },
+  { value: "1-2", label: "1–2 yrs" },
+  { value: "2-3", label: "2–3 yrs" },
+  { value: "3-4", label: "3–4 yrs" },
+  { value: "5+", label: "5+ yrs" },
 ];
+const LEGACY_EXP_OPTIONS: Option[] = (["0-2", "2-5", "5-10", "10+", "early"] as const).map((v) => ({ value: v, label: EXP_LEVEL_LABEL[v] }));
 
 /** City picks; "ncr" expands to Delhi + Gurugram + Noida. "remote" sets remote_ok. */
 export const CITY_OPTIONS: Option[] = [
@@ -58,7 +62,8 @@ export function effectiveCategories(f: SubscriberFilters) {
 export function filterConditions(f: SubscriberFilters): SQL[] {
   const conds: SQL[] = [eq(jobs.status, "open"), inArray(jobs.roleCategory, [...effectiveCategories(f)])];
   if (f.role_families?.length) conds.push(inArray(jobs.roleFamily, f.role_families));
-  if (f.experience_bands?.length) conds.push(inArray(jobs.experienceBand, f.experience_bands));
+  const exp = expConditions(f.experience_bands ?? []);
+  if (exp) conds.push(exp);
   if (f.cities?.length) {
     const cityMatch = sql`${jobs.cityNormalized} && ${sql`array[${sql.join(f.cities.map((c) => sql`${c}`), sql`, `)}]::text[]`}`;
     conds.push(f.remote_ok ? (or(cityMatch, eq(jobs.isRemote, true)) as SQL) : cityMatch);
@@ -128,7 +133,7 @@ export function filtersSummary(f: SubscriberFilters, frequency?: string): string
   const lines = [
     `<b>Roles:</b> ${f.role_categories?.length ? list(CATEGORY_OPTIONS, f.role_categories) : "Tech, Semi-tech"}`,
     `<b>Role types:</b> ${list(FAMILY_OPTIONS, f.role_families)}`,
-    `<b>Experience:</b> ${list(EXPERIENCE_OPTIONS, f.experience_bands)}`,
+    `<b>Experience:</b> ${list([...EXPERIENCE_OPTIONS, ...LEGACY_EXP_OPTIONS], f.experience_bands)}`,
     `<b>Cities:</b> ${cities.length ? list(CITY_OPTIONS, cities) : "Any"}${f.remote_ok ? " + Remote" : ""}`,
     `<b>Company types:</b> ${list(COMPANY_TYPE_OPTIONS, f.company_types)}`,
   ];

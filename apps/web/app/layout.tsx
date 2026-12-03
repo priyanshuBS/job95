@@ -30,6 +30,7 @@ export const viewport: Viewport = {
 const NAV = [
   { href: "/", label: "Jobs" },
   { href: "/freshers", label: "Freshers" },
+  { href: "/early-career", label: "0–4 yrs" },
   { href: "/remote", label: "Remote" },
   ...(FEATURES.funded ? [{ href: "/funded", label: "Funded" }] : []),
   { href: "/about", label: "How it works" },
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FooterCol title="Browse">
               <FooterLink href="/">Latest jobs</FooterLink>
               <FooterLink href="/freshers">Fresher jobs</FooterLink>
+              <FooterLink href="/early-career">Jobs for 0–4 years</FooterLink>
               <FooterLink href="/remote">Remote jobs</FooterLink>
               {FEATURES.funded && <FooterLink href="/funded">Funded startups</FooterLink>}
             </FooterCol>

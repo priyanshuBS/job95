@@ -7,10 +7,11 @@ const POPULAR = ["SDE 1", "Frontend", "Data analyst", "Product manager", "DevOps
 const EXP: Array<{ value: string; label: string }> = [
   { value: "", label: "Any experience" },
   { value: "fresher", label: "Fresher" },
-  { value: "0-2", label: "0–2 years" },
-  { value: "2-5", label: "2–5 years" },
-  { value: "5-10", label: "5–10 years" },
-  { value: "10+", label: "10+ years" },
+  { value: "0-1", label: "0–1 year" },
+  { value: "1-2", label: "1–2 years" },
+  { value: "2-3", label: "2–3 years" },
+  { value: "3-4", label: "3–4 years" },
+  { value: "5+", label: "5+ years" },
 ];
 
 type City = { value: string; label: string; n: number };

@@ -71,6 +71,14 @@ const ROLE_TILES: Array<{ fam: RoleFamily; icon: React.ReactNode }> = [
   { fam: "analyst", icon: <SearchIcon className="h-4 w-4" /> },
 ];
 
+const LEVEL_TILES = [
+  { exp: "fresher", kicker: "New grads", label: "Fresher" },
+  { exp: "0-1", kicker: "Starting out", label: "0–1 year" },
+  { exp: "1-2", kicker: "Junior", label: "1–2 years" },
+  { exp: "2-3", kicker: "Growing", label: "2–3 years" },
+  { exp: "3-4", kicker: "Mid-level", label: "3–4 years" },
+] as const;
+
 export default async function Home({ searchParams }: Props) {
   const params = parseParams(await searchParams);
   const filtered = Object.entries(params).some(([k, v]) => k !== "cursor" && v);
@@ -118,7 +126,7 @@ export default async function Home({ searchParams }: Props) {
             </span>
             <span aria-hidden>·</span>
             <span>
-              <b className="font-semibold text-fg-soft">{nf.format(home.freshers)}</b> fresher-friendly
+              <b className="font-semibold text-fg-soft">{nf.format(home.levels.early)}</b> for 0–4 yrs
             </span>
             <span aria-hidden>·</span>
             <span>Free, no sign-up</span>
@@ -172,6 +180,37 @@ export default async function Home({ searchParams }: Props) {
             Fresher jobs <ArrowRight />
           </Link>
         </div>
+      </section>
+
+      {/* Jobs by experience: most visitors are freshers or have up to 4 years, so this sits right below the hero. */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6" aria-labelledby="levels-h">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="levels-h" className="text-2xl font-bold sm:text-3xl">
+              Jobs for your experience
+            </h2>
+            <p className="mt-1 text-sm text-muted">Fresher to 4 years: pick yours and see roles that fit.</p>
+          </div>
+          <Link href="/early-career" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary-text hover:underline">
+            All 0–4 yrs <ArrowRight />
+          </Link>
+        </div>
+        <ul className="no-scrollbar -mx-4 mt-5 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+          {LEVEL_TILES.map((t) => (
+            <li key={t.exp} className="w-[44%] shrink-0 snap-start sm:w-auto">
+              <Link
+                href={`/early-career?exp=${t.exp}`}
+                className="group flex h-full flex-col rounded-[20px] border border-line bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t.kicker}</span>
+                <span className="mt-1 font-display text-xl font-bold text-fg">{t.label}</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-text">
+                  {nf.format(home.levels[t.exp])} jobs <ArrowRight />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Recently funded: one row, so jobs stay close */}

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { CITIES, ROLE_FAMILY_LABELS, type RoleFamily } from "@job95/core";
+import { EXP_LEVEL_LABEL, EXP_LEVELS } from "@job95/db/levels";
 import { FAMILY_VALUES, toQuery, type ListParams } from "@/lib/queries";
 import { FEATURES } from "@/lib/site";
 import { AutoSubmitForm } from "./AutoSubmitForm";
 import { SlidersIcon, XIcon } from "./Icons";
 import { SearchBox } from "./SearchBox";
 
-export const EXP_LABEL: Record<string, string> = { fresher: "Fresher", "0-2": "0–2 yrs", "2-5": "2–5 yrs", "5-10": "5–10 yrs", "10+": "10+ yrs" };
+export const EXP_LABEL: Record<string, string> = EXP_LEVEL_LABEL;
+/** Options shown in the experience filter: fine-grained for 0–4 years, where most seekers are. */
+const EXP_OPTIONS: Array<[string, string]> = EXP_LEVELS.map((v) => [v, EXP_LEVEL_LABEL[v]]);
 export const TYPE_LABEL: Record<string, string> = { startup: "Startups", product: "Product companies", mnc: "MNCs", service: "IT services" };
 const CAT_LABEL: Record<string, string> = { tech: "Tech", semi_tech: "Semi-tech", non_tech: "Non-tech", all: "All roles" };
 export const POSTED_LABEL: Record<string, string> = { "6h": "Last 6 hours", "24h": "Last 24 hours", "3d": "Last 3 days", "7d": "Last 7 days" };
@@ -17,7 +20,7 @@ const famLabel = (f: string) => ROLE_FAMILY_LABELS[f as RoleFamily] ?? f;
 export function resultsTitle(p: ListParams): string {
   const what = p.q ? `“${p.q}”` : p.fam ? famLabel(p.fam) : p.cat === "non_tech" ? "Non-tech" : "";
   const where = p.city ? ` in ${cityLabel(p.city)}` : p.remote ? " (remote)" : "";
-  const extra = [p.exp ? EXP_LABEL[p.exp] : "", p.posted ? POSTED_LABEL[p.posted]?.toLowerCase() : "", p.funded ? "at funded startups" : ""].filter(Boolean);
+  const extra = [p.exp ? (p.exp === "fresher" ? "for freshers" : `${EXP_LABEL[p.exp]} experience`) : "", p.posted ? POSTED_LABEL[p.posted]?.toLowerCase() : "", p.funded ? "at funded startups" : ""].filter(Boolean);
   const base = `${what ? what + " jobs" : "Jobs"}${where}`;
   return extra.length ? `${base} · ${extra.join(" · ")}` : base;
 }
@@ -132,7 +135,7 @@ export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts 
       )}
       {show("exp") && (
         <Group title="Experience">
-          {Object.entries(EXP_LABEL).map(([v, l]) => (
+          {EXP_OPTIONS.map(([v, l]) => (
             <Option key={v} ctx={ctx} k="exp" value={v} label={l} />
           ))}
         </Group>
@@ -180,6 +183,8 @@ type Chip = { label: string; key: keyof ListParams; value: string | boolean };
 const QUICK: Chip[] = [
   { label: "Last 24h", key: "posted", value: "24h" },
   { label: "Fresher", key: "exp", value: "fresher" },
+  { label: "1–2 yrs", key: "exp", value: "1-2" },
+  { label: "3–4 yrs", key: "exp", value: "3-4" },
   { label: "Remote", key: "remote", value: true },
   { label: "Bengaluru", key: "city", value: "bengaluru" },
   { label: "Hyderabad", key: "city", value: "hyderabad" },
@@ -209,7 +214,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
   );
   return (
     <div className="space-y-3 lg:hidden">
-      <nav aria-label="Quick filters" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+      <nav aria-label="Quick filters" className="no-scrollbar relative -mx-4 flex gap-2 overflow-x-auto px-4">
         {QUICK.filter((c) => show(c.key)).map((c) => {
           const on = ctx.visible[c.key] === c.value;
           return (
@@ -236,7 +241,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
         </summary>
         <AutoSubmitForm action={ctx.action} className="grid grid-cols-2 gap-3 border-t border-line p-4">
           {params.q && <input type="hidden" name="q" value={params.q} />}
-          {show("exp") && sel("exp", "Experience", params.exp, Object.entries(EXP_LABEL))}
+          {show("exp") && sel("exp", "Experience", params.exp, EXP_OPTIONS)}
           {show("posted") && sel("posted", "Posted", params.posted, Object.entries(POSTED_LABEL), "Any time")}
           {show("fam") && sel("fam", "Role", params.fam, FAMILY_VALUES.map((f) => [f, famLabel(f)]))}
           {show("city") &&
@@ -253,7 +258,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
             )
               .filter(([k]) => show(k) && (k !== "funded" || FEATURES.funded) && (k !== "yc" || FEATURES.yc))
               .map(([k, l, on]) => (
-                <label key={k} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary">
+                <label key={k} className="relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary">
                   <input type="checkbox" name={k} value="1" defaultChecked={on} className="sr-only" />
                   {l}
                 </label>
