@@ -36,10 +36,10 @@ const PROMISES = [
 
 export default function About() {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-12">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12">
       <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">How it works</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
-        Most people find a job a week late. <span className="marker">You won&apos;t.</span>
+        Most people find a job a week late. <span className="text-gradient">You won&apos;t.</span>
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Job95 is a fully automatic job radar for India. No recruiters, no listing fees, no spam: just fresh openings from companies&apos; own systems.
@@ -51,25 +51,25 @@ export default function About() {
             <span className="font-mono text-5xl font-bold text-line-strong" aria-hidden>
               0{i + 1}
             </span>
-            <span className="absolute right-5 top-6 grid h-10 w-10 place-items-center rounded-xl bg-lime text-lime-ink">{s.icon}</span>
+            <span className="absolute right-5 top-6 grid h-10 w-10 place-items-center rounded-xl bg-fresh text-fresh-ink">{s.icon}</span>
             <h2 className="mt-4 font-display text-xl font-bold">{s.title}</h2>
             <p className="mt-2 text-sm leading-6 text-muted">{s.body}</p>
           </li>
         ))}
       </ol>
 
-      <section className="mt-12 grid gap-8 rounded-3xl border border-line bg-board p-7 text-board-ink md:grid-cols-2 md:p-10" aria-labelledby="promise-h">
+      <section className="mt-12 grid gap-8 rounded-3xl border border-line bg-elevated p-7 text-fg md:grid-cols-2 md:p-10" aria-labelledby="promise-h">
         <div>
           <h2 id="promise-h" className="font-display text-3xl font-extrabold tracking-tight">Our promises</h2>
-          <p className="mt-3 opacity-75">Fake listings and &ldquo;registration fees&rdquo; hurt job seekers. Job95 is built so they can&apos;t happen here.</p>
-          <a href={telegramBotUrl()} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-lime-ink">
+          <p className="mt-3 text-muted">Fake listings and &ldquo;registration fees&rdquo; hurt job seekers. Job95 is built so they can&apos;t happen here.</p>
+          <a href={telegramBotUrl()} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full bg-fresh px-5 py-2.5 text-sm font-bold text-fresh-ink">
             Start the Telegram bot
           </a>
         </div>
         <ul className="space-y-4">
           {PROMISES.map((p) => (
             <li key={p.text} className="flex gap-3">
-              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/10 text-lime">{p.icon}</span>
+              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-text">{p.icon}</span>
               <span className="leading-6 opacity-90">{p.text}</span>
             </li>
           ))}
@@ -77,8 +77,8 @@ export default function About() {
       </section>
 
       <p className="mt-10 text-sm text-muted">
-        Read our <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4">privacy policy</Link> and{" "}
-        <Link href="/terms" className="font-semibold text-ink underline underline-offset-4">terms</Link>.
+        Read our <Link href="/privacy" className="font-semibold text-fg underline underline-offset-4">privacy policy</Link> and{" "}
+        <Link href="/terms" className="font-semibold text-fg underline underline-offset-4">terms</Link>.
       </p>
     </div>
   );

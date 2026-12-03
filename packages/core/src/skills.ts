@@ -33,8 +33,8 @@ const SKILL_DEFS: SkillDef[] = [
   ["AWS", "aws", "amazon web services"], ["GCP", "gcp", "google cloud"], ["Azure", "azure", "microsoft azure"], ["Docker"], ["Kubernetes", "kubernetes", "k8s"],
   ["Terraform"], ["Ansible"], ["Helm"], ["Jenkins"], ["GitHub Actions", "github actions"], ["GitLab CI", "gitlab ci", "gitlab"], ["CircleCI"], ["ArgoCD", "argocd", "argo cd"],
   ["Prometheus"], ["Grafana"], ["Datadog"], ["New Relic", "new relic"], ["Splunk"], ["ELK", "elk stack", "elk"], ["Linux", "linux", "unix"],
-  ["CI/CD", "ci/cd", "ci-cd", "continuous integration"], ["Serverless", "serverless", "aws lambda", "lambda"], ["CloudFormation"], ["Pulumi"], ["Istio"],
-  ["EC2"], ["S3"], ["Lambda"], ["EKS"], ["GKE"], ["Cloudflare"], ["Vercel"], ["Heroku"], ["OpenShift"], ["Vault", "hashicorp vault"],
+  ["CI/CD", "ci/cd", "ci-cd", "continuous integration"], ["Serverless", "serverless", "aws lambda"], ["CloudFormation"], ["Pulumi"], ["Istio"],
+  ["EC2"], ["S3"], ["EKS"], ["GKE"], ["Cloudflare"], ["Vercel"], ["Heroku"], ["OpenShift"], ["Vault", "hashicorp vault"],
   // data
   ["Spark", "spark", "apache spark", "pyspark"], ["Hadoop"], ["Hive"], ["Airflow", "airflow", "apache airflow"], ["dbt"], ["Snowflake"], ["BigQuery"],
   ["Redshift"], ["Databricks"], ["Flink", "flink", "apache flink"], ["Presto", "presto", "trino"], ["Kinesis"], ["Pandas"], ["NumPy", "numpy"],

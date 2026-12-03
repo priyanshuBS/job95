@@ -4,59 +4,58 @@ import { FAMILY_VALUES, toQuery, type ListParams } from "@/lib/queries";
 import { AutoSubmitForm } from "./AutoSubmitForm";
 import { SearchIcon, SlidersIcon, XIcon } from "./Icons";
 
-const TOP_CITIES = ["bengaluru", "hyderabad", "pune", "mumbai", "chennai", "ncr", "gurugram", "noida", "delhi", "kolkata", "ahmedabad", "kochi", "coimbatore", "jaipur", "indore", "chandigarh", "thiruvananthapuram"];
-
-const EXP_LABEL: Record<string, string> = { fresher: "Fresher", "0-2": "0–2 yrs", "2-5": "2–5 yrs", "5-10": "5–10 yrs", "10+": "10+ yrs" };
-const TYPE_LABEL: Record<string, string> = { startup: "Startups", product: "Product cos", mnc: "MNCs", service: "IT services" };
+export const EXP_LABEL: Record<string, string> = { fresher: "Fresher", "0-2": "0–2 yrs", "2-5": "2–5 yrs", "5-10": "5–10 yrs", "10+": "10+ yrs" };
+export const TYPE_LABEL: Record<string, string> = { startup: "Startups", product: "Product companies", mnc: "MNCs", service: "IT services" };
 const CAT_LABEL: Record<string, string> = { tech: "Tech", semi_tech: "Semi-tech", non_tech: "Non-tech", all: "All roles" };
-const POSTED_LABEL: Record<string, string> = { "6h": "Last 6 hours", "24h": "Last 24 hours", "3d": "Last 3 days", "7d": "Last 7 days" };
-const cityLabel = (c: string) => (c === "ncr" ? "Delhi NCR" : (CITIES[c] ?? c));
+export const POSTED_LABEL: Record<string, string> = { "6h": "Last 6 hours", "24h": "Last 24 hours", "3d": "Last 3 days", "7d": "Last 7 days" };
+export const cityLabel = (c: string) => (c === "ncr" ? "Delhi NCR" : (CITIES[c] ?? c));
+const famLabel = (f: string) => ROLE_FAMILY_LABELS[f as RoleFamily] ?? f;
 
-type Chip = { label: string; key: keyof ListParams; value: string | boolean };
+export type FilterCounts = { families: Record<string, { n: number }>; cities: Array<{ city: string; n: number }> };
 
-/** One-tap toggles. Ordered by what most job seekers in India filter on first. */
-const QUICK: Chip[] = [
-  { label: "Last 24h", key: "posted", value: "24h" },
-  { label: "Fresher", key: "exp", value: "fresher" },
-  { label: "Remote", key: "remote", value: true },
-  { label: "Bengaluru", key: "city", value: "bengaluru" },
-  { label: "Hyderabad", key: "city", value: "hyderabad" },
-  { label: "Pune", key: "city", value: "pune" },
-  { label: "Delhi NCR", key: "city", value: "ncr" },
-  { label: "Backend", key: "fam", value: "backend" },
-  { label: "Frontend", key: "fam", value: "frontend" },
-  { label: "Data", key: "fam", value: "data" },
-  { label: "Startups", key: "type", value: "startup" },
-  { label: "Funded", key: "funded", value: true },
-  { label: "YC", key: "yc", value: true },
-];
+type Ctx = { action: string; visible: ListParams; hidden: Array<keyof ListParams> };
 
-function Select({ name, value, label, children }: { name: string; value?: string; label: string; children: React.ReactNode }) {
+function hrefFor(ctx: Ctx, key: keyof ListParams, value: string | boolean | undefined) {
+  return `${ctx.action}${toQuery(ctx.visible, { [key]: value, cursor: undefined })}`;
+}
+
+/* ---------------------------------------------------------------- search */
+
+export function SearchBar({ params, ctx }: { params: ListParams; ctx: Ctx }) {
+  // Keep the other active filters when searching.
+  const keep = Object.entries(ctx.visible).filter(([k, v]) => k !== "q" && k !== "cursor" && v !== undefined && v !== false && v !== "");
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted">{label}</span>
-      <select name={name} defaultValue={value ?? ""} className="h-10 rounded-xl px-3 text-sm">
-        {children}
-      </select>
-    </label>
+    <AutoSubmitForm action={ctx.action}>
+      {keep.map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v === true ? "1" : String(v)} />
+      ))}
+      <div className="flex gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-card focus-within:border-primary">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Search jobs</span>
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            name="q"
+            defaultValue={params.q}
+            placeholder="Search role, company or skill: “SDE 1”, “golang”, “Razorpay”"
+            className="h-11 w-full rounded-xl border-0 bg-transparent pl-11 pr-3 text-[15px] outline-none placeholder:text-muted focus-visible:outline-none"
+          />
+        </label>
+        <button type="submit" className="btn-primary h-11 rounded-xl px-5 text-sm font-bold">
+          Search
+        </button>
+      </div>
+    </AutoSubmitForm>
   );
 }
 
-function Check({ name, checked, label }: { name: string; checked?: boolean; label: string }) {
-  return (
-    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper">
-      <input type="checkbox" name={name} value="1" defaultChecked={checked} className="sr-only" />
-      {label}
-    </label>
-  );
-}
+/* ------------------------------------------------------- active pills */
 
-/** Human labels for the active filters, each with a "remove" link. */
 function activeFilters(p: ListParams): Array<{ key: keyof ListParams; label: string }> {
   const out: Array<{ key: keyof ListParams; label: string }> = [];
   if (p.q) out.push({ key: "q", label: `“${p.q}”` });
   if (p.cat) out.push({ key: "cat", label: CAT_LABEL[p.cat] ?? p.cat });
-  if (p.fam) out.push({ key: "fam", label: ROLE_FAMILY_LABELS[p.fam as RoleFamily] ?? p.fam });
+  if (p.fam) out.push({ key: "fam", label: famLabel(p.fam) });
   if (p.exp) out.push({ key: "exp", label: EXP_LABEL[p.exp] ?? p.exp });
   if (p.city) out.push({ key: "city", label: cityLabel(p.city) });
   if (p.remote) out.push({ key: "remote", label: "Remote" });
@@ -67,173 +66,219 @@ function activeFilters(p: ListParams): Array<{ key: keyof ListParams; label: str
   return out;
 }
 
-export function Filters({
-  params,
-  action,
-  hidden = [],
-  total,
-}: {
-  params: ListParams;
-  action: string;
-  hidden?: Array<keyof ListParams>;
-  total: number;
-}) {
-  const show = (k: keyof ListParams) => !hidden.includes(k);
-  // Params that are part of the URL path (landing pages) are not repeated in links.
-  const visible: ListParams = { ...params, cursor: undefined };
-  for (const k of hidden) delete visible[k];
-  const active = activeFilters(visible);
-  const advancedCount = active.filter((a) => a.key !== "q").length;
+export function ResultBar({ total, ctx }: { total: number; ctx: Ctx }) {
+  const active = activeFilters(ctx.visible);
   const nf = new Intl.NumberFormat("en-IN");
-
-  const chipHref = (c: Chip) => {
-    const on = visible[c.key] === c.value;
-    return { on, href: `${action}${toQuery(visible, { [c.key]: on ? undefined : c.value, cursor: undefined })}` };
-  };
-
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-line bg-surface p-3 shadow-soft sm:p-4">
-        <AutoSubmitForm action={action}>
-          <div className="flex gap-2">
-            <label className="relative min-w-0 flex-1">
-              <span className="sr-only">Search jobs</span>
-              <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-              <input
-                type="search"
-                name="q"
-                defaultValue={params.q}
-                placeholder="Role, company or skill, e.g. backend golang"
-                className="h-12 w-full rounded-xl pl-12 pr-4 text-[15px] placeholder:text-muted"
-              />
-            </label>
-            <button type="submit" className="h-12 rounded-xl bg-btn px-5 text-sm font-bold text-btn-ink transition hover:opacity-90">
-              Search
-            </button>
-          </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="mr-1 text-sm text-muted">
+        <span className="font-display text-lg font-bold text-fg">{nf.format(total)}</span> open {total === 1 ? "role" : "roles"} · freshest first
+      </p>
+      {active.map((a) => (
+        <Link
+          key={a.key}
+          href={hrefFor(ctx, a.key, undefined)}
+          scroll={false}
+          className="inline-flex items-center gap-1 rounded-full bg-primary-soft py-1 pl-3 pr-2 text-xs font-semibold text-primary-text transition hover:brightness-110"
+          aria-label={`Remove filter ${a.label}`}
+        >
+          {a.label} <XIcon className="h-3 w-3" />
+        </Link>
+      ))}
+      {active.length > 1 && (
+        <Link href={ctx.action} scroll={false} className="text-xs font-semibold text-muted underline-offset-4 hover:text-fg hover:underline">
+          Clear all
+        </Link>
+      )}
+    </div>
+  );
+}
 
-          <details className="group mt-3">
-            <summary className="inline-flex cursor-pointer select-none items-center gap-2 rounded-full px-1 py-1 text-sm font-semibold text-ink-soft hover:text-ink">
-              <SlidersIcon className="h-4 w-4" />
-              All filters
-              {advancedCount > 0 && <span className="rounded-full bg-lime px-1.5 font-mono text-[11px] font-bold text-lime-ink">{advancedCount}</span>}
-              <span className="text-muted transition group-open:rotate-180" aria-hidden>
-                ▾
-              </span>
-            </summary>
-            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-4 sm:grid-cols-3 lg:grid-cols-6">
-              {show("cat") && (
-                <Select name="cat" value={params.cat} label="Role">
-                  <option value="">Tech + Semi-tech</option>
-                  <option value="tech">Tech</option>
-                  <option value="semi_tech">Semi-tech</option>
-                  <option value="non_tech">Non-tech</option>
-                  <option value="all">All roles</option>
-                </Select>
-              )}
-              {show("fam") && (
-                <Select name="fam" value={params.fam} label="Role type">
-                  <option value="">Any</option>
-                  {FAMILY_VALUES.map((f) => (
-                    <option key={f} value={f}>
-                      {ROLE_FAMILY_LABELS[f as RoleFamily]}
-                    </option>
-                  ))}
-                </Select>
-              )}
-              {show("exp") && (
-                <Select name="exp" value={params.exp} label="Experience">
-                  <option value="">Any</option>
-                  {Object.entries(EXP_LABEL).map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </Select>
-              )}
-              {show("city") && (
-                <Select name="city" value={params.city} label="City">
-                  <option value="">All India</option>
-                  {TOP_CITIES.map((c) => (
-                    <option key={c} value={c}>
-                      {cityLabel(c)}
-                    </option>
-                  ))}
-                </Select>
-              )}
-              {show("type") && (
-                <Select name="type" value={params.type} label="Company">
-                  <option value="">Any</option>
-                  {Object.entries(TYPE_LABEL).map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </Select>
-              )}
-              {show("posted") && (
-                <Select name="posted" value={params.posted} label="Posted">
-                  <option value="">Any time</option>
-                  {Object.entries(POSTED_LABEL).map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </Select>
-              )}
-              <div className="col-span-full flex flex-wrap gap-2">
-                {show("remote") && <Check name="remote" checked={params.remote} label="Remote only" />}
-                {show("funded") && <Check name="funded" checked={params.funded} label="Recently funded" />}
-                {show("yc") && <Check name="yc" checked={params.yc} label="Y Combinator" />}
-              </div>
-            </div>
-          </details>
-        </AutoSubmitForm>
-      </div>
+/* ----------------------------------------------------- desktop sidebar */
 
-      {/* One-tap chips */}
-      <nav aria-label="Quick filters" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-line py-4 first:pt-0 last:border-0">
+      <p className="mb-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-muted">{title}</p>
+      <ul className="space-y-0.5">{children}</ul>
+    </div>
+  );
+}
+
+function Option({ ctx, k, value, label, count }: { ctx: Ctx; k: keyof ListParams; value: string | true; label: string; count?: number }) {
+  const on = ctx.visible[k] === value;
+  return (
+    <li>
+      <Link
+        href={hrefFor(ctx, k, on ? undefined : value)}
+        scroll={false}
+        className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] transition ${on ? "bg-primary-soft font-semibold text-primary-text" : "text-fg-soft hover:bg-surface-2 hover:text-fg"}`}
+      >
+        <span className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border ${on ? "border-primary bg-primary" : "border-line-strong"}`} aria-hidden>
+          {on && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+        </span>
+        <span className="flex-1 truncate">{label}</span>
+        {on && <span className="sr-only">(selected, click to remove)</span>}
+        {count !== undefined && <span className="font-mono text-[11px] text-muted">{count}</span>}
+      </Link>
+    </li>
+  );
+}
+
+export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts }) {
+  const show = (k: keyof ListParams) => !ctx.hidden.includes(k);
+  const fams = FAMILY_VALUES.filter((f) => (counts.families[f]?.n ?? 0) > 0)
+    .sort((a, b) => (counts.families[b]?.n ?? 0) - (counts.families[a]?.n ?? 0))
+    .slice(0, 10);
+  return (
+    <nav aria-label="Filters" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+      {show("posted") && (
+        <Group title="Posted">
+          {Object.entries(POSTED_LABEL).map(([v, l]) => (
+            <Option key={v} ctx={ctx} k="posted" value={v} label={l} />
+          ))}
+        </Group>
+      )}
+      {show("exp") && (
+        <Group title="Experience">
+          {Object.entries(EXP_LABEL).map(([v, l]) => (
+            <Option key={v} ctx={ctx} k="exp" value={v} label={l} />
+          ))}
+        </Group>
+      )}
+      {show("fam") && (
+        <Group title="Role">
+          {fams.map((f) => (
+            <Option key={f} ctx={ctx} k="fam" value={f} label={famLabel(f)} count={counts.families[f]?.n} />
+          ))}
+        </Group>
+      )}
+      {show("city") && (
+        <Group title="City">
+          {counts.cities.slice(0, 8).map((c) => (
+            <Option key={c.city} ctx={ctx} k="city" value={c.city} label={cityLabel(c.city)} count={c.n} />
+          ))}
+        </Group>
+      )}
+      {show("type") && (
+        <Group title="Company">
+          {Object.entries(TYPE_LABEL).map(([v, l]) => (
+            <Option key={v} ctx={ctx} k="type" value={v} label={l} />
+          ))}
+        </Group>
+      )}
+      <Group title="Only show">
+        {show("remote") && <Option ctx={ctx} k="remote" value label="Remote jobs" />}
+        {show("funded") && <Option ctx={ctx} k="funded" value label="Recently funded" />}
+        {show("yc") && <Option ctx={ctx} k="yc" value label="Y Combinator" />}
+      </Group>
+      {show("cat") && (
+        <Group title="Role type">
+          {Object.entries(CAT_LABEL).map(([v, l]) => (
+            <Option key={v} ctx={ctx} k="cat" value={v} label={l} />
+          ))}
+        </Group>
+      )}
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------- mobile filters */
+
+type Chip = { label: string; key: keyof ListParams; value: string | boolean };
+const QUICK: Chip[] = [
+  { label: "Last 24h", key: "posted", value: "24h" },
+  { label: "🌱 Fresher", key: "exp", value: "fresher" },
+  { label: "Remote", key: "remote", value: true },
+  { label: "Bengaluru", key: "city", value: "bengaluru" },
+  { label: "Hyderabad", key: "city", value: "hyderabad" },
+  { label: "Pune", key: "city", value: "pune" },
+  { label: "Delhi NCR", key: "city", value: "ncr" },
+  { label: "Backend", key: "fam", value: "backend" },
+  { label: "Frontend", key: "fam", value: "frontend" },
+  { label: "Data", key: "fam", value: "data" },
+  { label: "🔥 Funded", key: "funded", value: true },
+  { label: "YC", key: "yc", value: true },
+];
+
+export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx }) {
+  const show = (k: keyof ListParams) => !ctx.hidden.includes(k);
+  const sel = (name: keyof ListParams, label: string, value: string | undefined, options: Array<[string, string]>, any = "Any") => (
+    <label className="flex flex-col gap-1.5">
+      <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-muted">{label}</span>
+      <select name={name} defaultValue={value ?? ""} className="h-10 rounded-xl px-3 text-sm">
+        <option value="">{any}</option>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="space-y-3 lg:hidden">
+      <nav aria-label="Quick filters" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
         {QUICK.filter((c) => show(c.key)).map((c) => {
-          const { on, href } = chipHref(c);
+          const on = ctx.visible[c.key] === c.value;
           return (
             <Link
               key={`${c.key}-${String(c.value)}`}
-              href={href}
+              href={hrefFor(ctx, c.key, on ? undefined : (c.value as string | boolean))}
               scroll={false}
               className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                on ? "border-ink bg-ink text-paper" : "border-line-strong bg-surface text-ink-soft hover:border-ink hover:text-ink"
+                on ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-fg-soft"
               }`}
             >
-              {on && <span aria-hidden>✓ </span>}
               {c.label}
               {on && <span className="sr-only"> (selected, tap to remove)</span>}
             </Link>
           );
         })}
       </nav>
-
-      {/* Result summary + removable filters */}
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-1 text-sm text-muted">
-          <span className="font-mono text-base font-bold text-ink">{nf.format(total)}</span> {total === 1 ? "job" : "jobs"} · freshest first
-        </p>
-        {active.map((a) => (
-          <Link
-            key={a.key}
-            href={`${action}${toQuery(visible, { [a.key]: undefined, cursor: undefined })}`}
-            className="inline-flex items-center gap-1 rounded-full bg-lime-soft py-1 pl-3 pr-2 text-xs font-semibold text-ink transition hover:bg-lime hover:text-lime-ink"
-            aria-label={`Remove filter ${a.label}`}
-            scroll={false}
-          >
-            {a.label} <XIcon className="h-3 w-3" />
-          </Link>
-        ))}
-        {active.length > 1 && (
-          <Link href={action} className="text-xs font-semibold text-muted underline-offset-4 hover:text-ink hover:underline" scroll={false}>
-            Clear all
-          </Link>
-        )}
-      </div>
+      <details className="group rounded-2xl border border-line bg-surface">
+        <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold">
+          <SlidersIcon className="h-4 w-4" /> All filters
+          <span className="ml-auto text-muted transition group-open:rotate-180" aria-hidden>
+            ▾
+          </span>
+        </summary>
+        <AutoSubmitForm action={ctx.action} className="grid grid-cols-2 gap-3 border-t border-line p-4">
+          {params.q && <input type="hidden" name="q" value={params.q} />}
+          {show("exp") && sel("exp", "Experience", params.exp, Object.entries(EXP_LABEL))}
+          {show("posted") && sel("posted", "Posted", params.posted, Object.entries(POSTED_LABEL), "Any time")}
+          {show("fam") && sel("fam", "Role", params.fam, FAMILY_VALUES.map((f) => [f, famLabel(f)]))}
+          {show("city") &&
+            sel("city", "City", params.city, ["bengaluru", "hyderabad", "pune", "mumbai", "chennai", "ncr", "gurugram", "noida", "kolkata", "ahmedabad", "kochi"].map((c) => [c, cityLabel(c)]), "All India")}
+          {show("type") && sel("type", "Company", params.type, Object.entries(TYPE_LABEL))}
+          {show("cat") && sel("cat", "Role type", params.cat, Object.entries(CAT_LABEL), "Tech + Semi-tech")}
+          <div className="col-span-2 flex flex-wrap gap-2">
+            {(
+              [
+                ["remote", "Remote", params.remote],
+                ["funded", "Funded", params.funded],
+                ["yc", "YC", params.yc],
+              ] as const
+            )
+              .filter(([k]) => show(k))
+              .map(([k, l, on]) => (
+                <label key={k} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white">
+                  <input type="checkbox" name={k} value="1" defaultChecked={on} className="sr-only" />
+                  {l}
+                </label>
+              ))}
+          </div>
+          <button type="submit" className="btn-primary col-span-2 h-11 rounded-xl text-sm font-bold">
+            Show jobs
+          </button>
+        </AutoSubmitForm>
+      </details>
     </div>
   );
+}
+
+export function filterContext(params: ListParams, action: string, hidden: Array<keyof ListParams> = []): Ctx {
+  const visible: ListParams = { ...params, cursor: undefined };
+  for (const k of hidden) delete visible[k];
+  return { action, visible, hidden };
 }

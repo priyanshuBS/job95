@@ -24,23 +24,23 @@ export default async function Funded({ searchParams }: Props) {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line">
-        <div className="grain pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-10 md:pt-14">
+        <div className="grid-lines pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pb-10 pt-10 md:pt-14">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">Funding radar</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
-            Just raised. <span className="marker">Now hiring.</span>
+            Just raised. <span className="text-gradient">Now hiring.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
             A fresh funding round usually means a hiring spree. We read funding news every day, find the company&apos;s careers page and start tracking its jobs
             automatically.
           </p>
-          <a href={telegramBotUrl("funded")} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full bg-btn px-5 py-2.5 text-sm font-bold text-btn-ink">
+          <a href={telegramBotUrl("funded")} target="_blank" rel="noopener" className="mt-6 inline-flex rounded-full btn-primary px-5 py-2.5 text-sm font-bold">
             Alert me about funded startups
           </a>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8">
         {companies.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
             <p className="font-display text-2xl font-bold">The radar is warming up</p>
@@ -54,7 +54,7 @@ export default async function Funded({ searchParams }: Props) {
                   <div className="flex items-center gap-3">
                     <CompanyLogo name={c.name} logoUrl={c.logoUrl} />
                     <div className="min-w-0">
-                      <p className="truncate font-display text-lg font-bold group-hover:underline group-hover:decoration-lime group-hover:decoration-2 group-hover:underline-offset-4">{c.name}</p>
+                      <p className="truncate font-display text-lg font-bold group-hover:underline group-hover:decoration-primary group-hover:decoration-2 group-hover:underline-offset-4">{c.name}</p>
                       <p className="text-xs text-muted">{COMPANY_TYPE_LABEL[c.companyType] || "Company"}</p>
                     </div>
                   </div>
@@ -67,8 +67,8 @@ export default async function Funded({ searchParams }: Props) {
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <Badge tone="lime">{c.openJobs} open roles</Badge>
-                      {c.isYc && <Badge tone="orange">YC</Badge>}
+                      <Badge tone="fresh">{c.openJobs} open roles</Badge>
+                      {c.isYc && <Badge tone="amber">YC</Badge>}
                     </div>
                   </div>
                 </Link>

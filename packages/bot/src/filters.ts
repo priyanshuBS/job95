@@ -1,5 +1,5 @@
 /** Subscriber filters: option lists for the setup keyboards, SQL matching, human summary. */
-import { ROLE_FAMILY_LABELS, type JobCard, type RoleFamily } from "@job95/core";
+import { ROLE_FAMILY_LABELS, jobSnippet, type JobCard, type RoleFamily } from "@job95/core";
 import { companies, jobs, type SubscriberFilters } from "@job95/db/schema";
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 
@@ -91,12 +91,25 @@ export const jobCardColumns = {
   firstSeenAt: jobs.firstSeenAt,
   postedAt: jobs.postedAt,
   applyUrl: jobs.applyUrl,
+  companySlug: companies.slug,
+  ycBatch: companies.ycBatch,
+  workplaceType: jobs.workplaceType,
+  employmentType: jobs.employmentType,
+  roleFamily: jobs.roleFamily,
+  skills: jobs.skills,
+  descriptionText: jobs.descriptionText,
 };
 
-/** Normalise driver output (neon-http may return timestamps as strings). */
+/** Normalise driver output (neon-http may return timestamps as strings) and derive the summary. */
 export function toCard(r: Record<string, unknown>): JobCard {
   const d = (v: unknown) => (v instanceof Date ? v : v ? new Date(String(v)) : null);
-  return { ...(r as unknown as JobCard), firstSeenAt: d(r.firstSeenAt) ?? new Date(), postedAt: d(r.postedAt) };
+  const { descriptionText, ...rest } = r;
+  return {
+    ...(rest as unknown as JobCard),
+    firstSeenAt: d(r.firstSeenAt) ?? new Date(),
+    postedAt: d(r.postedAt),
+    snippet: jobSnippet(typeof descriptionText === "string" ? descriptionText : null),
+  };
 }
 
 export function andAll(conds: Array<SQL | undefined>): SQL | undefined {

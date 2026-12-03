@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelScore, escapeHtml, formatJobPost, freshnessDate, parseDeepLink, timeAgo, type JobCard } from "./telegram";
+import { channelScore, escapeHtml, formatJobPost, freshnessDate, jobHashtags, parseDeepLink, timeAgo, type JobCard } from "./telegram";
 
 const now = new Date("2026-12-03T10:00:00Z");
 const job = (o: Partial<JobCard> = {}): JobCard => ({
@@ -11,10 +11,37 @@ const job = (o: Partial<JobCard> = {}): JobCard => ({
 });
 
 describe("telegram formatting", () => {
-  it("matches the spec layout", () => {
-    expect(formatJobPost(job(), now)).toBe(
-      "🟢 New • 2h ago • Fresher-friendly\n<b>Backend Engineer (SDE-1)</b> — Razorpay\n📍 Bengaluru • 🎓 0–2 yrs • 🏷 Product • 💰 ₹18–25 LPA",
+  it("renders the rich post layout", () => {
+    const post = formatJobPost(
+      job({
+        workplaceType: "hybrid",
+        employmentType: "FULL_TIME",
+        roleFamily: "backend",
+        skills: ["Go", "PostgreSQL", "Kafka", "AWS", "Redis"],
+        snippet: "Build payment APIs used by millions of merchants.",
+        isHot: true,
+      }),
+      now,
     );
+    expect(post).toBe(
+      [
+        "🟢 <b>NEW</b> · 2h ago · 🔥 Funded · 🌱 Fresher-friendly",
+        "<b>Backend Engineer (SDE-1)</b>",
+        "🏢 Razorpay · Product",
+        "📍 Bengaluru · Hybrid",
+        "🎓 0–2 yrs · 💼 Full-time · 💰 ₹18–25 LPA",
+        "🛠 Go · PostgreSQL · Kafka · AWS",
+        "",
+        "<i>Build payment APIs used by millions of merchants.</i>",
+        "",
+        "#backend #fresher #bengaluru #razorpay",
+      ].join("\n"),
+    );
+  });
+  it("keeps the minimal layout tidy when details are missing", () => {
+    const post = formatJobPost(job({ salaryMinInr: null, salaryMaxInr: null, isFresherFriendly: false }), now);
+    expect(post).toContain("📍 Bengaluru\n🎓 0–2 yrs");
+    expect(post).not.toContain("<i>");
   });
   it("escapes HTML", () => {
     expect(escapeHtml(`R&D <Lead> "x"`)).toBe("R&amp;D &lt;Lead&gt; &quot;x&quot;");
@@ -26,9 +53,12 @@ describe("telegram formatting", () => {
     expect(formatJobPost(job({ postedAt: old }), now)).toMatch(/^🕒 Posted 13d ago/);
   });
   it("shows remote and badges", () => {
-    const t = formatJobPost(job({ cityNormalized: [], isRemote: true, isYc: true, isHot: true }), now);
-    expect(t).toContain("📍 Remote (India)");
-    expect(t).toContain("YC • Funded");
+    const t = formatJobPost(job({ cityNormalized: [], isRemote: true, isYc: true, isHot: true, workplaceType: "remote" }), now);
+    expect(t).toContain("📍 Remote (India)\n");
+    expect(t).toContain("🔥 Funded · YC");
+  });
+  it("hashtags", () => {
+    expect(jobHashtags(job({ roleFamily: "swe", employmentType: "INTERN", companyName: "Pure Storage" }))).toEqual(["#sde", "#internship", "#bengaluru", "#purestorage"]);
   });
   it("time ago", () => {
     expect(timeAgo(new Date(now.getTime() - 30 * 60_000), now)).toBe("30m ago");

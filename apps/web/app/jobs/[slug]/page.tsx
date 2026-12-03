@@ -102,10 +102,10 @@ function FreshnessMeter({ date }: { date: Date }) {
     <div>
       <div className="flex items-center justify-between text-xs">
         <span className="font-mono font-bold uppercase tracking-wider text-muted">Freshness</span>
-        <span className="font-semibold text-ink-soft">{label}</span>
+        <span className="font-semibold text-fg-soft">{label}</span>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Freshness">
-        <div className="h-full rounded-full bg-lime" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-fresh" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -139,14 +139,14 @@ export default async function JobPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingJsonLd(job) }} />
 
       <header className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-8 pt-8">
           <nav className="font-mono text-xs text-muted" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-ink">Jobs</Link> <span aria-hidden>/</span>{" "}
-            <Link href={`/companies/${job.companySlug}`} className="hover:text-ink">{job.companyName}</Link>
+            <Link href="/" className="hover:text-fg">Jobs</Link> <span aria-hidden>/</span>{" "}
+            <Link href={`/companies/${job.companySlug}`} className="hover:text-fg">{job.companyName}</Link>
           </nav>
 
           {closed && (
-            <div role="status" className="mt-5 rounded-2xl border border-coral/40 bg-coral-soft p-4 text-sm text-coral-ink">
+            <div role="status" className="mt-5 rounded-2xl border border-hot-text/40 bg-hot-soft p-4 text-sm text-hot-text">
               <p className="font-bold">This job is closed.</p>
               <p className="mt-1">
                 It&apos;s no longer on {job.companyName}&apos;s careers page.{" "}
@@ -170,14 +170,14 @@ export default async function JobPage({ params }: Props) {
             <AgePill job={job} size="lg" />
             {job.isFresherFriendly && <Badge tone="violet">Fresher-friendly</Badge>}
             {job.isRemote && <Badge tone="sky">Remote</Badge>}
-            {job.isHot && <Badge tone="coral">Recently funded</Badge>}
-            {job.isYc && <Badge tone="orange">Y Combinator</Badge>}
+            {job.isHot && <Badge tone="hot">Recently funded</Badge>}
+            {job.isYc && <Badge tone="amber">Y Combinator</Badge>}
             {job.employmentType === "INTERN" && <Badge>Internship</Badge>}
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-8 lg:grid-cols-[1fr_340px]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-8 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Fact icon={<PinIcon className="h-3 w-3" />} label="Location" value={locationLabel(job)} />
@@ -194,7 +194,7 @@ export default async function JobPage({ params }: Props) {
                   <Link
                     key={s}
                     href={`/?q=${encodeURIComponent(s)}`}
-                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-sm font-medium transition hover:border-ink"
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-sm font-medium transition hover:border-primary"
                   >
                     {s}
                   </Link>
@@ -205,13 +205,19 @@ export default async function JobPage({ params }: Props) {
 
           <section className="rounded-2xl border border-line bg-surface p-5 sm:p-7" aria-labelledby="about-h">
             <h2 id="about-h" className="font-display text-xl font-bold">About the role</h2>
+            {job.snippet && (
+              <div className="mt-4 rounded-2xl border border-primary/25 bg-primary-soft p-4">
+                <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-primary-text">In short</p>
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-fg">{job.snippet}</p>
+              </div>
+            )}
             {job.descriptionText ? (
               <div className="prose-job mt-4 text-[15px]">{job.descriptionText}</div>
             ) : (
-              <div className="mt-4 rounded-xl bg-surface-2 p-5 text-sm text-ink-soft">
+              <div className="mt-4 rounded-xl bg-surface-2 p-5 text-sm text-fg-soft">
                 <p>{job.companyName} publishes the full description only on its own careers page.</p>
                 {!closed && (
-                  <a href={apply} target="_blank" rel="noopener nofollow" className="mt-3 inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-4">
+                  <a href={apply} target="_blank" rel="noopener nofollow" className="mt-3 inline-flex items-center gap-1 font-semibold text-fg underline underline-offset-4">
                     Read it on {job.companyName}&apos;s site <ArrowUpRight />
                   </a>
                 )}
@@ -224,7 +230,7 @@ export default async function JobPage({ params }: Props) {
                 {!closed && (
                   <>
                     {" "}
-                    <a href={apply} target="_blank" rel="noopener nofollow" className="font-semibold text-ink underline underline-offset-4">
+                    <a href={apply} target="_blank" rel="noopener nofollow" className="font-semibold text-fg underline underline-offset-4">
                       Read the full posting
                     </a>
                     .
@@ -246,7 +252,7 @@ export default async function JobPage({ params }: Props) {
                 href={apply}
                 target="_blank"
                 rel="noopener nofollow"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-btn px-5 py-3.5 font-bold text-btn-ink transition hover:opacity-90"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl btn-primary px-5 py-3.5 font-bold transition hover:opacity-90"
               >
                 Apply on {job.companyName} <ArrowUpRight className="h-4 w-4" />
               </a>
@@ -254,15 +260,15 @@ export default async function JobPage({ params }: Props) {
             </div>
           )}
 
-          <div className="rounded-2xl border border-line bg-board p-5 text-board-ink">
+          <div className="rounded-2xl border border-line bg-elevated p-5 text-fg">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-lime text-lime-ink">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-fresh text-fresh-ink">
                 <BellIcon className="h-4 w-4" />
               </span>
               <p className="font-display font-bold">Jobs like this, on Telegram</p>
             </div>
-            <p className="mt-2 text-sm opacity-75">Pick your role, experience and city once. We ping you when a match goes live.</p>
-            <a href={telegramBotUrl(fresherStart)} target="_blank" rel="noopener" className="mt-4 inline-flex rounded-full bg-lime px-4 py-2 text-sm font-bold text-lime-ink">
+            <p className="mt-2 text-sm text-muted">Pick your role, experience and city once. We ping you when a match goes live.</p>
+            <a href={telegramBotUrl(fresherStart)} target="_blank" rel="noopener" className="mt-4 inline-flex rounded-full bg-fresh px-4 py-2 text-sm font-bold text-fresh-ink">
               Start @Job95AlertsBot
             </a>
           </div>
@@ -276,13 +282,13 @@ export default async function JobPage({ params }: Props) {
               {job.lastFundingRound && <li>Latest funding: {job.lastFundingRound}</li>}
               {job.companyDomain && (
                 <li>
-                  <a href={`https://${job.companyDomain}`} target="_blank" rel="noopener nofollow" className="underline underline-offset-4 hover:text-ink">
+                  <a href={`https://${job.companyDomain}`} target="_blank" rel="noopener nofollow" className="underline underline-offset-4 hover:text-fg">
                     {job.companyDomain}
                   </a>
                 </li>
               )}
             </ul>
-            <Link href={`/companies/${job.companySlug}`} className="mt-4 inline-block font-semibold underline decoration-lime decoration-2 underline-offset-4">
+            <Link href={`/companies/${job.companySlug}`} className="mt-4 inline-block font-semibold underline decoration-primary decoration-2 underline-offset-4">
               All jobs at {job.companyName} →
             </Link>
           </div>
@@ -290,7 +296,7 @@ export default async function JobPage({ params }: Props) {
       </div>
 
       {similar.length > 0 && (
-        <section className="mx-auto mt-14 max-w-6xl px-4" aria-labelledby="similar-h">
+        <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6" aria-labelledby="similar-h">
           <h2 id="similar-h" className="font-display text-2xl font-extrabold tracking-tight">Similar fresh jobs</h2>
           <div className="mt-5 grid gap-3">
             {similar.map((j) => (
@@ -302,15 +308,15 @@ export default async function JobPage({ params }: Props) {
 
       {/* Mobile: apply bar always within thumb reach */}
       {!closed && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 p-3 lg:hidden">
-          <div className="mx-auto flex max-w-6xl items-center gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line glass p-3 lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">{job.title}</p>
               <p className="truncate text-xs text-muted">
                 {job.companyName} · posted {timeAgo(fresh)}
               </p>
             </div>
-            <a href={apply} target="_blank" rel="noopener nofollow" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-btn px-5 py-2.5 text-sm font-bold text-btn-ink">
+            <a href={apply} target="_blank" rel="noopener nofollow" className="inline-flex shrink-0 items-center gap-1 rounded-full btn-primary px-5 py-2.5 text-sm font-bold">
               Apply <ArrowUpRight />
             </a>
           </div>

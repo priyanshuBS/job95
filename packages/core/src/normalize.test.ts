@@ -146,6 +146,10 @@ describe("skills", () => {
     expect(extractSkills("Engineer", "We go above and beyond for customers.")).not.toContain("Go");
     expect(extractSkills("Golang Developer", "")).toContain("Go");
   });
+  it("does not read C++ lambdas as AWS Lambda", () => {
+    expect(extractSkills("C++ Developer", "Skills: modern C++, templates and lambda expressions")).not.toContain("Serverless");
+    expect(extractSkills("Cloud Engineer", "Skills: AWS Lambda, DynamoDB")).toContain("Serverless");
+  });
   it("does not match Java inside JavaScript", () => {
     const s = extractSkills("Frontend Engineer", "Skills: JavaScript, TypeScript");
     expect(s).toContain("JavaScript");

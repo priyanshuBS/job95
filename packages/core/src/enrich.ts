@@ -12,7 +12,7 @@ import { htmlToText, normalizeTitle, sha256, shortHash, slugify } from "./text";
 import type { Ats, CompanyContext, ExperienceBand, RawJob, RoleCategory, WorkplaceType } from "./types";
 
 /** Bump when tagging rules change (role / experience / salary / skills) to re-process stored jobs. */
-export const ENRICH_VERSION = 2;
+export const ENRICH_VERSION = 3;
 
 export type EnrichedJob = {
   ats: Ats;

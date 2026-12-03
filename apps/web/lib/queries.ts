@@ -1,4 +1,5 @@
 import "server-only";
+import { jobSnippet } from "@job95/core";
 import { getHttpDb } from "@job95/db/http";
 import { companies, crawlRuns, fundingEvents, jobs, type CompanyType, type ExperienceBand, type RoleCategory } from "@job95/db/schema";
 import { and, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
@@ -119,6 +120,11 @@ export const jobListColumns = {
   logoUrl: companies.logoUrl,
   isYc: companies.isYc,
   isHot: companies.isHot,
+  ycBatch: companies.ycBatch,
+  skills: jobs.skills,
+  employmentType: jobs.employmentType,
+  /** First 1,500 chars are plenty for the card summary. */
+  descHead: sql<string | null>`left(${jobs.descriptionText}, 1500)`,
 };
 
 type JobRow = typeof jobs.$inferSelect;
@@ -127,7 +133,7 @@ export type JobListItem = Pick<
   JobRow,
   | "id" | "slug" | "title" | "applyUrl" | "cityNormalized" | "isRemote" | "workplaceType" | "experienceMin" | "experienceMax"
   | "experienceBand" | "isFresherFriendly" | "roleCategory" | "roleFamily" | "salaryMinInr" | "salaryMaxInr" | "firstSeenAt"
-  | "postedAt" | "status"
+  | "postedAt" | "status" | "skills" | "employmentType"
 > & {
   companyName: CompanyRow["name"];
   companySlug: CompanyRow["slug"];
@@ -135,11 +141,20 @@ export type JobListItem = Pick<
   logoUrl: CompanyRow["logoUrl"];
   isYc: CompanyRow["isYc"];
   isHot: CompanyRow["isHot"];
+  ycBatch: CompanyRow["ycBatch"];
+  /** Short "what you'll do" summary (jobSnippet). */
+  snippet: string | null;
 };
 
 function normalizeDates<T extends { firstSeenAt: unknown; postedAt: unknown }>(r: T): T {
   const d = (v: unknown) => (v instanceof Date ? v : v ? new Date(String(v)) : null);
   return { ...r, firstSeenAt: d(r.firstSeenAt) ?? new Date(), postedAt: d(r.postedAt) };
+}
+
+/** Row from jobListColumns → JobListItem (dates normalised, summary derived, raw text dropped). */
+function toListItem<T extends { firstSeenAt: unknown; postedAt: unknown; descHead: string | null }>(r: T) {
+  const { descHead, ...rest } = normalizeDates(r);
+  return { ...rest, snippet: jobSnippet(descHead, 180) };
 }
 
 export function listConditions(p: ListParams): SQL[] {
@@ -175,7 +190,7 @@ export async function listJobs(p: ListParams, limit = 20): Promise<{ jobs: JobLi
       .where(and(...conds))
       .orderBy(desc(freshExpr), desc(jobs.id))
       .limit(limit + 1)
-  ).map(normalizeDates);
+  ).map(toListItem);
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
   return {
@@ -233,7 +248,13 @@ export async function getJob(slug: string) {
     .limit(1);
   if (!row) return null;
   const d = (v: unknown) => (v instanceof Date ? v : v ? new Date(String(v)) : null);
-  return { ...normalizeDates(row), closedAt: d(row.closedAt), lastSeenAt: d(row.lastSeenAt) ?? new Date(), lastFundingAt: d(row.lastFundingAt) };
+  return {
+    ...normalizeDates(row),
+    snippet: jobSnippet(row.descriptionText, 220),
+    closedAt: d(row.closedAt),
+    lastSeenAt: d(row.lastSeenAt) ?? new Date(),
+    lastFundingAt: d(row.lastFundingAt),
+  };
 }
 export type JobDetail = NonNullable<Awaited<ReturnType<typeof getJob>>>;
 
@@ -250,7 +271,7 @@ export async function similarJobs(job: JobDetail, limit = 6): Promise<JobListIte
       desc(freshExpr),
     )
     .limit(limit);
-  return rows.map(normalizeDates);
+  return rows.map(toListItem);
 }
 
 /* ------------------------------------------------------------- companies */
@@ -267,7 +288,7 @@ export async function getCompany(slug: string) {
       .where(and(eq(jobs.companyId, c.id), eq(jobs.status, "open")))
       .orderBy(desc(freshExpr))
       .limit(100)
-  ).map(normalizeDates);
+  ).map(toListItem);
   const funding = await db
     .select()
     .from(fundingEvents)
@@ -356,4 +377,63 @@ export async function sitemapCompanies() {
     .select({ slug: companies.slug, updatedAt: companies.updatedAt })
     .from(companies)
     .where(and(eq(companies.active, true), sql`exists (select 1 from jobs j where j.company_id = ${companies.id} and j.status = 'open')`));
+}
+
+/* ------------------------------------------------------------ home page */
+
+const OPEN_TECH = sql`${jobs.status} = 'open' and ${jobs.roleCategory} <> 'non_tech'`;
+
+/** Open jobs per role family (for the "Explore by role" tiles). Cached 10 min. */
+export const getRoleCounts = unstable_cache(
+  async () => {
+    const db = getHttpDb();
+    const rows = await db
+      .select({ fam: jobs.roleFamily, n: sql<number>`count(*)::int`, fresh: sql<number>`count(*) filter (where ${freshExpr} > now() - interval '7 days')::int` })
+      .from(jobs)
+      .where(OPEN_TECH)
+      .groupBy(jobs.roleFamily);
+    return Object.fromEntries(rows.map((r) => [r.fam, { n: Number(r.n), fresh: Number(r.fresh) }])) as Record<string, { n: number; fresh: number }>;
+  },
+  ["role-counts"],
+  { revalidate: 600 },
+);
+
+/** Open jobs per city, plus remote, freshers and funded counts. Cached 10 min. */
+export const getHomeCounts = unstable_cache(
+  async () => {
+    const db = getHttpDb();
+    const cities = await db
+      .select({ city: sql<string>`unnest(${jobs.cityNormalized})`, n: sql<number>`count(*)::int` })
+      .from(jobs)
+      .where(OPEN_TECH)
+      .groupBy(sql`1`)
+      .orderBy(sql`2 desc`)
+      .limit(10);
+    const [r] = await db
+      .select({
+        remote: sql<number>`count(*) filter (where ${jobs.isRemote})::int`,
+        freshers: sql<number>`count(*) filter (where ${jobs.isFresherFriendly} or ${jobs.experienceBand} = 'fresher')::int`,
+      })
+      .from(jobs)
+      .where(OPEN_TECH);
+    return { cities: cities.map((c) => ({ city: c.city, n: Number(c.n) })), remote: Number(r?.remote ?? 0), freshers: Number(r?.freshers ?? 0) };
+  },
+  ["home-counts"],
+  { revalidate: 600 },
+);
+
+/** Freshest jobs from distinct companies (with logos) for the hero radar. */
+export async function radarJobs(limit = 7) {
+  const db = getHttpDb();
+  const rows = await db.execute(sql`
+    select distinct on (c.id) j.slug, j.title, c.name as "companyName", c.logo_url as "logoUrl",
+      least(j.first_seen_at, coalesce(j.posted_at, j.first_seen_at)) as fresh
+    from jobs j join companies c on c.id = j.company_id
+    where j.status = 'open' and j.role_category <> 'non_tech' and c.logo_url is not null
+    order by c.id, fresh desc`);
+  const list = (rows as unknown as { rows?: unknown[] }).rows ?? (rows as unknown as unknown[]);
+  return (list as Array<{ slug: string; title: string; companyName: string; logoUrl: string; fresh: string | Date }>)
+    .map((r) => ({ ...r, fresh: new Date(r.fresh) }))
+    .sort((a, b) => b.fresh.getTime() - a.fresh.getTime())
+    .slice(0, limit);
 }

@@ -49,7 +49,9 @@ export type CompanyCrawlStats = {
   duplicates: number;
 };
 
-async function loadTargets(db: NodeDb, opts: { company?: string; limit?: number }): Promise<Target[]> {
+type CrawlOpts = { company?: string; limit?: number; ats?: Ats; refreshDetails?: boolean };
+
+async function loadTargets(db: NodeDb, opts: CrawlOpts): Promise<Target[]> {
   const rows = await db
     .select({
       atsId: companyAts.id,
@@ -72,6 +74,7 @@ async function loadTargets(db: NodeDb, opts: { company?: string; limit?: number 
         eq(companyAts.isPrimary, true),
         eq(companies.active, true),
         opts.company ? eq(companies.slug, opts.company) : undefined,
+        opts.ats ? eq(companyAts.ats, opts.ats) : undefined,
         // inactive boards get a weekly retry
         sql`(${companyAts.active} or ${companyAts.lastAttemptAt} is null or ${companyAts.lastAttemptAt} < now() - interval '7 days')`,
       ),
@@ -121,7 +124,7 @@ function rowValues(e: EnrichedJob) {
   };
 }
 
-export async function crawlCompany(db: NodeDb, t: Target): Promise<CompanyCrawlStats> {
+export async function crawlCompany(db: NodeDb, t: Target, opts: { refreshDetails?: boolean } = {}): Promise<CompanyCrawlStats> {
   const adapter = getAdapter(t.ats);
   if (!adapter) throw new Error(`no adapter for ${t.ats}`);
 
@@ -141,7 +144,7 @@ export async function crawlCompany(db: NodeDb, t: Target): Promise<CompanyCrawlS
     .where(and(eq(jobs.companyId, t.companyId), eq(jobs.ats, t.ats)));
   const byExt = new Map(existing.map((r) => [r.externalId, r]));
 
-  const raw = await adapter.fetchJobs({ ats: t.ats, slug: t.slug, config: t.config }, { knownIds: new Set(byExt.keys()) });
+  const raw = await adapter.fetchJobs({ ats: t.ats, slug: t.slug, config: t.config }, { knownIds: opts.refreshDetails ? new Set<string>() : new Set(byExt.keys()) });
   const partial = new Set(raw.filter((r) => r.partial).map((r) => r.externalId));
 
   const s: CompanyCrawlStats = { fetched: raw.length, inScope: 0, inserted: 0, updated: 0, unchanged: 0, missed: 0, closed: 0, reopened: 0, rejected: 0, duplicates: 0 };
@@ -316,7 +319,7 @@ async function recordFailure(db: NodeDb, t: Target, err: unknown) {
     .where(eq(companyAts.id, t.atsId));
 }
 
-export async function runCrawl(opts: { company?: string; limit?: number } = {}) {
+export async function runCrawl(opts: CrawlOpts = {}) {
   const { db, close } = createNodeDb();
   const run = await Run.start(db, "jobs");
   const started = Date.now();
@@ -328,7 +331,7 @@ export async function runCrawl(opts: { company?: string; limit?: number } = {}) 
     await mapLimit(targets, CONCURRENCY, async (t) => {
       await sleep(jitter(300, 1500));
       try {
-        const s = await crawlCompany(db, t);
+        const s = await crawlCompany(db, t, { refreshDetails: opts.refreshDetails });
         run.inc("companies_checked");
         if (s.inScope > 0) run.inc("companies_with_jobs");
         run.inc("fetched", s.fetched);
@@ -365,7 +368,13 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(imp
 if (isMain) {
   const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
   const limit = arg("limit");
-  const run = await runCrawl({ company: arg("company"), limit: limit ? Number(limit) : undefined });
+  // --refresh-details: re-fetch detail pages for already-known jobs (SmartRecruiters), e.g. after a parser fix.
+  const run = await runCrawl({
+    company: arg("company"),
+    limit: limit ? Number(limit) : undefined,
+    ats: arg("ats") as Ats | undefined,
+    refreshDetails: process.argv.includes("--refresh-details"),
+  });
   // Exit non-zero only if *everything* failed (a few broken boards are normal).
   if (Number(run.stats.companies_checked ?? 0) === 0 && Number(run.stats.companies_total ?? 0) > 0) process.exit(1);
 }

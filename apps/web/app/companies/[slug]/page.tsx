@@ -49,10 +49,10 @@ export default async function CompanyPage({ params }: Props) {
   return (
     <div>
       <header className="relative overflow-hidden border-b border-line">
-        <div className="grain pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-8">
+        <div className="grid-lines pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pb-10 pt-8">
           <nav className="font-mono text-xs text-muted" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-ink">Jobs</Link> <span aria-hidden>/</span> Companies
+            <Link href="/" className="hover:text-fg">Jobs</Link> <span aria-hidden>/</span> Companies
           </nav>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <CompanyLogo name={company.name} logoUrl={company.logoUrl} size={72} />
@@ -60,18 +60,18 @@ export default async function CompanyPage({ params }: Props) {
               <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{company.name}</h1>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {COMPANY_TYPE_LABEL[company.companyType] && <Badge>{COMPANY_TYPE_LABEL[company.companyType]}</Badge>}
-                {company.isYc && <Badge tone="orange">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
-                {company.isHot && <Badge tone="coral">Recently funded</Badge>}
+                {company.isYc && <Badge tone="amber">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
+                {company.isHot && <Badge tone="hot">Recently funded</Badge>}
                 {company.teamSize && <Badge>~{company.teamSize} people</Badge>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {company.domain && (
-                <a href={`https://${company.domain}`} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-ink">
+                <a href={`https://${company.domain}`} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-primary">
                   Website <ArrowUpRight />
                 </a>
               )}
-              <a href={telegramBotUrl()} target="_blank" rel="noopener" className="rounded-full bg-btn px-4 py-2 text-sm font-bold text-btn-ink">
+              <a href={telegramBotUrl()} target="_blank" rel="noopener" className="rounded-full btn-primary px-4 py-2 text-sm font-bold">
                 Get alerts
               </a>
             </div>
@@ -90,7 +90,7 @@ export default async function CompanyPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {funding.length > 0 && (
           <section className="mt-8 rounded-2xl border border-line bg-surface p-5 text-sm" aria-labelledby="funding-h">
             <h2 id="funding-h" className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">Funding history</h2>

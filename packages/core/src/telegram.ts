@@ -5,6 +5,7 @@
 import { withUtm } from "./enrich";
 import { cityName } from "./location";
 import { formatSalaryInr } from "./salary";
+import { EMPLOYMENT_LABEL, WORKPLACE_LABEL } from "./snippet";
 import type { CompanyType, ExperienceBand, RoleCategory } from "./types";
 
 export type JobCard = {
@@ -27,6 +28,15 @@ export type JobCard = {
   firstSeenAt: Date;
   postedAt: Date | null;
   applyUrl: string;
+  /* Richer details (optional so older callers still type-check). */
+  companySlug?: string;
+  ycBatch?: string | null;
+  workplaceType?: string | null;
+  employmentType?: string | null;
+  roleFamily?: string;
+  skills?: string[];
+  /** Short summary from jobSnippet(). */
+  snippet?: string | null;
 };
 
 export function escapeHtml(s: string): string {
@@ -83,29 +93,66 @@ export function jobPageUrl(slug: string): string | null {
   return s ? `${s}/jobs/${slug}` : null;
 }
 
-/** Channel / alert message body (HTML parse mode). */
+const tagify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/** Up to 4 searchable channel hashtags: role, level, city/remote, company. */
+export function jobHashtags(j: JobCard): string[] {
+  const tags: string[] = [];
+  const fam = j.roleFamily && j.roleFamily !== "other" ? j.roleFamily.replace("_", "") : null;
+  if (fam) tags.push(fam === "swe" ? "sde" : fam);
+  if (j.employmentType === "INTERN") tags.push("internship");
+  else if (j.isFresherFriendly) tags.push("fresher");
+  if (j.isRemote) tags.push("remote");
+  else if (j.cityNormalized[0]) tags.push(j.cityNormalized[0]);
+  tags.push(tagify(j.companyName));
+  return [...new Set(tags.filter(Boolean))].slice(0, 4).map((t) => `#${t}`);
+}
+
+/**
+ * Channel / alert message body (HTML parse mode):
+ *
+ *   🟢 NEW · 2h ago · 🔥 Funded · YC
+ *   <b>Backend Engineer (SDE-1)</b>
+ *   🏢 Razorpay · Product
+ *   📍 Bengaluru · Hybrid
+ *   🎓 0–2 yrs · 💼 Full-time · 💰 ₹18–25 LPA
+ *   🛠 Go · PostgreSQL · Kafka · AWS
+ *
+ *   <i>Build payment APIs used by millions of merchants…</i>
+ *
+ *   #backend #fresher #bengaluru #razorpay
+ */
 export function formatJobPost(j: JobCard, now = new Date()): string {
   const fresh = freshnessDate(j);
   const ageHours = (now.getTime() - fresh.getTime()) / 3_600_000;
-  const head = ageHours <= 24 ? `🟢 New • ${timeAgo(fresh, now)}` : `🕒 Posted ${timeAgo(fresh, now)}`;
+  const head = ageHours <= 24 ? `🟢 <b>NEW</b> · ${timeAgo(fresh, now)}` : `🕒 Posted ${timeAgo(fresh, now)}`;
 
-  const tags: string[] = [];
-  if (j.isYc) tags.push("YC");
-  if (j.isHot) tags.push("Funded");
-  if (j.isFresherFriendly && j.experienceBand !== "fresher") tags.push("Fresher-friendly");
+  const flags: string[] = [];
+  if (j.isHot) flags.push("🔥 Funded");
+  if (j.isYc) flags.push(j.ycBatch ? `YC ${j.ycBatch}` : "YC");
+  if (j.isFresherFriendly && j.experienceBand !== "fresher") flags.push("🌱 Fresher-friendly");
 
-  const meta = [
-    `📍 ${escapeHtml(locationLabel(j))}`,
-    experienceLabel(j) ? `🎓 ${experienceLabel(j)}` : null,
-    COMPANY_TYPE_LABEL[j.companyType] ? `🏷 ${COMPANY_TYPE_LABEL[j.companyType]}` : null,
-    formatSalaryInr(j.salaryMinInr, j.salaryMaxInr) ? `💰 ${formatSalaryInr(j.salaryMinInr, j.salaryMaxInr)}` : null,
-  ].filter(Boolean);
+  const type = COMPANY_TYPE_LABEL[j.companyType];
+  const work = j.workplaceType ? WORKPLACE_LABEL[j.workplaceType] : null;
+  const loc = locationLabel(j);
+  const locLine = work && !(work === "Remote" && /Remote/.test(loc)) ? `${loc} · ${work}` : loc;
+  const exp = experienceLabel(j);
+  const emp = j.employmentType ? EMPLOYMENT_LABEL[j.employmentType] : null;
+  const salary = formatSalaryInr(j.salaryMinInr, j.salaryMaxInr);
+  const facts = [exp ? `🎓 ${exp}` : null, emp ? `💼 ${emp}` : null, salary ? `💰 ${salary}` : null].filter(Boolean);
+  const skills = (j.skills ?? []).slice(0, 4);
 
-  return [
-    head + (tags.length ? ` • ${tags.join(" • ")}` : ""),
-    `<b>${escapeHtml(j.title)}</b> — ${escapeHtml(j.companyName)}`,
-    meta.join(" • "),
-  ].join("\n");
+  const lines = [
+    head + (flags.length ? ` · ${flags.join(" · ")}` : ""),
+    `<b>${escapeHtml(j.title)}</b>`,
+    `🏢 ${escapeHtml(j.companyName)}${type ? ` · ${type}` : ""}`,
+    `📍 ${escapeHtml(locLine)}`,
+  ];
+  if (facts.length) lines.push(facts.join(" · "));
+  if (skills.length) lines.push(`🛠 ${skills.map(escapeHtml).join(" · ")}`);
+  if (j.snippet) lines.push("", `<i>${escapeHtml(j.snippet)}</i>`);
+  lines.push("", jobHashtags(j).join(" "));
+  return lines.join("\n");
 }
 
 /** One line per job for grouped alert messages. */
