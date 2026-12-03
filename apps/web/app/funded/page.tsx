@@ -29,8 +29,8 @@ export default async function Funded({ searchParams }: Props) {
             Just raised. <span className="text-hero-accent">Now hiring.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-hero-muted">
-            Indian startups that announced a funding round in the last 60 days. We read funding news every day and start tracking each company&apos;s career page
-            automatically.
+            Indian startups that announced a funding round in the last 60 days. Funded startups usually start hiring soon after,
+            so this is a great place to find roles early.
           </p>
           <a href={telegramBotUrl("funded")} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold">
             <TelegramIcon /> Get alerts for funded startups
@@ -50,7 +50,7 @@ export default async function Funded({ searchParams }: Props) {
             <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-muted">New funding rounds appear here within a day of being announced.</p>
           )}
         </div>
-        <p className="mt-3 text-xs text-muted">Collected automatically from public news. Amounts are as reported.</p>
+        <p className="mt-3 text-xs text-muted">Based on public funding news. Amounts are as reported.</p>
 
         {fundedJobs > 0 && (
           <section className="mt-14" aria-labelledby="fj-h">

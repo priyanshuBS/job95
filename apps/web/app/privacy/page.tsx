@@ -34,7 +34,7 @@ export default function Privacy() {
 
       <h2>Job data</h2>
       <p>
-        Job listings come from employers&apos; public careers pages and applicant tracking systems. Applying happens on the employer&apos;s site, under their privacy policy,
+        Job listings are publicly available openings. Applying happens on the employer&apos;s site, under their privacy policy,
         and Job95 never receives your application.
       </p>
 

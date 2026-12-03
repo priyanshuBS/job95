@@ -6,7 +6,7 @@ import { telegramBotUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How Job95 works",
-  description: "How Job95 finds fresh jobs from employers' own career pages, and why seeing a job early helps you get noticed.",
+  description: "How Job95 helps you discover fresh jobs early, and why applying early helps you get noticed.",
   alternates: { canonical: "/about" },
 };
 
@@ -18,8 +18,8 @@ export default async function About() {
   const steps = [
     {
       icon: <SearchIcon className="h-5 w-5" />,
-      title: "We check career pages for you",
-      body: `Several times a day, Job95 checks the official career pages of ${nf.format(companies)}+ startups, product companies and MNCs hiring in India.`,
+      title: "We find new openings for you",
+      body: `Every day, Job95 looks for new roles at ${nf.format(companies)}+ startups, product companies and MNCs hiring in India, so you don't have to.`,
     },
     {
       icon: <ClockIcon className="h-5 w-5" />,
@@ -35,8 +35,8 @@ export default async function About() {
   const promises = [
     "Every job links to the employer's official apply page.",
     "Job95 is free. We never ask job seekers for money, and employers can't pay to post here.",
-    "We only list jobs from employers' own career pages, never from other job boards.",
-    "When a job disappears from the employer's site, we mark it closed.",
+    "Only real openings at real companies. No reposted ads, no agencies, no fake listings.",
+    "When a job closes, we mark it closed, so you don't waste time on old posts.",
   ];
 
   return (
@@ -46,7 +46,7 @@ export default async function About() {
         <h1 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Most people see a job after hundreds have applied. <span className="text-hero-accent">Job95 shows it first.</span>
         </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-hero-muted">An automatic job finder for India: fresh openings, straight from employers, with no middlemen.</p>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-hero-muted">A free job discovery service for India: fresh openings at top companies, with no middlemen and no fees.</p>
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

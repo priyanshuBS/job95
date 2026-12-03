@@ -82,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await getJob((await params).slug);
   if (!job) return { title: "Job not found" };
   const loc = locationLabel(job);
-  const desc = `${job.title} at ${job.companyName} (${loc}). ${experienceLabel(job) ?? ""} Apply on the official ${job.companyName} careers page.`
+  const desc = `${job.title} at ${job.companyName} (${loc}). ${experienceLabel(job) ?? ""} Apply directly on ${job.companyName}'s website.`
     .replace(/\s+/g, " ")
     .trim();
   return {
@@ -150,7 +150,7 @@ export default async function JobPage({ params }: Props) {
             <div role="status" className="mt-5 rounded-2xl border border-hot-text/40 bg-hot-soft p-4 text-sm text-hot-text">
               <p className="font-bold">This job is closed.</p>
               <p className="mt-1">
-                It&apos;s no longer on {job.companyName}&apos;s careers page.{" "}
+                {job.companyName} is no longer accepting applications for it.{" "}
                 <Link href={`/companies/${job.companySlug}`} className="font-semibold underline">See open roles at {job.companyName}</Link> or{" "}
                 <a href={telegramBotUrl(fresherStart)} className="font-semibold underline" target="_blank" rel="noopener noreferrer">get alerts for similar jobs</a>.
               </p>
@@ -216,7 +216,7 @@ export default async function JobPage({ params }: Props) {
               <div className="prose-job mt-4 text-[15px]">{tidyDescription(job.descriptionText)}</div>
             ) : (
               <div className="mt-4 rounded-xl bg-surface-2 p-5 text-sm text-fg-soft">
-                <p>{job.companyName} publishes the full description only on its own careers page.</p>
+                <p>The full description for this role is available on {job.companyName}&apos;s website.</p>
                 {!closed && (
                   <a href={apply} data-track="apply" data-slug={job.slug} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 font-semibold text-fg underline underline-offset-4">
                     Read it on {job.companyName}&apos;s site <ArrowUpRight />
@@ -227,7 +227,7 @@ export default async function JobPage({ params }: Props) {
             <p className="mt-8 flex items-start gap-2 border-t border-line pt-4 text-sm text-muted">
               <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                From {job.companyName}&apos;s official careers page. The description may be shortened here.
+                The description may be shortened here.
                 {!closed && (
                   <>
                     {" "}
@@ -247,7 +247,7 @@ export default async function JobPage({ params }: Props) {
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-soft">
               <FreshnessMeter date={fresh} />
               <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-                <ClockIcon className="h-4 w-4 shrink-0" /> Posted {timeAgo(fresh)} on the company site.
+                <ClockIcon className="h-4 w-4 shrink-0" /> Posted {timeAgo(fresh)}.
               </p>
               <a
                 href={apply} data-track="apply" data-slug={job.slug}
@@ -257,7 +257,7 @@ export default async function JobPage({ params }: Props) {
               >
                 Apply on {job.companyName} <ArrowUpRight className="h-4 w-4" />
               </a>
-              <p className="mt-3 text-center text-xs text-muted">Opens the official careers page · Free, always</p>
+              <p className="mt-3 text-center text-xs text-muted">You apply on the company&apos;s website · Free, always</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 border-t border-line pt-4">
                 <SaveButton slug={job.slug} title={job.title} variant="full" />
                 <a

@@ -4,7 +4,7 @@ import { parseParams } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Remote jobs open to India",
-  description: "Remote tech and semi-tech jobs open to candidates in India, from startups, product companies and global employers' official careers pages.",
+  description: "Remote tech and semi-tech jobs open to candidates in India, at top startups, product companies and global employers, updated every day.",
   alternates: { canonical: "/remote" },
 };
 

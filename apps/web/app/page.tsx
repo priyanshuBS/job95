@@ -40,19 +40,35 @@ const SHORT: Partial<Record<RoleFamily, string>> = {
   qa: "QA",
 };
 
+/** Soft background + ink per role, all within the warm palette. */
+const TINTS: Record<RoleFamily, [string, string]> = {
+  swe: ["#f9e3d8", "#a8432a"],
+  backend: ["#e2eee5", "#2c6643"],
+  frontend: ["#e3edf5", "#2b5b80"],
+  data: ["#f3e8d6", "#82540f"],
+  ml: ["#eee4f5", "#663b8e"],
+  devops: ["#dfefed", "#21655f"],
+  product: ["#f9e4e7", "#9c2f46"],
+  design: ["#f5e5ef", "#8d306a"],
+  mobile: ["#e6e9f5", "#38498d"],
+  qa: ["#ebeed9", "#566519"],
+  security: ["#ebe6e0", "#4c4239"],
+  analyst: ["#f3ead5", "#745614"],
+} as Record<RoleFamily, [string, string]>;
+
 const ROLE_TILES: Array<{ fam: RoleFamily; icon: React.ReactNode }> = [
-  { fam: "swe", icon: <CodeIcon className="h-[22px] w-[22px]" /> },
-  { fam: "backend", icon: <ServerIcon className="h-[22px] w-[22px]" /> },
-  { fam: "frontend", icon: <LayoutIcon className="h-[22px] w-[22px]" /> },
-  { fam: "data", icon: <ChartIcon className="h-[22px] w-[22px]" /> },
-  { fam: "ml", icon: <BrainIcon className="h-[22px] w-[22px]" /> },
-  { fam: "devops", icon: <CloudIcon className="h-[22px] w-[22px]" /> },
-  { fam: "product", icon: <CompassIcon className="h-[22px] w-[22px]" /> },
-  { fam: "design", icon: <PenIcon className="h-[22px] w-[22px]" /> },
-  { fam: "mobile", icon: <PhoneIcon className="h-[22px] w-[22px]" /> },
-  { fam: "qa", icon: <TestIcon className="h-[22px] w-[22px]" /> },
-  { fam: "security", icon: <ShieldIcon className="h-[22px] w-[22px]" /> },
-  { fam: "analyst", icon: <SearchIcon className="h-[22px] w-[22px]" /> },
+  { fam: "swe", icon: <CodeIcon className="h-4 w-4" /> },
+  { fam: "backend", icon: <ServerIcon className="h-4 w-4" /> },
+  { fam: "frontend", icon: <LayoutIcon className="h-4 w-4" /> },
+  { fam: "data", icon: <ChartIcon className="h-4 w-4" /> },
+  { fam: "ml", icon: <BrainIcon className="h-4 w-4" /> },
+  { fam: "devops", icon: <CloudIcon className="h-4 w-4" /> },
+  { fam: "product", icon: <CompassIcon className="h-4 w-4" /> },
+  { fam: "design", icon: <PenIcon className="h-4 w-4" /> },
+  { fam: "mobile", icon: <PhoneIcon className="h-4 w-4" /> },
+  { fam: "qa", icon: <TestIcon className="h-4 w-4" /> },
+  { fam: "security", icon: <ShieldIcon className="h-4 w-4" /> },
+  { fam: "analyst", icon: <SearchIcon className="h-4 w-4" /> },
 ];
 
 export default async function Home({ searchParams }: Props) {
@@ -76,9 +92,9 @@ export default async function Home({ searchParams }: Props) {
   return (
     <>
       {/* Hero: one centred search, Airbnb-style */}
-      <section className="hero-band relative z-10">
-        <div className="mx-auto max-w-7xl px-4 pb-6 pt-12 text-center sm:px-6 sm:pt-16 lg:pt-20">
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-fg-soft shadow-card">
+      <section className="hero-band relative">
+        <div className="mx-auto max-w-7xl px-4 pt-12 text-center sm:px-6 sm:pt-16 lg:pt-20">
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-fg-soft">
             <span className="live-dot h-2 w-2 rounded-full bg-fresh text-fresh" aria-hidden />
             <span>
               <b className="font-bold text-fg">{nf.format(counters.today)}</b> new jobs in the last 24 hours
@@ -88,12 +104,15 @@ export default async function Home({ searchParams }: Props) {
             New jobs, <span className="text-primary">before the rush.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Fresh openings from {nf.format(counters.companies)}+ companies hiring in India, straight from their own career pages, several times a day.
+            Discover new roles at {nf.format(counters.companies)}+ top startups, product companies and MNCs across India. Fresh openings every day, so you can apply early.
           </p>
-          <div className="anim-in mt-8 sm:mt-10" style={{ animationDelay: "120ms" }}>
-            <HeroSearch cities={home.cities.slice(0, 12).map((c) => ({ value: c.city, label: cityLabel(c.city), n: c.n }))} remote={home.remote} />
+
+          {/* Search sits above everything that follows, so its panels never get covered. */}
+          <div className="relative z-30 mt-8 sm:mt-10">
+            <HeroSearch cities={home.cities.slice(0, 8).map((c) => ({ value: c.city, label: cityLabel(c.city), n: c.n }))} remote={home.remote} />
           </div>
-          <p className="anim-in mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13.5px] text-muted" style={{ animationDelay: "160ms" }}>
+
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13.5px] text-muted">
             <span>
               <b className="font-semibold text-fg-soft">{nf.format(counters.open)}</b> open roles
             </span>
@@ -105,31 +124,33 @@ export default async function Home({ searchParams }: Props) {
             <span>Free, no sign-up</span>
             {updated && (
               <>
-                <span aria-hidden>·</span>
-                <span>Updated {updated}</span>
+                <span aria-hidden className="hidden sm:inline">
+                  ·
+                </span>
+                <span className="hidden sm:inline">Updated {updated}</span>
               </>
             )}
           </p>
         </div>
 
-        {/* Role categories: icon row, scrolls sideways on phones */}
-        <nav aria-label="Browse by role" className="mx-auto max-w-7xl px-4 sm:px-6">
-          <ul className="no-scrollbar -mx-4 flex snap-x gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:justify-center-safe sm:gap-1 sm:px-0">
+        {/* Browse by role: pills with a soft coloured icon. Wraps on desktop, swipes on phones. */}
+        <nav aria-label="Browse by role" className="mx-auto mt-10 max-w-6xl sm:px-6">
+          <ul className="no-scrollbar flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
             {tiles.map((t) => {
               const c = roles[t.fam] as { n: number; fresh: number };
+              const tint = TINTS[t.fam];
               return (
-                <li key={t.fam} className="snap-start">
+                <li key={t.fam} className="shrink-0 snap-start">
                   <Link
                     href={`/?fam=${t.fam}`}
-                    title={ROLE_FAMILY_LABELS[t.fam]}
-                    className="group flex min-w-[5.25rem] flex-col items-center gap-1.5 border-b-2 border-transparent px-3 pb-3 pt-2 text-center text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-fg"
+                    title={`${ROLE_FAMILY_LABELS[t.fam]}: ${nf.format(c.n)} open`}
+                    className="group inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 text-sm font-medium text-fg transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card"
                   >
-                    <span className="grid h-9 w-9 place-items-center rounded-xl text-fg-soft transition group-hover:scale-110 group-hover:text-primary">{t.icon}</span>
-                    <span className="whitespace-nowrap">{SHORT[t.fam] ?? ROLE_FAMILY_LABELS[t.fam]}</span>
-                    <span className="whitespace-nowrap text-[11.5px] tabular-nums text-muted">
-                      {nf.format(c.n)}
-                      {c.fresh > 0 && <span className="font-semibold text-fresh-text"> · {c.fresh} new</span>}
+                    <span className="grid h-8 w-8 place-items-center rounded-full transition-transform duration-200 group-hover:scale-110" style={{ background: tint[0], color: tint[1] }}>
+                      {t.icon}
                     </span>
+                    <span className="whitespace-nowrap">{SHORT[t.fam] ?? ROLE_FAMILY_LABELS[t.fam]}</span>
+                    <span className="text-xs tabular-nums text-muted">{nf.format(c.n)}</span>
                   </Link>
                 </li>
               );
@@ -137,21 +158,17 @@ export default async function Home({ searchParams }: Props) {
           </ul>
         </nav>
 
-        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-6 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-6 [&>*]:shrink-0">
-          <span className="mr-1 text-sm font-semibold text-fg-soft">Popular cities</span>
+        <div className="no-scrollbar mx-auto mt-3 flex max-w-6xl items-center gap-x-1 gap-y-1 overflow-x-auto px-4 pb-10 pt-1 text-sm sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-6 [&>*]:shrink-0">
+          <span className="mr-1 font-medium text-muted">Popular cities:</span>
           {home.cities.slice(0, 7).map((c) => (
-            <Link
-              key={c.city}
-              href={`/city/${c.city}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium shadow-card transition hover:-translate-y-0.5 hover:border-primary"
-            >
-              {cityLabel(c.city)} <span className="text-xs tabular-nums text-muted">{nf.format(c.n)}</span>
+            <Link key={c.city} href={`/city/${c.city}`} className="rounded-full px-2.5 py-1 font-medium text-fg-soft transition hover:bg-surface hover:text-primary-text">
+              {cityLabel(c.city)}
             </Link>
           ))}
-          <Link href="/remote" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium shadow-card transition hover:-translate-y-0.5 hover:border-primary">
-            Remote <span className="text-xs tabular-nums text-muted">{nf.format(home.remote)}</span>
+          <Link href="/remote" className="rounded-full px-2.5 py-1 font-medium text-fg-soft transition hover:bg-surface hover:text-primary-text">
+            Remote
           </Link>
-          <Link href="/freshers" className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary-soft px-3.5 py-1.5 text-sm font-semibold text-primary-text transition hover:-translate-y-0.5">
+          <Link href="/freshers" className="ml-1 inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary-text transition hover:brightness-95">
             Fresher jobs <ArrowRight />
           </Link>
         </div>

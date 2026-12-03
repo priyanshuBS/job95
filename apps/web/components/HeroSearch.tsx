@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 
 const RECENT_KEY = "j95.recent";
 const POPULAR = ["SDE 1", "Frontend", "Data analyst", "Product manager", "DevOps", "Java", "Python", "React"];
-const EXP: Array<{ value: string; label: string; hint: string }> = [
-  { value: "", label: "Any experience", hint: "Show every level" },
-  { value: "fresher", label: "Fresher", hint: "New grads and interns" },
-  { value: "0-2", label: "0–2 years", hint: "Early career" },
-  { value: "2-5", label: "2–5 years", hint: "Mid-level" },
-  { value: "5-10", label: "5–10 years", hint: "Senior" },
-  { value: "10+", label: "10+ years", hint: "Lead and principal" },
+const EXP: Array<{ value: string; label: string }> = [
+  { value: "", label: "Any experience" },
+  { value: "fresher", label: "Fresher" },
+  { value: "0-2", label: "0–2 years" },
+  { value: "2-5", label: "2–5 years" },
+  { value: "5-10", label: "5–10 years" },
+  { value: "10+", label: "10+ years" },
 ];
 
 type City = { value: string; label: string; n: number };
@@ -39,7 +39,7 @@ const SEG_FOCUS_VISIBLE = "focus-visible:outline-none focus-visible:!bg-seg-acti
 const DIVIDER =
   "md:before:absolute md:before:left-0 md:before:top-1/2 md:before:h-8 md:before:-translate-y-1/2 md:before:border-l md:before:border-line";
 
-const PANEL = "anim-in absolute inset-x-0 top-full z-30 mt-3 rounded-3xl border border-line bg-elevated text-fg shadow-lift";
+const PANEL = "anim-in absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-line bg-elevated p-1.5 text-fg shadow-lift";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -72,7 +72,7 @@ function Option({ selected, onPick, children, className = "" }: { selected: bool
       role="option"
       aria-selected={selected}
       onClick={onPick}
-      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none ${
+      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none ${
         selected ? "bg-primary-soft font-semibold text-primary-text" : "text-fg hover:bg-surface-2 focus-visible:bg-surface-2"
       } ${className}`}
     >
@@ -242,7 +242,6 @@ export function HeroSearch({ cities, remote }: { cities: City[]; remote: number 
           type="button"
           aria-haspopup="listbox"
           aria-expanded={panel === "where"}
-          aria-label={`Where: ${cityText}`}
           onClick={(e) => openList("where", e.detail === 0)}
           onKeyDown={triggerKeys("where")}
           className={`${SEG} ${DIVIDER} ${SEG_FOCUS_VISIBLE} bg-seg-idle md:bg-transparent md:px-6 ${panel === "where" ? SEG_ON : ""}`}
@@ -257,7 +256,6 @@ export function HeroSearch({ cities, remote }: { cities: City[]; remote: number 
           type="button"
           aria-haspopup="listbox"
           aria-expanded={panel === "exp"}
-          aria-label={`Experience: ${expText}`}
           onClick={(e) => openList("exp", e.detail === 0)}
           onKeyDown={triggerKeys("exp")}
           className={`${SEG} ${DIVIDER} ${SEG_FOCUS_VISIBLE} bg-seg-idle md:bg-transparent md:px-6 ${panel === "exp" ? SEG_ON : ""}`}
@@ -281,7 +279,7 @@ export function HeroSearch({ cities, remote }: { cities: City[]; remote: number 
 
       {/* What: recent + popular suggestions */}
       {panel === "what" && !q.trim() && (
-        <div className={`${PANEL} p-4 md:right-auto md:w-[26rem]`}>
+        <div className={`${PANEL} p-3 md:right-auto md:w-[22rem]`}>
           {recent.length > 0 && (
             <div className="mb-3">
               <p className="px-1 text-xs font-bold text-muted">Recent searches</p>
@@ -311,59 +309,50 @@ export function HeroSearch({ cities, remote }: { cities: City[]; remote: number 
         </div>
       )}
 
-      {/* Where: anywhere / remote / cities with live counts */}
+      {/* Where: compact list (anywhere, remote, popular cities with counts) */}
       {panel === "where" && (
         <div
           ref={listRef}
           role="listbox"
           aria-label="Choose a city"
           onKeyDown={(e) => listKeys(e, () => (setPanel(null), whereBtn.current?.focus()))}
-          className={`${PANEL} max-h-[min(28rem,70vh)] overflow-y-auto p-3 md:left-[30%] md:right-auto md:w-[26rem]`}
+          className={`${PANEL} max-h-[min(21rem,60vh)] overflow-y-auto md:left-[31%] md:right-auto md:w-[17rem]`}
         >
           {[
-            { value: "", label: "Anywhere in India", hint: "All cities", d: "M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
-            { value: "remote", label: "Remote", hint: `${nf.format(remote)} open roles`, d: "M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5h4v5" },
+            { value: "", label: "Anywhere in India", n: null as number | null, d: "M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+            { value: "remote", label: "Remote", n: remote, d: "M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5h4v5" },
           ].map((o) => (
             <Option key={o.value || "any"} selected={city === o.value} onPick={() => pickCity(o.value)}>
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-fg-soft ${city === o.value ? "bg-surface" : "bg-surface-2"}`}>
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d={o.d} />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block">{o.label}</span>
-                <span className="block text-xs font-normal text-muted">{o.hint}</span>
-              </span>
-              {city === o.value && <Check />}
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 opacity-70" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={o.d} />
+              </svg>
+              <span className="min-w-0 flex-1 truncate">{o.label}</span>
+              {city === o.value ? <Check /> : o.n !== null && <span className="text-xs tabular-nums text-muted">{nf.format(o.n)}</span>}
             </Option>
           ))}
-          <p className="px-3 pb-1 pt-3 text-xs font-bold text-muted">Popular cities</p>
-          <div className="grid grid-cols-2 gap-0.5">
-            {cities.map((c) => (
-              <Option key={c.value} selected={city === c.value} className="py-2" onPick={() => pickCity(c.value)}>
-                <span className="min-w-0 flex-1 truncate">{c.label}</span>
-                <span className={`text-xs tabular-nums ${city === c.value ? "text-primary-text" : "text-muted"}`}>{nf.format(c.n)}</span>
-              </Option>
-            ))}
-          </div>
+          <div className="mx-3 my-1 border-t border-line" />
+          {cities.map((c) => (
+            <Option key={c.value} selected={city === c.value} onPick={() => pickCity(c.value)}>
+              <span className="w-4 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{c.label}</span>
+              {city === c.value ? <Check /> : <span className="text-xs tabular-nums text-muted">{nf.format(c.n)}</span>}
+            </Option>
+          ))}
         </div>
       )}
 
-      {/* Experience: levels with a short hint */}
+      {/* Experience: compact list */}
       {panel === "exp" && (
         <div
           ref={listRef}
           role="listbox"
           aria-label="Choose experience"
           onKeyDown={(e) => listKeys(e, () => (setPanel(null), expBtn.current?.focus()))}
-          className={`${PANEL} p-3 md:left-auto md:right-0 md:w-[20rem]`}
+          className={`${PANEL} md:left-auto md:right-12 md:w-[15rem]`}
         >
           {EXP.map((x) => (
             <Option key={x.value || "any"} selected={exp === x.value} onPick={() => pickExp(x.value)}>
-              <span className="min-w-0 flex-1">
-                <span className="block">{x.label}</span>
-                <span className="block text-xs font-normal text-muted">{x.hint}</span>
-              </span>
+              <span className="min-w-0 flex-1">{x.label}</span>
               {exp === x.value && <Check />}
             </Option>
           ))}

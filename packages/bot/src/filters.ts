@@ -134,6 +134,6 @@ export function filtersSummary(f: SubscriberFilters, frequency?: string): string
   ];
   if (f.only_hot) lines.push("🔥 Only recently funded");
   if (f.only_yc) lines.push("🅨 Only YC companies");
-  if (frequency) lines.push(`<b>Alerts:</b> ${frequency === "daily" ? "Daily digest (9:00 IST)" : "Instant (after each crawl)"}`);
+  if (frequency) lines.push(`<b>Alerts:</b> ${frequency === "daily" ? "Daily digest (9:00 IST)" : "Instant (as soon as we find them)"}`);
   return lines.join("\n");
 }

@@ -10,7 +10,7 @@ export default function Terms() {
   return (
     <Doc eyebrow="Terms" title="Terms of use" updated="December 2026">
       <ul>
-        <li>Job95 is a free job discovery service. Listings come automatically from employers&apos; own careers pages and hiring systems.</li>
+        <li>Job95 is a free job discovery service. Listings are publicly available job openings, shown for information.</li>
         <li>We do our best to keep listings accurate and fresh, but we don&apos;t guarantee that a job is still open, or that its details (salary, experience, location) are complete. Always check the employer&apos;s official page before applying.</li>
         <li>Job95 is not the employer and is not involved in hiring decisions. Applications go directly to the employer.</li>
         <li>Genuine employers never ask candidates to pay. If anyone asks you for a fee, deposit or &quot;registration charge&quot;, it is a scam. Please report it to us.</li>

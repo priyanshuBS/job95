@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!name) return { title: "City not found" };
   return {
     title: `Tech jobs in ${name}, fresh openings updated daily`,
-    description: `New tech and semi-tech jobs in ${name} from startups, product companies and MNCs, pulled from official careers pages several times a day.`,
+    description: `New tech and semi-tech jobs in ${name} from startups, product companies and MNCs, updated every day.`,
     alternates: { canonical: `/city/${city}` },
   };
 }
@@ -29,7 +29,7 @@ export default async function CityPage({ params, searchParams }: Props) {
       eyebrow={`City · ${name}`}
       title={`Fresh jobs in ${name}`}
       highlight={name}
-      intro={`Fresh openings in ${name} from companies' own hiring systems, so you can apply before the rush.`}
+      intro={`Fresh openings at top companies in ${name}, updated every day, so you can apply before the rush.`}
       params={parseParams(await searchParams)}
       fixed={{ city }}
       basePath={`/city/${city}`}

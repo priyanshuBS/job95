@@ -10,7 +10,7 @@ const usd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? 
 /** Grid of recent funding rounds. Links to open jobs when we track the company, else to the news story. */
 export function FundingList({ items, row = false }: { items: FundingNewsItem[]; /** Swipeable row on phones (home page). */ row?: boolean }) {
   return (
-    <ul className={row ? "stagger no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" : "stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
+    <ul className={row ? "stagger no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" : "stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
       {items.map((f) => {
         const hasJobs = f.openJobs > 0 && f.companySlug;
         const news = f.source ? safeExternalUrl(f.source, "") : "";

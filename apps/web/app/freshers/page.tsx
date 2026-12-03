@@ -4,7 +4,7 @@ import { parseParams } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Fresher jobs in India (0-2 years), updated every few hours",
-  description: "Fresh openings for freshers, new grads and 0-2 years experience at startups, product companies and MNCs in India, straight from official careers pages.",
+  description: "Fresh openings for freshers, new grads and 0-2 years experience at top startups, product companies and MNCs in India, updated every day.",
   alternates: { canonical: "/freshers" },
 };
 
@@ -16,7 +16,7 @@ export default async function Freshers({ searchParams }: Props) {
       eyebrow="Freshers · New grads · 0–2 years"
       title="Fresher jobs in India, found early"
       highlight="found early"
-      intro="New-grad, intern-to-hire and 0-2 years roles from companies' own hiring systems. Freshers get hired fastest when they apply in the first few days. Job95 finds these jobs within hours."
+      intro="New-grad, internship and 0–2 years roles at top companies. Freshers get noticed when they apply in the first few days, and Job95 shows you these roles early."
       params={parseParams(await searchParams)}
       fixed={{ exp: "fresher" }}
       basePath="/freshers"

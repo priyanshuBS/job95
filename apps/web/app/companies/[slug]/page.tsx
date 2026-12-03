@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { company, jobs } = data;
   return {
     title: `${company.name} jobs in India (${jobs.length} open)`,
-    description: `${jobs.length} open jobs at ${company.name} in India, from ${company.name}'s official careers page. Updated several times a day.`,
+    description: `${jobs.length} open jobs at ${company.name} in India, updated every day.`,
     alternates: { canonical: `/companies/${company.slug}` },
     robots: jobs.length === 0 ? { index: false, follow: true } : undefined,
   };

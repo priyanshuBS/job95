@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${SITE_NAME}: fresh tech jobs in India, ${TAGLINE.toLowerCase()}`, template: `%s · ${SITE_NAME}` },
   description:
-    "Fresh job openings from startups, product companies and MNCs hiring in India, collected from employers' own career pages several times a day. Every job links to the official apply page.",
+    "Discover fresh job openings at top startups, product companies and MNCs hiring in India. New roles every day, with a direct link to apply.",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
@@ -46,11 +46,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         <header className="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl backdrop-saturate-150">
-          <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:gap-6">
             <Logo />
             <nav className="hidden items-center gap-1 text-[15px] font-medium md:flex" aria-label="Main">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-fg-soft transition hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg">
+                <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-2 text-fg-soft transition lg:px-3.5 hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg">
                   {n.label}
                 </Link>
               ))}
@@ -59,8 +59,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <SavedLink />
               <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-sm font-semibold transition">
                 <TelegramIcon />
-                <span className="hidden sm:inline">Get job alerts</span>
-                <span className="sm:hidden">Alerts</span>
+                <span className="hidden lg:inline">Get job alerts</span>
+                <span className="whitespace-nowrap lg:hidden">Alerts</span>
               </a>
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <Logo />
               <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
-                {TAGLINE} Fresh openings from employers&apos; own career pages, updated several times a day. Every job links to the official apply page. Job95 is free and
+                {TAGLINE} Fresh openings at top companies across India, updated every day. Every job links straight to the company&apos;s apply page. Job95 is free and
                 never asks you for money.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">

@@ -143,7 +143,7 @@ function clearStep(step: StepKey, f: SubscriberFilters): SubscriberFilters {
 export function renderStep(step: StepKey, f: SubscriberFilters): { text: string; keyboard: InlineKeyboard } {
   const kb = new InlineKeyboard();
   if (step === "freq") {
-    kb.text("⚡ Instant (after each crawl)", "fq:instant").row().text("☀️ Daily digest at 9:00 IST", "fq:daily").row().text("⬅️ Back", "st:extra");
+    kb.text("⚡ Instant (as soon as we find them)", "fq:instant").row().text("☀️ Daily digest at 9:00 IST", "fq:daily").row().text("⬅️ Back", "st:extra");
     return { text: `<b>${STEP_TITLE.freq}</b>\n\nInstant alerts are paused between 22:00 and 08:00 IST.`, keyboard: kb };
   }
   const opts = STEP_OPTIONS[step];
@@ -234,7 +234,7 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
       [
         `👋 <b>Welcome to Job95${ctx.from.first_name ? `, ${ctx.from.first_name}` : ""}!</b>`,
         "",
-        "<b>New jobs, before the rush.</b> We check employers' own hiring pages several times a day and alert you within hours of a job going live — so you can apply early. Every job links to the company's official apply page.",
+        "<b>New jobs, before the rush.</b> We find new openings at top companies every day and alert you within hours of a job going live, so you can apply early. Every job links straight to the company's apply page.",
         "",
         CONSENT_LINE,
       ].join("\n"),
@@ -253,7 +253,7 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
   bot.command("help", (ctx) =>
     ctx.reply(
       [
-        "<b>Job95</b> — fresh jobs from employers' own hiring systems, for India.",
+        "<b>Job95</b> — fresh jobs at top companies across India.",
         "",
         "/jobs — latest jobs for your filters",
         "/filters — view or change filters",

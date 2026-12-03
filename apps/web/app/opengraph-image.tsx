@@ -15,7 +15,7 @@ export default function OgImage() {
         <div style={{ marginTop: 50, fontSize: 84, fontWeight: 700, lineHeight: 1.05, display: "flex", flexWrap: "wrap" }}>
           New jobs,&nbsp;<span style={{ color: "#c2512c" }}>before the rush.</span>
         </div>
-        <div style={{ marginTop: 26, fontSize: 32, color: "#776860" }}>Fresh tech jobs in India, straight from employers&apos; career pages.</div>
+        <div style={{ marginTop: 26, fontSize: 32, color: "#776860" }}>Fresh tech jobs in India. Apply early, get noticed.</div>
       </div>
     ),
     size,
