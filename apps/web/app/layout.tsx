@@ -5,7 +5,6 @@ import Link from "next/link";
 import { TelegramIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { BackToTop, SavedLink } from "@/components/Saved";
-import { THEME_INIT_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
 import { Tracker } from "@/components/Tracker";
 import { FEATURES, SITE_NAME, TAGLINE, contactEmail, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
@@ -25,10 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1512" },
-  ],
+  themeColor: "#fbf7f2",
 };
 
 const NAV = [
@@ -43,10 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const channel = telegramChannelUrl();
   const email = contactEmail();
   return (
-    <html lang="en-IN" className={`${head.variable} ${body.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
+    <html lang="en-IN" className={`${head.variable} ${body.variable}`}>
       <body className="min-h-screen font-sans text-fg antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
@@ -64,7 +57,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
             <div className="ml-auto flex items-center gap-2">
               <SavedLink />
-              <ThemeToggle />
               <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-sm font-semibold transition">
                 <TelegramIcon />
                 <span className="hidden sm:inline">Get job alerts</span>

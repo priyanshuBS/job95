@@ -91,7 +91,7 @@ export default async function Home({ searchParams }: Props) {
             Fresh openings from {nf.format(counters.companies)}+ companies hiring in India, straight from their own career pages, several times a day.
           </p>
           <div className="anim-in mt-8 sm:mt-10" style={{ animationDelay: "120ms" }}>
-            <HeroSearch cities={home.cities.slice(0, 12).map((c) => ({ value: c.city, label: cityLabel(c.city) }))} />
+            <HeroSearch cities={home.cities.slice(0, 12).map((c) => ({ value: c.city, label: cityLabel(c.city), n: c.n }))} remote={home.remote} />
           </div>
           <p className="anim-in mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13.5px] text-muted" style={{ animationDelay: "160ms" }}>
             <span>

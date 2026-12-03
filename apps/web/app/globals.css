@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Job95 "Terracotta Home" design system
- *  Light (default): warm cream page, white cards, terracotta actions, green freshness.
- *  Dark: warm espresso page, raised cocoa cards, brighter terracotta for contrast.
+ * Job95 "Terracotta Home" design system (light only for now)
+ *  Warm cream page, white cards, terracotta actions, green freshness.
  *  All text/background pairs meet WCAG AA (4.5:1).
  */
 
@@ -55,107 +54,6 @@
   --seg-idle: #f3ece4;
   --seg-active: #ffffff;
   color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --bg: #1a1512;
-  --bg-2: #15110e;
-  --surface: #241d19;
-  --surface-2: #2e2520;
-  --elevated: #2a221d;
-  --line: rgba(255, 228, 205, 0.09);
-  --line-strong: rgba(255, 228, 205, 0.17);
-  --fg: #f4ebe4;
-  --fg-soft: #e0d2c7;
-  --muted: #ad9d92;
-  --primary: #ef7b55;
-  --primary-soft: rgba(239, 123, 85, 0.14);
-  --primary-text: #f39a78;
-  --on-primary: #1a1512;
-  --btn-bg: #ef7b55;
-  --btn-hover: #f48f6d;
-  --btn-ink: #1a1512;
-  --accent: #ef7b55;
-  --accent-soft: rgba(239, 123, 85, 0.13);
-  --accent-text: #f39a78;
-  --hero: #1a1512;
-  --hero-2: #221a15;
-  --hero-ink: #f4ebe4;
-  --hero-muted: #ad9d92;
-  --hero-accent: #f39a78;
-  --header: rgba(26, 21, 18, 0.82);
-  --search-bg: #241d19;
-  --search-ink: #f4ebe4;
-  --search-muted: #9c8c82;
-  --fresh: #5fc98c;
-  --fresh-ink: #0f2418;
-  --fresh-soft: rgba(95, 201, 140, 0.13);
-  --fresh-text: #86d6a5;
-  --hot-soft: rgba(255, 120, 100, 0.14);
-  --hot-text: #ffab9c;
-  --amber-soft: rgba(255, 180, 80, 0.13);
-  --amber-text: #ffcc85;
-  --sky-soft: rgba(120, 190, 220, 0.13);
-  --sky-text: #a6d6ea;
-  --violet-soft: rgba(180, 150, 240, 0.14);
-  --violet-text: #d2c0fb;
-  --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
-  --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
-  --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
-  --seg-idle: #1d1714;
-  --seg-active: #3a2f28;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1a1512;
-    --bg-2: #15110e;
-    --surface: #241d19;
-    --surface-2: #2e2520;
-    --elevated: #2a221d;
-    --line: rgba(255, 228, 205, 0.09);
-    --line-strong: rgba(255, 228, 205, 0.17);
-    --fg: #f4ebe4;
-    --fg-soft: #e0d2c7;
-    --muted: #ad9d92;
-    --primary: #ef7b55;
-    --primary-soft: rgba(239, 123, 85, 0.14);
-    --primary-text: #f39a78;
-    --on-primary: #1a1512;
-    --btn-bg: #ef7b55;
-    --btn-hover: #f48f6d;
-    --btn-ink: #1a1512;
-    --accent: #ef7b55;
-    --accent-soft: rgba(239, 123, 85, 0.13);
-    --accent-text: #f39a78;
-    --hero: #1a1512;
-    --hero-2: #221a15;
-    --hero-ink: #f4ebe4;
-    --hero-muted: #ad9d92;
-    --hero-accent: #f39a78;
-    --header: rgba(26, 21, 18, 0.82);
-    --search-bg: #241d19;
-    --search-ink: #f4ebe4;
-    --search-muted: #9c8c82;
-    --fresh: #5fc98c;
-    --fresh-ink: #0f2418;
-    --fresh-soft: rgba(95, 201, 140, 0.13);
-    --fresh-text: #86d6a5;
-    --hot-soft: rgba(255, 120, 100, 0.14);
-    --hot-text: #ffab9c;
-    --amber-soft: rgba(255, 180, 80, 0.13);
-    --amber-text: #ffcc85;
-    --sky-soft: rgba(120, 190, 220, 0.13);
-    --sky-text: #a6d6ea;
-    --violet-soft: rgba(180, 150, 240, 0.14);
-    --violet-text: #d2c0fb;
-    --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
-    --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
-    --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
-  --seg-idle: #1d1714;
-  --seg-active: #3a2f28;
-    color-scheme: dark;
-  }
 }
 
 @theme inline {
@@ -262,6 +160,20 @@ h3,
 
 /* Base layer, so a component's own focus-visible utilities can override it. */
 @layer base {
+  /* Anything clickable shows the hand cursor. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]),
+  [role="button"],
+  [role="option"] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
   /* Focus: one calm ring for keyboard users. Never changes the element's shape. */
   :focus-visible {
     outline: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
