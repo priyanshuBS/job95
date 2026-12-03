@@ -13,15 +13,15 @@ export default async function JobOgImage({ params }: { params: Promise<{ slug: s
   const loc = job ? locationLabel(job) : "India";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#1f1b4d", color: "#ffffff" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#f28c18", fontWeight: 800 }}>Job95 · fresh job</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#0b1f3a", color: "#ffffff" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#7fb2ff", fontWeight: 700 }}>Job95 · fresh job</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: title.length > 50 ? 56 : 72, fontWeight: 800, lineHeight: 1.1 }}>{title}</div>
+          <div style={{ fontSize: title.length > 50 ? 56 : 72, fontWeight: 700, lineHeight: 1.1 }}>{title}</div>
           <div style={{ marginTop: 24, fontSize: 40, color: "#c9c6ea" }}>
             {company} · {loc}
           </div>
         </div>
-        <div style={{ fontSize: 28, color: "#f28c18" }}>New jobs, before the rush.</div>
+        <div style={{ fontSize: 28, color: "#7fb2ff" }}>New jobs, before the rush.</div>
       </div>
     ),
     size,

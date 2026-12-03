@@ -15,7 +15,7 @@ export function Landing({
 }: {
   eyebrow?: string;
   title: string;
-  /** Part of the title shown in saffron. */
+  /** Part of the title shown in accent. */
   highlight?: string;
   intro: string;
   params: ListParams;
@@ -26,13 +26,13 @@ export function Landing({
   const parts = highlight && title.includes(highlight) ? title.split(highlight) : null;
   return (
     <>
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-        <div className="hero-band rounded-3xl px-6 py-10 sm:px-10 sm:py-12">
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+      <section className="hero-band on-navy border-b border-white/10">
+        <div className="anim-in mx-auto max-w-7xl px-4 py-12 sm:px-6">
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
             {parts ? (
               <>
                 {parts[0]}
-                <span className="text-saffron">{highlight}</span>
+                <span className="text-hero-accent">{highlight}</span>
                 {parts[1]}
               </>
             ) : (
@@ -40,7 +40,7 @@ export function Landing({
             )}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-hero-muted sm:text-lg">{intro}</p>
-          <a href={telegramBotUrl(telegramStart)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
+          <a href={telegramBotUrl(telegramStart)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold">
             <TelegramIcon /> Get these jobs on Telegram
           </a>
         </div>

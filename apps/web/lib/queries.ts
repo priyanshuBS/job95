@@ -430,3 +430,36 @@ export async function jobsBySlugs(slugs: string[]): Promise<JobListItem[]> {
     .limit(50);
   return rows.map(toListItem);
 }
+
+/** Accepted funding rounds from the last `days` days, newest first, with job counts where we track the company. */
+export async function fundingNews(limit = 12, days = 60) {
+  const db = getHttpDb();
+  const rows = await db
+    .select({
+      id: fundingEvents.id,
+      company: fundingEvents.companyNameRaw,
+      round: fundingEvents.round,
+      amountUsd: fundingEvents.amountUsd,
+      investors: fundingEvents.investors,
+      announcedAt: fundingEvents.announcedAt,
+      sources: fundingEvents.sourceCount,
+      sourceUrls: fundingEvents.sourceUrls,
+      companySlug: companies.slug,
+      logoUrl: companies.logoUrl,
+      companyActive: companies.active,
+      openJobs: sql<number>`(select count(*)::int from jobs j where j.company_id = ${companies.id} and j.status = 'open')`,
+    })
+    .from(fundingEvents)
+    .leftJoin(companies, eq(companies.id, fundingEvents.companyId))
+    .where(and(eq(fundingEvents.status, "accepted"), sql`${fundingEvents.announcedAt} > now() - make_interval(days => ${days})`))
+    .orderBy(desc(fundingEvents.announcedAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    ...r,
+    announcedAt: r.announcedAt ? new Date(String(r.announcedAt)) : null,
+    openJobs: Number(r.openJobs ?? 0),
+    /** First source link that is a real http(s) URL (news article). */
+    source: r.sourceUrls.find((u) => /^https?:\/\//.test(u)) ?? null,
+  }));
+}
+export type FundingNewsItem = Awaited<ReturnType<typeof fundingNews>>[number];

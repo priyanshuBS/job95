@@ -166,13 +166,13 @@ export default async function JobPage({ params }: Props) {
               </p>
             </div>
           </div>
-          <h1 className="mt-5 max-w-4xl text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{job.title}</h1>
+          <h1 className="mt-5 max-w-4xl text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl">{job.title}</h1>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <AgePill job={job} size="lg" />
             {job.isFresherFriendly && <Badge tone="violet">Fresher-friendly</Badge>}
             {job.isRemote && <Badge tone="sky">Remote</Badge>}
             {job.isHot && <Badge tone="hot">Recently funded</Badge>}
-            {job.isYc && <Badge tone="saffron">Y Combinator</Badge>}
+            {job.isYc && <Badge tone="accent">Y Combinator</Badge>}
             {job.employmentType === "INTERN" && <Badge>Internship</Badge>}
           </div>
         </div>
@@ -195,7 +195,7 @@ export default async function JobPage({ params }: Props) {
                   <Link
                     key={s}
                     href={`/?q=${encodeURIComponent(s)}`}
-                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-sm font-medium transition hover:border-saffron"
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-sm font-medium transition hover:border-accent"
                   >
                     {s}
                   </Link>
@@ -207,7 +207,7 @@ export default async function JobPage({ params }: Props) {
           <section className="rounded-2xl border border-line bg-surface p-5 sm:p-7" aria-labelledby="about-h">
             <h2 id="about-h" className="text-xl font-bold">About the role</h2>
             {job.snippet && (
-              <div className="mt-4 rounded-2xl border border-saffron/40 bg-saffron-soft p-4">
+              <div className="mt-4 rounded-2xl border border-accent/40 bg-accent-soft p-4">
                 <p className="text-sm font-bold text-fg-soft">In short</p>
                 <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-fg">{job.snippet}</p>
               </div>
@@ -218,7 +218,7 @@ export default async function JobPage({ params }: Props) {
               <div className="mt-4 rounded-xl bg-surface-2 p-5 text-sm text-fg-soft">
                 <p>{job.companyName} publishes the full description only on its own careers page.</p>
                 {!closed && (
-                  <a href={apply} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 font-semibold text-fg underline underline-offset-4">
+                  <a href={apply} data-track="apply" data-slug={job.slug} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 font-semibold text-fg underline underline-offset-4">
                     Read it on {job.companyName}&apos;s site <ArrowUpRight />
                   </a>
                 )}
@@ -231,7 +231,7 @@ export default async function JobPage({ params }: Props) {
                 {!closed && (
                   <>
                     {" "}
-                    <a href={apply} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-fg underline underline-offset-4">
+                    <a href={apply} data-track="apply" data-slug={job.slug} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-fg underline underline-offset-4">
                       Read the full posting
                     </a>
                     .
@@ -250,7 +250,7 @@ export default async function JobPage({ params }: Props) {
                 <ClockIcon className="h-4 w-4 shrink-0" /> Posted {timeAgo(fresh)} on the company site.
               </p>
               <a
-                href={apply}
+                href={apply} data-track="apply" data-slug={job.slug}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl btn-primary px-5 py-3.5 font-bold transition hover:opacity-90"
@@ -261,10 +261,12 @@ export default async function JobPage({ params }: Props) {
               <div className="mt-4 flex flex-wrap justify-center gap-2 border-t border-line pt-4">
                 <SaveButton slug={job.slug} title={job.title} variant="full" />
                 <a
+                  data-track="share"
+                  data-slug={job.slug}
                   href={`https://wa.me/?text=${encodeURIComponent(`${job.title} at ${job.companyName}: ${siteUrl()}/jobs/${job.slug}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-saffron"
+                  className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-accent"
                 >
                   WhatsApp
                 </a>
@@ -310,7 +312,7 @@ export default async function JobPage({ params }: Props) {
 
       {similar.length > 0 && (
         <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6" aria-labelledby="similar-h">
-          <h2 id="similar-h" className="text-2xl font-extrabold tracking-tight">Similar fresh jobs</h2>
+          <h2 id="similar-h" className="text-2xl font-bold tracking-tight">Similar fresh jobs</h2>
           <div className="mt-5 grid gap-3">
             {similar.map((j) => (
               <JobCard key={j.id} job={j} headingLevel={3} />
@@ -329,7 +331,7 @@ export default async function JobPage({ params }: Props) {
                 {job.companyName} · posted {timeAgo(fresh)}
               </p>
             </div>
-            <a href={apply} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex shrink-0 items-center gap-1 rounded-full btn-primary px-5 py-2.5 text-sm font-bold">
+            <a href={apply} data-track="apply" data-slug={job.slug} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex shrink-0 items-center gap-1 rounded-full btn-primary px-5 py-2.5 text-sm font-bold">
               Apply <ArrowUpRight />
             </a>
           </div>

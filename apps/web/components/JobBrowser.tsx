@@ -23,11 +23,11 @@ function TelegramNudge({ start }: { start?: string }) {
     <aside className="hero-band rounded-2xl p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-saffron text-[#1f1b4d]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-hero-accent">
             <BellIcon className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-lg font-extrabold">Get jobs like these on Telegram</p>
+            <p className="text-lg font-bold">Get jobs like these on Telegram</p>
             <p className="mt-0.5 text-sm text-hero-muted">Choose your role, experience and city once. We send matching jobs as soon as we find them.</p>
           </div>
         </div>
@@ -75,7 +75,7 @@ export async function JobBrowser({
       items.push(
         <div key={`h-${b}`} className="flex items-center gap-3 pt-5 first:pt-1">
           <span className={`h-2 w-2 rounded-full ${b === "Last 6 hours" || b === "Today" ? "bg-fresh" : "bg-line-strong"}`} aria-hidden />
-          <h2 className="whitespace-nowrap text-sm font-extrabold text-fg-soft">{b}</h2>
+          <h2 className="whitespace-nowrap text-sm font-bold text-fg-soft">{b}</h2>
           <span className="h-px flex-1 bg-line" aria-hidden />
         </div>,
       );
@@ -98,11 +98,11 @@ export async function JobBrowser({
         <ResultBar total={total} ctx={ctx} />
 
         {jobs.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
-            <p className="text-2xl font-extrabold">No matching jobs right now</p>
+          <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
+            <p className="text-2xl font-bold">No matching jobs right now</p>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">No open jobs match all of these filters right now. Remove one, or let us ping you the moment a match appears.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link href={basePath} className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold hover:border-saffron">
+              <Link href={basePath} className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold hover:border-accent">
                 Clear filters
               </Link>
               <a href={telegramBotUrl(telegramStart)} target="_blank" rel="noopener noreferrer" className="btn-primary rounded-full px-5 py-2.5 text-sm font-bold">
@@ -111,7 +111,7 @@ export async function JobBrowser({
             </div>
           </div>
         ) : (
-          <div className="space-y-3">{items}</div>
+          <div className="stagger space-y-3">{items}</div>
         )}
 
         {(params.cursor || nextCursor) && (
@@ -127,7 +127,7 @@ export async function JobBrowser({
               <Link
                 href={`${basePath}${toQuery(ctx.visible, { cursor: nextCursor })}`}
                 rel="next"
-                className="rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm font-semibold shadow-card transition hover:border-saffron"
+                className="rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm font-semibold shadow-card transition hover:border-accent"
               >
                 Load older jobs →
               </Link>

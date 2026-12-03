@@ -6,7 +6,7 @@ export const TAGLINE = "New jobs, before the rush.";
  * never land on an empty page. Flip with env vars once there is data.
  */
 export const FEATURES = {
-  funded: process.env.FEATURE_FUNDED === "1",
+  funded: process.env.FEATURE_FUNDED !== "0", // funding pipeline is live
   yc: process.env.FEATURE_YC === "1",
 };
 

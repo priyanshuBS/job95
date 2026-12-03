@@ -1,144 +1,150 @@
 @import "tailwindcss";
 
 /*
- * Job95 "Saffron" design system
- *  Light: warm white ground, deep indigo ink, saffron actions, India-green freshness.
- *  Dark ("indigo night"): the same palette after sunset.
- *  Theme follows the OS, overridable with the header toggle (html[data-theme]).
+ * Job95 "Corporate Trust" design system
+ *  Light: cool grey page, white cards, deep navy + cobalt blue, green for freshness.
+ *  Dark: navy-black page, raised slate cards, brighter blue for contrast.
+ *  Header and search band are navy in both themes.
  */
 
 :root {
-  --bg: #fffaf2;
-  --bg-2: #fff3e2;
+  --bg: #f3f5f9;
+  --bg-2: #eaeef4;
   --surface: #ffffff;
-  --surface-2: #fff6ea;
+  --surface-2: #f4f6fa;
   --elevated: #ffffff;
-  --line: #f1e2cc;
-  --line-strong: #e4caa6;
-  --fg: #1f1b4d;
-  --fg-soft: #3a3570;
-  --muted: #6a668e;
-  --primary: #1f1b4d;
-  --primary-soft: #ecebf8;
-  --primary-text: #2b2672;
+  --line: #e0e6ee;
+  --line-strong: #cbd4e1;
+  --fg: #0b1f3a;
+  --fg-soft: #2a3c57;
+  --muted: #5b6a81;
+  --primary: #1f5fe0;
+  --primary-soft: #e8effd;
+  --primary-text: #1a4fbd;
   --on-primary: #ffffff;
-  --btn-bg: #f28c18;
-  --btn-hover: #e57f0c;
-  --btn-ink: #1f1b4d;
-  --saffron: #f28c18;
-  --saffron-soft: #fff0dc;
-  --saffron-text: #8f4500;
-  --hero: #1f1b4d;
-  --hero-2: #2b2668;
+  --btn-bg: #1f5fe0;
+  --btn-hover: #1a52c4;
+  --btn-ink: #ffffff;
+  --accent: #1f5fe0;
+  --accent-soft: #e8effd;
+  --accent-text: #1a4fbd;
+  --hero: #0b1f3a;
+  --hero-2: #12305a;
   --hero-ink: #ffffff;
-  --hero-muted: #c9c6ea;
+  --hero-muted: #b6c4da;
+  --hero-accent: #7fb2ff;
+  --header: #0b1f3a;
   --search-bg: #ffffff;
-  --search-ink: #1f1b4d;
-  --search-muted: #7a769a;
-  --fresh: #138808;
+  --search-ink: #0b1f3a;
+  --search-muted: #6d7b91;
+  --fresh: #127a4a;
   --fresh-ink: #ffffff;
-  --fresh-soft: #e5f5e1;
-  --fresh-text: #0c6304;
-  --hot-soft: #ffe6e9;
+  --fresh-soft: #e2f3e9;
+  --fresh-text: #0b5e37;
+  --hot-soft: #fde8ec;
   --hot-text: #a3122f;
-  --amber-soft: #fff0dc;
-  --amber-text: #8f4500;
-  --sky-soft: #e3eefe;
-  --sky-text: #154a9a;
+  --amber-soft: #fff1dc;
+  --amber-text: #8a4300;
+  --sky-soft: #e4f0fd;
+  --sky-text: #0f4d8a;
   --violet-soft: #eeeafe;
   --violet-text: #4a2fb8;
-  --shadow-card: 0 1px 2px rgba(31, 27, 77, 0.05), 0 10px 24px -16px rgba(31, 27, 77, 0.18);
-  --shadow-lift: 0 2px 4px rgba(31, 27, 77, 0.06), 0 18px 36px -18px rgba(31, 27, 77, 0.3);
+  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.05), 0 4px 14px -8px rgba(11, 31, 58, 0.12);
+  --shadow-lift: 0 2px 4px rgba(11, 31, 58, 0.06), 0 16px 32px -16px rgba(11, 31, 58, 0.25);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0d0d14;
-  --bg-2: #111119;
-  --surface: #16161f;
-  --surface-2: #1e1e2a;
-  --elevated: #1b1b26;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --fg: #f3f2f8;
-  --fg-soft: #d3d2df;
-  --muted: #9d9cb0;
-  --primary: #ffa63d;
-  --primary-soft: rgba(255, 166, 61, 0.13);
-  --primary-text: #ffbe73;
-  --on-primary: #1a1206;
-  --btn-bg: #ffa63d;
-  --btn-hover: #ffb760;
-  --btn-ink: #1a1206;
-  --saffron: #ffa63d;
-  --saffron-soft: rgba(255, 166, 61, 0.12);
-  --saffron-text: #ffc27f;
-  --hero: #1c1850;
-  --hero-2: #2e2879;
+  --bg: #081221;
+  --bg-2: #0b1729;
+  --surface: #0f1d32;
+  --surface-2: #15253d;
+  --elevated: #13233b;
+  --line: rgba(148, 178, 220, 0.12);
+  --line-strong: rgba(148, 178, 220, 0.22);
+  --fg: #e8eef8;
+  --fg-soft: #c3cfe1;
+  --muted: #8e9cb3;
+  --primary: #5c9bff;
+  --primary-soft: rgba(92, 155, 255, 0.14);
+  --primary-text: #8cb8ff;
+  --on-primary: #061227;
+  --btn-bg: #5c9bff;
+  --btn-hover: #76abff;
+  --btn-ink: #061227;
+  --accent: #5c9bff;
+  --accent-soft: rgba(92, 155, 255, 0.13);
+  --accent-text: #8cb8ff;
+  --hero: #0a1a31;
+  --hero-2: #10284a;
   --hero-ink: #ffffff;
-  --hero-muted: #cdc9f2;
-  --search-bg: #121220;
-  --search-ink: #f3f2f8;
-  --search-muted: #8f8ea8;
-  --fresh: #45d866;
-  --fresh-ink: #04230a;
-  --fresh-soft: rgba(69, 216, 102, 0.12);
-  --fresh-text: #7fe596;
+  --hero-muted: #a9b9d1;
+  --hero-accent: #8cb8ff;
+  --header: #061024;
+  --search-bg: #0c182b;
+  --search-ink: #e8eef8;
+  --search-muted: #7f8ea7;
+  --fresh: #3ccb7d;
+  --fresh-ink: #03230f;
+  --fresh-soft: rgba(60, 203, 125, 0.13);
+  --fresh-text: #74dda2;
   --hot-soft: rgba(255, 110, 140, 0.13);
-  --hot-text: #ffa0b4;
-  --amber-soft: rgba(255, 166, 61, 0.12);
-  --amber-text: #ffc27f;
+  --hot-text: #ff9fb3;
+  --amber-soft: rgba(255, 170, 70, 0.13);
+  --amber-text: #ffc480;
   --sky-soft: rgba(110, 170, 255, 0.13);
-  --sky-text: #a9cbff;
+  --sky-text: #a7c9ff;
   --violet-soft: rgba(160, 140, 255, 0.15);
-  --violet-text: #cbbfff;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.9);
-  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.95);
+  --violet-text: #c9bdff;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 6px 18px -12px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 36px -18px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d0d14;
-    --bg-2: #111119;
-    --surface: #16161f;
-    --surface-2: #1e1e2a;
-    --elevated: #1b1b26;
-    --line: rgba(255, 255, 255, 0.07);
-    --line-strong: rgba(255, 255, 255, 0.14);
-    --fg: #f3f2f8;
-    --fg-soft: #d3d2df;
-    --muted: #9d9cb0;
-    --primary: #ffa63d;
-    --primary-soft: rgba(255, 166, 61, 0.13);
-    --primary-text: #ffbe73;
-    --on-primary: #1a1206;
-    --btn-bg: #ffa63d;
-    --btn-hover: #ffb760;
-    --btn-ink: #1a1206;
-    --saffron: #ffa63d;
-    --saffron-soft: rgba(255, 166, 61, 0.12);
-    --saffron-text: #ffc27f;
-    --hero: #1c1850;
-    --hero-2: #2e2879;
+    --bg: #081221;
+    --bg-2: #0b1729;
+    --surface: #0f1d32;
+    --surface-2: #15253d;
+    --elevated: #13233b;
+    --line: rgba(148, 178, 220, 0.12);
+    --line-strong: rgba(148, 178, 220, 0.22);
+    --fg: #e8eef8;
+    --fg-soft: #c3cfe1;
+    --muted: #8e9cb3;
+    --primary: #5c9bff;
+    --primary-soft: rgba(92, 155, 255, 0.14);
+    --primary-text: #8cb8ff;
+    --on-primary: #061227;
+    --btn-bg: #5c9bff;
+    --btn-hover: #76abff;
+    --btn-ink: #061227;
+    --accent: #5c9bff;
+    --accent-soft: rgba(92, 155, 255, 0.13);
+    --accent-text: #8cb8ff;
+    --hero: #0a1a31;
+    --hero-2: #10284a;
     --hero-ink: #ffffff;
-    --hero-muted: #cdc9f2;
-    --search-bg: #121220;
-    --search-ink: #f3f2f8;
-    --search-muted: #8f8ea8;
-    --fresh: #45d866;
-    --fresh-ink: #04230a;
-    --fresh-soft: rgba(69, 216, 102, 0.12);
-    --fresh-text: #7fe596;
+    --hero-muted: #a9b9d1;
+    --hero-accent: #8cb8ff;
+    --header: #061024;
+    --search-bg: #0c182b;
+    --search-ink: #e8eef8;
+    --search-muted: #7f8ea7;
+    --fresh: #3ccb7d;
+    --fresh-ink: #03230f;
+    --fresh-soft: rgba(60, 203, 125, 0.13);
+    --fresh-text: #74dda2;
     --hot-soft: rgba(255, 110, 140, 0.13);
-    --hot-text: #ffa0b4;
-    --amber-soft: rgba(255, 166, 61, 0.12);
-    --amber-text: #ffc27f;
+    --hot-text: #ff9fb3;
+    --amber-soft: rgba(255, 170, 70, 0.13);
+    --amber-text: #ffc480;
     --sky-soft: rgba(110, 170, 255, 0.13);
-    --sky-text: #a9cbff;
+    --sky-text: #a7c9ff;
     --violet-soft: rgba(160, 140, 255, 0.15);
-    --violet-text: #cbbfff;
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.9);
-    --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.95);
+    --violet-text: #c9bdff;
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 6px 18px -12px rgba(0, 0, 0, 0.8);
+    --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 36px -18px rgba(0, 0, 0, 0.9);
     color-scheme: dark;
   }
 }
@@ -158,13 +164,15 @@
   --color-primary-soft: var(--primary-soft);
   --color-primary-text: var(--primary-text);
   --color-on-primary: var(--on-primary);
-  --color-saffron: var(--saffron);
-  --color-saffron-soft: var(--saffron-soft);
-  --color-saffron-text: var(--saffron-text);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
   --color-hero: var(--hero);
   --color-hero-2: var(--hero-2);
   --color-hero-ink: var(--hero-ink);
   --color-hero-muted: var(--hero-muted);
+  --color-hero-accent: var(--hero-accent);
+  --color-header: var(--header);
   --color-search-bg: var(--search-bg);
   --color-search-ink: var(--search-ink);
   --color-search-muted: var(--search-muted);
@@ -180,8 +188,9 @@
   --color-sky-text: var(--sky-text);
   --color-violet-soft: var(--violet-soft);
   --color-violet-text: var(--violet-text);
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
 }
@@ -196,39 +205,118 @@ body {
   color: var(--fg);
 }
 
-/* Saffron action button (indigo text on saffron) */
+/* Primary action. Unlayered, so its corner radius wins over pill utilities: corporate buttons. */
 .btn-primary {
   background: var(--btn-bg);
   color: var(--btn-ink);
+  border-radius: 0.5rem;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
 }
 .btn-primary:hover {
   background: var(--btn-hover);
 }
-/* Indigo button (white text) */
-.btn-ink {
-  background: var(--fg);
-  color: var(--bg);
-}
-.btn-ink:hover {
-  opacity: 0.9;
+.btn-primary:active {
+  transform: translateY(1px) scale(0.99);
 }
 
-/* Hero banner: deep indigo with a soft saffron sunrise in one corner */
+/* Navy bands (header + hero): local tokens so shared components read well on navy. */
+.on-navy {
+  --fg: #ffffff;
+  --fg-soft: rgba(255, 255, 255, 0.82);
+  --muted: rgba(255, 255, 255, 0.66);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --line: rgba(255, 255, 255, 0.14);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
 .hero-band {
   background:
-    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--saffron) 26%, transparent), transparent 60%),
-    linear-gradient(160deg, var(--hero-2), var(--hero));
+    radial-gradient(70% 120% at 100% 0%, rgba(92, 155, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--hero-2), var(--hero));
   color: var(--hero-ink);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--saffron) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--saffron);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
-  border-radius: 10px;
+  border-radius: 8px;
+}
+
+/* ------------------------------------------------------------- motion (subtle) */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-in {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Staggered list entrance: first 8 children, 40ms apart. */
+.stagger > * {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 240ms;
+}
+.stagger > *:nth-child(n + 8) {
+  animation-delay: 280ms;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes pulse-dot {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-dot 2s ease-out infinite;
 }
 
 .prose-job {
@@ -240,7 +328,8 @@ body {
 
 select,
 input[type="search"],
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   background: var(--surface);
   border: 1px solid var(--line-strong);
   color: var(--fg);
@@ -261,6 +350,12 @@ details > summary::-webkit-details-marker {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .anim-in,
+  .stagger > *,
+  .skeleton,
+  .live-dot::after {
+    animation: none !important;
+  }
   * {
     transition: none !important;
   }

@@ -13,3 +13,4 @@ export * from "./atsDetect";
 export * from "./adapters";
 export * from "./telegram";
 export * from "./snippet";
+export * from "./funding";

@@ -15,13 +15,13 @@ import { safeExternalUrl } from "@/lib/site";
 import { ArrowUpRight, BriefcaseIcon, CapIcon, PinIcon, WalletIcon } from "./Icons";
 import { SaveButton } from "./Saved";
 
-type Tone = "fresh" | "hot" | "saffron" | "sky" | "violet" | "primary" | "plain";
+type Tone = "fresh" | "hot" | "accent" | "sky" | "violet" | "primary" | "plain";
 
 export function Badge({ children, tone = "plain", className = "" }: { children: React.ReactNode; tone?: Tone; className?: string }) {
   const tones: Record<Tone, string> = {
     fresh: "bg-fresh-soft text-fresh-text",
     hot: "bg-hot-soft text-hot-text",
-    saffron: "bg-saffron-soft text-saffron-text",
+    accent: "bg-accent-soft text-accent-text",
     sky: "bg-sky-soft text-sky-text",
     violet: "bg-violet-soft text-violet-text",
     primary: "bg-primary-soft text-primary-text",
@@ -37,7 +37,7 @@ export function CompanyLogo({ name, logoUrl, size = 46 }: { name: string; logoUr
     const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
     return (
       <span
-        className="grid shrink-0 place-items-center rounded-xl font-extrabold text-white"
+        className="grid shrink-0 place-items-center rounded-xl font-bold text-white"
         style={{ width: size, height: size, fontSize: size * 0.42, background: `hsl(${hue} 55% 40%)` }}
         aria-hidden
       >
@@ -89,12 +89,12 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
   const H = headingLevel === 3 ? "h3" : "h2";
 
   return (
-    <article className="group relative rounded-2xl border border-line bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:p-5">
+    <article className="group relative rounded-xl border border-line bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:p-5">
       {/* Company row: logo, name, age. The title below gets the full card width. */}
       <div className="flex items-center gap-3">
         <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} size={40} />
         <p className="min-w-0 flex-1 text-sm leading-tight">
-          <Link href={`/companies/${job.companySlug}`} className="relative z-10 block truncate font-bold text-fg-soft hover:text-saffron-text">
+          <Link href={`/companies/${job.companySlug}`} className="relative z-10 block truncate font-bold text-fg-soft hover:text-accent-text">
             {job.companyName}
           </Link>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
@@ -106,8 +106,8 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
       </div>
       <div className="mt-3">
         <div className="min-w-0">
-          <H className="text-[17px] font-extrabold leading-snug tracking-tight sm:text-lg">
-            <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 after:rounded-2xl visited:text-muted group-hover:underline group-hover:decoration-saffron group-hover:decoration-2 group-hover:underline-offset-4">
+          <H className="text-[17px] font-bold leading-snug tracking-tight sm:text-lg">
+            <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 after:rounded-2xl visited:text-muted group-hover:underline group-hover:decoration-accent group-hover:decoration-2 group-hover:underline-offset-4">
               {job.title}
             </Link>
           </H>
@@ -130,7 +130,7 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
               {job.isFresherFriendly && <Badge tone="fresh">Fresher-friendly</Badge>}
               {job.isRemote && <Badge tone="sky">Remote</Badge>}
               {skills.slice(0, 4).map((s) => (
-                <Badge key={s} tone="saffron">
+                <Badge key={s} tone="accent">
                   {s}
                 </Badge>
               ))}
@@ -143,6 +143,8 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
               </Link>
               <a
                 href={apply}
+                data-track="apply"
+                data-slug={job.slug}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 className="btn-primary inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-[13px] font-bold transition"

@@ -59,7 +59,9 @@ pnpm --filter web dev             # website on http://localhost:3000
 | `SITE_URL` | web, worker, GH Actions | e.g. `https://job95.in`. Used for links, canonical URLs, sitemap, crawler User-Agent. |
 | `CRON_SECRET` | web | Protects `/api/cron/*` routes (if used). |
 | `CONTACT_EMAIL` | web | Public contact address (footer, privacy, terms). Set before launch. |
-| `FEATURE_FUNDED` / `FEATURE_YC` | web | `1` to show the Funded section / YC filter once Phase 4 data exists. |
+| `FEATURE_FUNDED` / `FEATURE_YC` | web | Funded section is on by default (`0` hides it); `FEATURE_YC=1` shows the YC filter. |
+| `ADMIN_TOKEN` | web | Password for `/admin` (analytics dashboard). Use a long random string in production. |
+| `ANALYTICS_SALT` | web | Random string used to hash daily visitor IDs. |
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `LLM_ENABLED` | optional | LLM enrichment, off by default. |
 | `CRAWL_CONCURRENCY` | optional | Companies crawled in parallel (default 5). |
 | `CHANNEL_MAX_POSTS` | optional | Channel posts per run (default 40); the rest go into one "+N more" post. |
@@ -136,6 +138,23 @@ Note: Vercel's Hobby plan is for non-commercial use. If Job95 starts earning mon
 - `/companies/[slug]`, `/funded`, `/freshers`, `/remote`, `/city/[city]`, `/about`, `/privacy`, `/terms`.
 - `/sitemap.xml` (index, chunked by 5,000 jobs), `/robots.txt`, Open Graph images.
 - `GET /api/jobs` (public JSON, light rate limit), `GET /api/health`, `POST /api/telegram` (webhook).
+
+## Admin & analytics
+
+- `/admin` (sign in with `ADMIN_TOKEN`): visitors, page views, apply clicks, apply rate, searches, saves, shares,
+  top pages, referrers, devices, countries, most-applied jobs, product health (jobs, companies, subscribers,
+  alerts), recent crawler runs and detected funding rounds. Periods: 7 / 30 / 90 days.
+- Tracking is first-party and privacy-friendly: no cookies on visitors, no third-party scripts, IPs never stored.
+  A visitor is `sha256(daily salt + IP + user agent)`, so it can't be linked across days. Bots and browsers
+  sending Do-Not-Track / Global Privacy Control are not counted. Events go to `analytics_events`.
+- Admin session: httpOnly, SameSite=Strict cookie (HMAC of the token); 5 login attempts per 10 minutes per IP.
+
+## Funding news
+
+`pnpm --filter worker funding` (also part of `discover`, twice a day) reads Google News, Inc42 and YourStory,
+keeps Indian stories, extracts company / round / amount / investors, merges duplicates (same company ±10 days),
+auto-accepts with 2+ sources or a confident extraction, marks matching companies "recently funded" for 90 days,
+and adds new companies (looking for their job boards automatically).
 
 ## Security
 

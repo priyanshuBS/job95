@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
+import { Suspense } from "react";
 import Link from "next/link";
 import { TelegramIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { BackToTop, SavedLink } from "@/components/Saved";
 import { THEME_INIT_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
+import { Tracker } from "@/components/Tracker";
 import { FEATURES, SITE_NAME, TAGLINE, contactEmail, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", weight: ["400", "500", "600", "700", "800"] });
+const plex = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex", display: "swap", weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -23,8 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fffaf2" },
-    { media: "(prefers-color-scheme: dark)", color: "#100e24" },
+    { media: "(prefers-color-scheme: light)", color: "#0b1f3a" },
+    { media: "(prefers-color-scheme: dark)", color: "#061024" },
   ],
 };
 
@@ -40,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const channel = telegramChannelUrl();
   const email = contactEmail();
   return (
-    <html lang="en-IN" className={manrope.variable} suppressHydrationWarning>
+    <html lang="en-IN" className={plex.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
@@ -49,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
 
-        <header className="sticky top-0 z-40 border-b border-line bg-bg">
+        <header className="on-navy sticky top-0 z-40 border-b border-white/10 bg-header">
           <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
             <Logo />
             <nav className="hidden items-center gap-1 text-[15px] font-semibold md:flex" aria-label="Main">
@@ -80,6 +82,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <main id="main">{children}</main>
         <BackToTop />
+        <Suspense fallback={null}>
+          <Tracker />
+        </Suspense>
 
         <footer className="mt-24 border-t border-line bg-bg-2">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
@@ -90,11 +95,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 never asks you for money.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
+                <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">
                   <TelegramIcon /> Alerts bot
                 </a>
                 {channel && (
-                  <a href={channel} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
+                  <a href={channel} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">
                     <TelegramIcon /> Telegram channel
                   </a>
                 )}
@@ -119,7 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <FooterLink href="/privacy">Privacy policy</FooterLink>
               <FooterLink href="/terms">Terms of use</FooterLink>
               {email && (
-                <a href={`mailto:${email}`} className="text-fg-soft transition hover:text-saffron-text">
+                <a href={`mailto:${email}`} className="text-fg-soft transition hover:text-accent-text">
                   Contact
                 </a>
               )}
@@ -145,7 +150,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="text-fg-soft transition hover:text-saffron-text">
+    <Link href={href} className="text-fg-soft transition hover:text-accent-text">
       {children}
     </Link>
   );

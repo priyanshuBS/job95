@@ -57,17 +57,17 @@ export default async function CompanyPage({ params }: Props) {
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <CompanyLogo name={company.name} logoUrl={company.logoUrl} size={72} />
             <div className="min-w-0 flex-1">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{company.name}</h1>
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{company.name}</h1>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {COMPANY_TYPE_LABEL[company.companyType] && <Badge>{COMPANY_TYPE_LABEL[company.companyType]}</Badge>}
-                {company.isYc && <Badge tone="saffron">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
+                {company.isYc && <Badge tone="accent">Y Combinator{company.ycBatch ? ` ${company.ycBatch}` : ""}</Badge>}
                 {company.isHot && <Badge tone="hot">Recently funded</Badge>}
                 {company.teamSize && <Badge>~{company.teamSize} people</Badge>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {company.domain && (
-                <a href={`https://${company.domain}`} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-saffron">
+                <a href={`https://${company.domain}`} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">
                   Website <ArrowUpRight />
                 </a>
               )}
@@ -108,7 +108,7 @@ export default async function CompanyPage({ params }: Props) {
         )}
 
         <section className="mt-10" aria-labelledby="tech-h">
-          <h2 id="tech-h" className="text-2xl font-extrabold tracking-tight">
+          <h2 id="tech-h" className="text-2xl font-bold tracking-tight">
             Tech &amp; semi-tech roles <span className="tabular-nums text-lg text-muted">{tech.length}</span>
           </h2>
           <div className="mt-5 grid gap-3">
@@ -121,7 +121,7 @@ export default async function CompanyPage({ params }: Props) {
         </section>
         {other.length > 0 && (
           <section className="mt-12" aria-labelledby="other-h">
-            <h2 id="other-h" className="text-2xl font-extrabold tracking-tight">
+            <h2 id="other-h" className="text-2xl font-bold tracking-tight">
               Other roles <span className="tabular-nums text-lg text-muted">{other.length}</span>
             </h2>
             <div className="mt-5 grid gap-3">

@@ -9,7 +9,8 @@
     "crawl": "tsx src/crawl.ts",
     "discover": "tsx src/discover.ts",
     "stats": "tsx src/stats.ts",
-    "notify": "tsx src/notify.ts"
+    "notify": "tsx src/notify.ts",
+    "funding": "tsx src/funding.ts"
   },
   "dependencies": {
     "@job95/bot": "workspace:*",

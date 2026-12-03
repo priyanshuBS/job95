@@ -55,14 +55,14 @@ export function SavedList() {
     return (
       <div className="space-y-3" aria-busy="true" aria-label="Loading saved jobs">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-32 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div key={i} className="skeleton h-32 rounded-xl border border-line" />
         ))}
       </div>
     );
   if (!jobs.length)
     return (
       <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
-        <p className="text-2xl font-extrabold">No saved jobs yet</p>
+        <p className="text-2xl font-bold">No saved jobs yet</p>
         <p className="mx-auto mt-2 max-w-md text-muted">Tap the bookmark on any job to keep it here. Saved jobs stay on this device; no account needed.</p>
         <Link href="/" className="btn-primary mt-6 inline-flex rounded-full px-6 py-3 font-bold">
           Browse jobs
@@ -75,25 +75,25 @@ export function SavedList() {
       {jobs.map((j) => {
         const closed = j.status === "closed";
         return (
-          <article key={j.slug} className={`rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 ${closed ? "opacity-70" : ""}`}>
+          <article key={j.slug} className={`rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5 ${closed ? "opacity-70" : ""}`}>
             <div className="flex gap-4">
               {j.logoUrl ? (
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white">
                   <img src={j.logoUrl} alt="" width={26} height={26} loading="lazy" referrerPolicy="no-referrer" />
                 </span>
               ) : (
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 font-extrabold">{j.company.name.slice(0, 1)}</span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 font-bold">{j.company.name.slice(0, 1)}</span>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="text-[17px] font-extrabold leading-snug">
-                      <Link href={`/jobs/${j.slug}`} className="hover:underline hover:decoration-saffron hover:decoration-2 hover:underline-offset-4">
+                    <h2 className="text-[17px] font-bold leading-snug">
+                      <Link href={`/jobs/${j.slug}`} className="hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-4">
                         {j.title}
                       </Link>
                     </h2>
                     <p className="text-sm text-muted">
-                      <Link href={`/companies/${j.company.slug}`} className="font-semibold text-fg-soft hover:text-saffron-text">
+                      <Link href={`/companies/${j.company.slug}`} className="font-semibold text-fg-soft hover:text-accent-text">
                         {j.company.name}
                       </Link>{" "}
                       · {j.display.location}
@@ -115,7 +115,7 @@ export function SavedList() {
                     Remove
                   </button>
                   {!closed && (
-                    <a href={j.applyUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-primary inline-flex rounded-full px-4 py-1.5 text-[13px] font-bold">
+                    <a href={j.applyUrl} data-track="apply" data-slug={j.slug} target="_blank" rel="noopener noreferrer nofollow" className="btn-primary inline-flex rounded-full px-4 py-1.5 text-[13px] font-bold">
                       Apply ↗
                     </a>
                   )}

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigserial,
   bigint,
   boolean,
   customType,
@@ -297,6 +298,30 @@ export const crawlRuns = pgTable(
     errors: jsonb("errors").$type<CrawlError[]>().notNull().default([]),
   },
   (t) => [index("crawl_runs_kind_started_idx").on(t.kind, t.startedAt.desc())],
+);
+
+/* ------------------------------------------------------------ analytics */
+
+/**
+ * First-party, privacy-friendly analytics. No cookies, no raw IPs: `visitor` is a hash of
+ * (daily salt + IP + user agent), so it can't be linked across days or back to a person.
+ */
+export const analyticsEvents = pgTable(
+  "analytics_events",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    ts: ts("ts").notNull().defaultNow(),
+    /** pageview | apply | save | share | search */
+    type: text("type").notNull(),
+    path: text("path").notNull(),
+    refHost: text("ref_host"),
+    device: text("device"),
+    country: text("country"),
+    visitor: text("visitor").notNull(),
+    jobSlug: text("job_slug"),
+    meta: jsonb("meta").$type<Record<string, string>>().notNull().default({}),
+  },
+  (t) => [index("analytics_ts_idx").on(t.ts), index("analytics_type_ts_idx").on(t.type, t.ts)],
 );
 
 /* ---------------------------------------------------------------- types */

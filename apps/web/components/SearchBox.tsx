@@ -104,7 +104,7 @@ export function SearchBox({
           <input key={k} type="hidden" name={k} value={v} />
         ))}
         <div
-          className={`flex items-center gap-2 rounded-2xl border border-line-strong bg-search-bg p-1.5 shadow-card transition focus-within:border-saffron focus-within:ring-4 focus-within:ring-saffron/20 ${big ? "sm:p-2" : ""}`}
+          className={`flex items-center gap-2 rounded-2xl border border-line-strong bg-search-bg p-1.5 shadow-card transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20 ${big ? "sm:p-2" : ""}`}
         >
           <label className="relative flex min-w-0 flex-1 items-center">
             <span className="sr-only">Search jobs</span>
@@ -196,7 +196,7 @@ export function SearchBox({
           <p className="px-1 text-xs font-bold text-muted">Popular right now</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {POPULAR.map((p) => (
-              <button key={p} type="button" onClick={() => run(p)} className="rounded-full border border-line-strong px-3 py-1.5 text-sm font-semibold hover:border-saffron hover:text-saffron-text">
+              <button key={p} type="button" onClick={() => run(p)} className="rounded-full border border-line-strong px-3 py-1.5 text-sm font-semibold hover:border-accent hover:text-accent-text">
                 {p}
               </button>
             ))}

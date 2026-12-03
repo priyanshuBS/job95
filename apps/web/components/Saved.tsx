@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "./Tracker";
 
 /* Saved jobs live in this browser only (no account needed). */
 
@@ -46,7 +47,10 @@ export function useSaved(): string[] {
 export function SaveButton({ slug, title, variant = "icon" }: { slug: string; title: string; variant?: "icon" | "full" }) {
   const saved = useSaved();
   const on = saved.includes(slug);
-  const toggle = () => writeSaved(on ? readSaved().filter((s) => s !== slug) : [slug, ...readSaved().filter((s) => s !== slug)]);
+  const toggle = () => {
+    if (!on) track({ t: "save", p: location.pathname, s: slug });
+    writeSaved(on ? readSaved().filter((s) => s !== slug) : [slug, ...readSaved().filter((s) => s !== slug)]);
+  };
   const icon = (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden>
       <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z" />
@@ -58,7 +62,7 @@ export function SaveButton({ slug, title, variant = "icon" }: { slug: string; ti
         type="button"
         onClick={toggle}
         aria-pressed={on}
-        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition ${on ? "border-saffron bg-saffron-soft text-saffron-text" : "border-line-strong hover:border-saffron"}`}
+        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition ${on ? "border-accent bg-accent-soft text-accent-text" : "border-line-strong hover:border-accent"}`}
       >
         {icon} {on ? "Saved" : "Save job"}
       </button>
@@ -71,7 +75,7 @@ export function SaveButton({ slug, title, variant = "icon" }: { slug: string; ti
       aria-pressed={on}
       aria-label={on ? `Remove ${title} from saved jobs` : `Save ${title}`}
       title={on ? "Saved" : "Save for later"}
-      className={`relative z-10 grid h-9 w-9 place-items-center rounded-full transition ${on ? "text-saffron-text" : "text-muted hover:bg-surface-2 hover:text-fg"}`}
+      className={`relative z-10 grid h-9 w-9 place-items-center rounded-full transition ${on ? "text-accent-text" : "text-muted hover:bg-surface-2 hover:text-fg"}`}
     >
       {icon}
     </button>
@@ -84,7 +88,7 @@ export function SavedLink() {
   return (
     <Link
       href="/saved"
-      className="relative grid h-10 w-10 place-items-center rounded-full border border-line-strong text-fg-soft transition hover:border-saffron hover:text-fg"
+      className="relative grid h-10 w-10 place-items-center rounded-full border border-line-strong text-fg-soft transition hover:border-accent hover:text-fg"
       aria-label={n ? `Saved jobs (${n})` : "Saved jobs"}
       title="Saved jobs"
     >
@@ -92,7 +96,7 @@ export function SavedLink() {
         <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z" />
       </svg>
       {n > 0 && (
-        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-saffron px-1 text-[11px] font-extrabold tabular-nums text-[#1a1206]">{n > 99 ? "99+" : n}</span>
+        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold tabular-nums text-[#1a1206]">{n > 99 ? "99+" : n}</span>
       )}
     </Link>
   );
@@ -112,7 +116,7 @@ export function BackToTop() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-      className="fixed bottom-24 right-4 z-30 grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-elevated text-fg shadow-lift transition hover:border-saffron lg:bottom-6"
+      className="fixed bottom-24 right-4 z-30 grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-elevated text-fg shadow-lift transition hover:border-accent lg:bottom-6"
       aria-label="Back to top"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -140,7 +144,7 @@ export function CopyShare({ url, title }: { url: string; title: string }) {
             /* clipboard blocked */
           }
         }}
-        className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-saffron"
+        className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-accent"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <rect x="9" y="9" width="12" height="12" rx="2" />
@@ -152,7 +156,7 @@ export function CopyShare({ url, title }: { url: string; title: string }) {
         <button
           type="button"
           onClick={() => navigator.share({ title, url }).catch(() => {})}
-          className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-saffron md:hidden"
+          className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-accent md:hidden"
         >
           Share
         </button>

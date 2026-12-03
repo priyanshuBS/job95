@@ -54,7 +54,7 @@ export function ResultBar({ total, ctx }: { total: number; ctx: Ctx }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p className="mr-1 text-sm text-muted">
-        <span className="text-lg font-extrabold tabular-nums text-fg">{nf.format(total)}</span> open {total === 1 ? "role" : "roles"} · freshest first
+        <span className="text-lg font-bold tabular-nums text-fg">{nf.format(total)}</span> open {total === 1 ? "role" : "roles"} · freshest first
       </p>
       {active.map((a) => (
         <Link
@@ -81,7 +81,7 @@ export function ResultBar({ total, ctx }: { total: number; ctx: Ctx }) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-line py-4 first:pt-0 last:border-0">
-      <p className="mb-2 text-[13px] font-extrabold text-fg">{title}</p>
+      <p className="mb-2 text-[13px] font-bold text-fg">{title}</p>
       <ul className="space-y-0.5">{children}</ul>
     </div>
   );
@@ -113,7 +113,7 @@ export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts 
     .sort((a, b) => (counts.families[b]?.n ?? 0) - (counts.families[a]?.n ?? 0))
     .slice(0, 10);
   return (
-    <nav aria-label="Filters" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+    <nav aria-label="Filters" className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       {show("posted") && (
         <Group title="Posted">
           {Object.entries(POSTED_LABEL).map(([v, l]) => (

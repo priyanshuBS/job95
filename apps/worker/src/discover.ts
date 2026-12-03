@@ -1,9 +1,10 @@
 /**
- * Discovery (runs twice a day). Grows the company list with no manual approval.
- *
- * Phase 1: seed list → verify ATS for any company not yet verified (retries unverified ones).
- * Phase 4 adds: Y Combinator import, funding-news pipeline, company-type classifier, page watchers.
+ * Discovery (runs twice a day). Grows the company list with no manual approval:
+ *  1. Seed list: verify any company whose job board isn't verified yet.
+ *  2. Funding news: record rounds, mark funded companies "hot", add new companies.
  */
+import { runFunding } from "./funding";
 import { runSeed } from "./seed";
 
 await runSeed();
+await runFunding();

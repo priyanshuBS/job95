@@ -40,27 +40,30 @@ export default async function About() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-      <section className="hero-band rounded-3xl px-6 py-12 sm:px-10">
-        <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-          Most people see a job after hundreds have applied. <span className="text-saffron">Job95 shows it first.</span>
+    <div>
+      <section className="hero-band on-navy border-b border-white/10 px-4 py-12 sm:px-6">
+        <div className="anim-in mx-auto max-w-7xl">
+        <h1 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Most people see a job after hundreds have applied. <span className="text-hero-accent">Job95 shows it first.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-hero-muted">An automatic job finder for India: fresh openings, straight from employers, with no middlemen.</p>
+        </div>
       </section>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
 
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {steps.map((s) => (
           <li key={s.title} className="rounded-2xl border border-line bg-surface p-6 shadow-card">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-saffron-soft text-saffron-text">{s.icon}</span>
-            <h2 className="mt-4 text-xl font-extrabold">{s.title}</h2>
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent-soft text-accent-text">{s.icon}</span>
+            <h2 className="mt-4 text-xl font-bold">{s.title}</h2>
             <p className="mt-2 leading-7 text-muted">{s.body}</p>
           </li>
         ))}
       </ol>
 
-      <section className="mt-10 grid gap-8 rounded-3xl border border-line bg-surface p-7 shadow-card md:grid-cols-2 md:p-10" aria-labelledby="promise-h">
+      <section className="mt-10 grid gap-8 rounded-2xl border border-line bg-surface p-7 shadow-card md:grid-cols-2 md:p-10" aria-labelledby="promise-h">
         <div>
-          <h2 id="promise-h" className="text-3xl font-extrabold tracking-tight">Our promises to job seekers</h2>
+          <h2 id="promise-h" className="text-3xl font-bold tracking-tight">Our promises to job seekers</h2>
           <p className="mt-3 text-muted">Fake listings and &ldquo;registration fees&rdquo; hurt people looking for work. Job95 is built so they can&apos;t appear here.</p>
           <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
             <TelegramIcon /> Get job alerts on Telegram
@@ -89,6 +92,7 @@ export default async function About() {
         </Link>
         .
       </p>
+      </div>
     </div>
   );
 }
