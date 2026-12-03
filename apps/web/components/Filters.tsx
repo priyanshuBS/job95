@@ -13,6 +13,15 @@ export const POSTED_LABEL: Record<string, string> = { "6h": "Last 6 hours", "24h
 export const cityLabel = (c: string) => (c === "ncr" ? "Delhi NCR" : (CITIES[c] ?? c));
 const famLabel = (f: string) => ROLE_FAMILY_LABELS[f as RoleFamily] ?? f;
 
+/** "Backend jobs in Bengaluru", "“react” jobs · 0–2 yrs": a heading that says what you searched for. */
+export function resultsTitle(p: ListParams): string {
+  const what = p.q ? `“${p.q}”` : p.fam ? famLabel(p.fam) : p.cat === "non_tech" ? "Non-tech" : "";
+  const where = p.city ? ` in ${cityLabel(p.city)}` : p.remote ? " (remote)" : "";
+  const extra = [p.exp ? EXP_LABEL[p.exp] : "", p.posted ? POSTED_LABEL[p.posted]?.toLowerCase() : "", p.funded ? "at funded startups" : ""].filter(Boolean);
+  const base = `${what ? what + " jobs" : "Jobs"}${where}`;
+  return extra.length ? `${base} · ${extra.join(" · ")}` : base;
+}
+
 export type FilterCounts = { families: Record<string, { n: number }>; cities: Array<{ city: string; n: number }> };
 
 type Ctx = { action: string; visible: ListParams; hidden: Array<keyof ListParams> };

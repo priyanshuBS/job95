@@ -23,8 +23,8 @@ export default async function Funded({ searchParams }: Props) {
 
   return (
     <>
-      <section className="hero-band on-navy border-b border-white/10">
-        <div className="anim-in mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <section className="hero-band border-b border-line">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
             Just raised. <span className="text-hero-accent">Now hiring.</span>
           </h1>

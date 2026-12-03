@@ -104,7 +104,7 @@ export function SearchBox({
           <input key={k} type="hidden" name={k} value={v} />
         ))}
         <div
-          className={`flex items-center gap-2 rounded-2xl border border-line-strong bg-search-bg p-1.5 shadow-card transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20 ${big ? "sm:p-2" : ""}`}
+          className={`flex items-center gap-2 rounded-full border border-line bg-search-bg p-1.5 shadow-search transition focus-within:border-line-strong focus-within:ring-4 focus-within:ring-primary/15 ${big ? "sm:p-2" : ""}`}
         >
           <label className="relative flex min-w-0 flex-1 items-center">
             <span className="sr-only">Search jobs</span>

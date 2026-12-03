@@ -1,150 +1,153 @@
 @import "tailwindcss";
 
 /*
- * Job95 "Corporate Trust" design system
- *  Light: cool grey page, white cards, deep navy + cobalt blue, green for freshness.
- *  Dark: navy-black page, raised slate cards, brighter blue for contrast.
- *  Header and search band are navy in both themes.
+ * Job95 "Terracotta Home" design system
+ *  Light (default): warm cream page, white cards, terracotta actions, green freshness.
+ *  Dark: warm espresso page, raised cocoa cards, brighter terracotta for contrast.
+ *  All text/background pairs meet WCAG AA (4.5:1).
  */
 
 :root {
-  --bg: #f3f5f9;
-  --bg-2: #eaeef4;
+  --bg: #fbf7f2;
+  --bg-2: #f5eee5;
   --surface: #ffffff;
-  --surface-2: #f4f6fa;
+  --surface-2: #f7f1ea;
   --elevated: #ffffff;
-  --line: #e0e6ee;
-  --line-strong: #cbd4e1;
-  --fg: #0b1f3a;
-  --fg-soft: #2a3c57;
-  --muted: #5b6a81;
-  --primary: #1f5fe0;
-  --primary-soft: #e8effd;
-  --primary-text: #1a4fbd;
+  --line: #eee5db;
+  --line-strong: #e0d3c5;
+  --fg: #2a211c;
+  --fg-soft: #4f413a;
+  --muted: #776860;
+  --primary: #c2512c;
+  --primary-soft: #fcefe6;
+  --primary-text: #a8432a;
   --on-primary: #ffffff;
-  --btn-bg: #1f5fe0;
-  --btn-hover: #1a52c4;
+  --btn-bg: #c2512c;
+  --btn-hover: #ab4624;
   --btn-ink: #ffffff;
-  --accent: #1f5fe0;
-  --accent-soft: #e8effd;
-  --accent-text: #1a4fbd;
-  --hero: #0b1f3a;
-  --hero-2: #12305a;
-  --hero-ink: #ffffff;
-  --hero-muted: #b6c4da;
-  --hero-accent: #7fb2ff;
-  --header: #0b1f3a;
+  --accent: #c2512c;
+  --accent-soft: #fcefe6;
+  --accent-text: #a8432a;
+  --hero: #fbf7f2;
+  --hero-2: #f8efe5;
+  --hero-ink: #2a211c;
+  --hero-muted: #776860;
+  --hero-accent: #c2512c;
+  --header: rgba(251, 247, 242, 0.85);
   --search-bg: #ffffff;
-  --search-ink: #0b1f3a;
-  --search-muted: #6d7b91;
-  --fresh: #127a4a;
+  --search-ink: #2a211c;
+  --search-muted: #86776d;
+  --fresh: #2a7a4b;
   --fresh-ink: #ffffff;
-  --fresh-soft: #e2f3e9;
-  --fresh-text: #0b5e37;
-  --hot-soft: #fde8ec;
-  --hot-text: #a3122f;
-  --amber-soft: #fff1dc;
-  --amber-text: #8a4300;
-  --sky-soft: #e4f0fd;
-  --sky-text: #0f4d8a;
-  --violet-soft: #eeeafe;
-  --violet-text: #4a2fb8;
-  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.05), 0 4px 14px -8px rgba(11, 31, 58, 0.12);
-  --shadow-lift: 0 2px 4px rgba(11, 31, 58, 0.06), 0 16px 32px -16px rgba(11, 31, 58, 0.25);
+  --fresh-soft: #e3f1e7;
+  --fresh-text: #22633e;
+  --hot-soft: #fde7e4;
+  --hot-text: #a5281c;
+  --amber-soft: #fdf0d8;
+  --amber-text: #85500b;
+  --sky-soft: #e5f0f5;
+  --sky-text: #1f5a73;
+  --violet-soft: #f1eafb;
+  --violet-text: #5b3a96;
+  --shadow-card: 0 1px 2px rgba(90, 50, 20, 0.04), 0 6px 18px -12px rgba(90, 50, 20, 0.18);
+  --shadow-lift: 0 2px 4px rgba(90, 50, 20, 0.05), 0 22px 40px -22px rgba(90, 50, 20, 0.38);
+  --shadow-search: 0 1px 2px rgba(90, 50, 20, 0.06), 0 16px 36px -18px rgba(120, 60, 20, 0.35);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #081221;
-  --bg-2: #0b1729;
-  --surface: #0f1d32;
-  --surface-2: #15253d;
-  --elevated: #13233b;
-  --line: rgba(148, 178, 220, 0.12);
-  --line-strong: rgba(148, 178, 220, 0.22);
-  --fg: #e8eef8;
-  --fg-soft: #c3cfe1;
-  --muted: #8e9cb3;
-  --primary: #5c9bff;
-  --primary-soft: rgba(92, 155, 255, 0.14);
-  --primary-text: #8cb8ff;
-  --on-primary: #061227;
-  --btn-bg: #5c9bff;
-  --btn-hover: #76abff;
-  --btn-ink: #061227;
-  --accent: #5c9bff;
-  --accent-soft: rgba(92, 155, 255, 0.13);
-  --accent-text: #8cb8ff;
-  --hero: #0a1a31;
-  --hero-2: #10284a;
-  --hero-ink: #ffffff;
-  --hero-muted: #a9b9d1;
-  --hero-accent: #8cb8ff;
-  --header: #061024;
-  --search-bg: #0c182b;
-  --search-ink: #e8eef8;
-  --search-muted: #7f8ea7;
-  --fresh: #3ccb7d;
-  --fresh-ink: #03230f;
-  --fresh-soft: rgba(60, 203, 125, 0.13);
-  --fresh-text: #74dda2;
-  --hot-soft: rgba(255, 110, 140, 0.13);
-  --hot-text: #ff9fb3;
-  --amber-soft: rgba(255, 170, 70, 0.13);
-  --amber-text: #ffc480;
-  --sky-soft: rgba(110, 170, 255, 0.13);
-  --sky-text: #a7c9ff;
-  --violet-soft: rgba(160, 140, 255, 0.15);
-  --violet-text: #c9bdff;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 6px 18px -12px rgba(0, 0, 0, 0.8);
-  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 36px -18px rgba(0, 0, 0, 0.9);
+  --bg: #1a1512;
+  --bg-2: #15110e;
+  --surface: #241d19;
+  --surface-2: #2e2520;
+  --elevated: #2a221d;
+  --line: rgba(255, 228, 205, 0.09);
+  --line-strong: rgba(255, 228, 205, 0.17);
+  --fg: #f4ebe4;
+  --fg-soft: #e0d2c7;
+  --muted: #ad9d92;
+  --primary: #ef7b55;
+  --primary-soft: rgba(239, 123, 85, 0.14);
+  --primary-text: #f39a78;
+  --on-primary: #1a1512;
+  --btn-bg: #ef7b55;
+  --btn-hover: #f48f6d;
+  --btn-ink: #1a1512;
+  --accent: #ef7b55;
+  --accent-soft: rgba(239, 123, 85, 0.13);
+  --accent-text: #f39a78;
+  --hero: #1a1512;
+  --hero-2: #221a15;
+  --hero-ink: #f4ebe4;
+  --hero-muted: #ad9d92;
+  --hero-accent: #f39a78;
+  --header: rgba(26, 21, 18, 0.82);
+  --search-bg: #241d19;
+  --search-ink: #f4ebe4;
+  --search-muted: #9c8c82;
+  --fresh: #5fc98c;
+  --fresh-ink: #0f2418;
+  --fresh-soft: rgba(95, 201, 140, 0.13);
+  --fresh-text: #86d6a5;
+  --hot-soft: rgba(255, 120, 100, 0.14);
+  --hot-text: #ffab9c;
+  --amber-soft: rgba(255, 180, 80, 0.13);
+  --amber-text: #ffcc85;
+  --sky-soft: rgba(120, 190, 220, 0.13);
+  --sky-text: #a6d6ea;
+  --violet-soft: rgba(180, 150, 240, 0.14);
+  --violet-text: #d2c0fb;
+  --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
+  --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #081221;
-    --bg-2: #0b1729;
-    --surface: #0f1d32;
-    --surface-2: #15253d;
-    --elevated: #13233b;
-    --line: rgba(148, 178, 220, 0.12);
-    --line-strong: rgba(148, 178, 220, 0.22);
-    --fg: #e8eef8;
-    --fg-soft: #c3cfe1;
-    --muted: #8e9cb3;
-    --primary: #5c9bff;
-    --primary-soft: rgba(92, 155, 255, 0.14);
-    --primary-text: #8cb8ff;
-    --on-primary: #061227;
-    --btn-bg: #5c9bff;
-    --btn-hover: #76abff;
-    --btn-ink: #061227;
-    --accent: #5c9bff;
-    --accent-soft: rgba(92, 155, 255, 0.13);
-    --accent-text: #8cb8ff;
-    --hero: #0a1a31;
-    --hero-2: #10284a;
-    --hero-ink: #ffffff;
-    --hero-muted: #a9b9d1;
-    --hero-accent: #8cb8ff;
-    --header: #061024;
-    --search-bg: #0c182b;
-    --search-ink: #e8eef8;
-    --search-muted: #7f8ea7;
-    --fresh: #3ccb7d;
-    --fresh-ink: #03230f;
-    --fresh-soft: rgba(60, 203, 125, 0.13);
-    --fresh-text: #74dda2;
-    --hot-soft: rgba(255, 110, 140, 0.13);
-    --hot-text: #ff9fb3;
-    --amber-soft: rgba(255, 170, 70, 0.13);
-    --amber-text: #ffc480;
-    --sky-soft: rgba(110, 170, 255, 0.13);
-    --sky-text: #a7c9ff;
-    --violet-soft: rgba(160, 140, 255, 0.15);
-    --violet-text: #c9bdff;
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 6px 18px -12px rgba(0, 0, 0, 0.8);
-    --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 36px -18px rgba(0, 0, 0, 0.9);
+    --bg: #1a1512;
+    --bg-2: #15110e;
+    --surface: #241d19;
+    --surface-2: #2e2520;
+    --elevated: #2a221d;
+    --line: rgba(255, 228, 205, 0.09);
+    --line-strong: rgba(255, 228, 205, 0.17);
+    --fg: #f4ebe4;
+    --fg-soft: #e0d2c7;
+    --muted: #ad9d92;
+    --primary: #ef7b55;
+    --primary-soft: rgba(239, 123, 85, 0.14);
+    --primary-text: #f39a78;
+    --on-primary: #1a1512;
+    --btn-bg: #ef7b55;
+    --btn-hover: #f48f6d;
+    --btn-ink: #1a1512;
+    --accent: #ef7b55;
+    --accent-soft: rgba(239, 123, 85, 0.13);
+    --accent-text: #f39a78;
+    --hero: #1a1512;
+    --hero-2: #221a15;
+    --hero-ink: #f4ebe4;
+    --hero-muted: #ad9d92;
+    --hero-accent: #f39a78;
+    --header: rgba(26, 21, 18, 0.82);
+    --search-bg: #241d19;
+    --search-ink: #f4ebe4;
+    --search-muted: #9c8c82;
+    --fresh: #5fc98c;
+    --fresh-ink: #0f2418;
+    --fresh-soft: rgba(95, 201, 140, 0.13);
+    --fresh-text: #86d6a5;
+    --hot-soft: rgba(255, 120, 100, 0.14);
+    --hot-text: #ffab9c;
+    --amber-soft: rgba(255, 180, 80, 0.13);
+    --amber-text: #ffcc85;
+    --sky-soft: rgba(120, 190, 220, 0.13);
+    --sky-text: #a6d6ea;
+    --violet-soft: rgba(180, 150, 240, 0.14);
+    --violet-text: #d2c0fb;
+    --shadow-card: 0 1px 0 rgba(255, 240, 225, 0.03) inset, 0 8px 20px -14px rgba(0, 0, 0, 0.8);
+    --shadow-lift: 0 1px 0 rgba(255, 240, 225, 0.05) inset, 0 22px 40px -20px rgba(0, 0, 0, 0.9);
+    --shadow-search: 0 1px 0 rgba(255, 240, 225, 0.04) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.9);
     color-scheme: dark;
   }
 }
@@ -188,11 +191,12 @@
   --color-sky-text: var(--sky-text);
   --color-violet-soft: var(--violet-soft);
   --color-violet-text: var(--violet-text);
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-head), var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
+  --shadow-search: var(--shadow-search);
 }
 
 html {
@@ -205,14 +209,15 @@ body {
   color: var(--fg);
 }
 
-/* Primary action. Unlayered, so its corner radius wins over pill utilities: corporate buttons. */
+/* Primary action: terracotta pill. Unlayered so it wins over utilities. */
 .btn-primary {
   background: var(--btn-bg);
   color: var(--btn-ink);
-  border-radius: 0.5rem;
+  border-radius: 9999px;
   transition:
     background-color 0.15s ease,
-    transform 0.1s ease;
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
 }
 .btn-primary:hover {
   background: var(--btn-hover);
@@ -221,19 +226,24 @@ body {
   transform: translateY(1px) scale(0.99);
 }
 
-/* Navy bands (header + hero): local tokens so shared components read well on navy. */
-.on-navy {
-  --fg: #ffffff;
-  --fg-soft: rgba(255, 255, 255, 0.82);
-  --muted: rgba(255, 255, 255, 0.66);
-  --line-strong: rgba(255, 255, 255, 0.24);
-  --line: rgba(255, 255, 255, 0.14);
-  --surface-2: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+/* Headings use the display face. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-head), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
+
+/* Legacy hook (was the navy band); now a no-op so old markup stays valid. */
+.on-navy {
+}
+
+/* Warm hero band: cream with soft terracotta and sage glows. */
 .hero-band {
   background:
-    radial-gradient(70% 120% at 100% 0%, rgba(92, 155, 255, 0.22), transparent 60%),
+    radial-gradient(60% 90% at 12% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%),
+    radial-gradient(50% 80% at 95% 10%, color-mix(in srgb, var(--fresh) 8%, transparent), transparent 70%),
     linear-gradient(180deg, var(--hero-2), var(--hero));
   color: var(--hero-ink);
 }

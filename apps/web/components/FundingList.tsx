@@ -8,14 +8,14 @@ import { CompanyLogo } from "./JobCard";
 const usd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`);
 
 /** Grid of recent funding rounds. Links to open jobs when we track the company, else to the news story. */
-export function FundingList({ items }: { items: FundingNewsItem[] }) {
+export function FundingList({ items, row = false }: { items: FundingNewsItem[]; /** Swipeable row on phones (home page). */ row?: boolean }) {
   return (
-    <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={row ? "stagger no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3" : "stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
       {items.map((f) => {
         const hasJobs = f.openJobs > 0 && f.companySlug;
         const news = f.source ? safeExternalUrl(f.source, "") : "";
         return (
-          <li key={f.id} className="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+          <li key={f.id} className={`${row ? "w-[84%] shrink-0 snap-start sm:w-auto" : ""} flex flex-col rounded-[20px] border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift`}>
             <div className="flex items-center gap-3">
               <CompanyLogo name={f.company} logoUrl={f.logoUrl} size={40} />
               <div className="min-w-0 flex-1">

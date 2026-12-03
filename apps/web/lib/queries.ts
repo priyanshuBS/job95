@@ -37,14 +37,16 @@ export const NCR = ["delhi", "gurugram", "noida"];
 
 export function parseParams(sp: RawParams): ListParams {
   const q = one(sp.q)?.slice(0, 100);
-  const city = one(sp.city)?.toLowerCase().replace(/[^a-z-]/g, "");
+  const rawCity = one(sp.city)?.toLowerCase().replace(/[^a-z-]/g, "");
+  // The home search's "Where" menu offers "Remote" next to cities.
+  const city = rawCity === "remote" ? undefined : rawCity;
   return {
     q,
     cat: pick(one(sp.cat), CATEGORY_VALUES),
     fam: pick(one(sp.fam), FAMILY_VALUES),
     exp: pick(one(sp.exp), EXP_VALUES),
     city: city || undefined,
-    remote: one(sp.remote) === "1",
+    remote: one(sp.remote) === "1" || rawCity === "remote",
     type: pick(one(sp.type), TYPE_VALUES),
     yc: one(sp.yc) === "1",
     funded: one(sp.funded) === "1",

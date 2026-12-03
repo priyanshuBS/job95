@@ -89,7 +89,7 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
   const H = headingLevel === 3 ? "h3" : "h2";
 
   return (
-    <article className="group relative rounded-xl border border-line bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:p-5">
+    <article className="group relative rounded-[20px] border border-line bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:p-5">
       {/* Company row: logo, name, age. The title below gets the full card width. */}
       <div className="flex items-center gap-3">
         <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} size={40} />

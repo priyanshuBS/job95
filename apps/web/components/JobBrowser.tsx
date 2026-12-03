@@ -20,10 +20,10 @@ function bucketOf(j: JobListItem, now: number): string {
 
 function TelegramNudge({ start }: { start?: string }) {
   return (
-    <aside className="hero-band rounded-2xl p-5 sm:p-6">
+    <aside className="rounded-[22px] border border-line bg-primary-soft p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-hero-accent">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
             <BellIcon className="h-5 w-5" />
           </span>
           <div>

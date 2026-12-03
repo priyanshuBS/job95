@@ -41,8 +41,8 @@ export default async function About() {
 
   return (
     <div>
-      <section className="hero-band on-navy border-b border-white/10 px-4 py-12 sm:px-6">
-        <div className="anim-in mx-auto max-w-7xl">
+      <section className="hero-band border-b border-line px-4 py-12 sm:px-6">
+        <div className="mx-auto max-w-7xl">
         <h1 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Most people see a job after hundreds have applied. <span className="text-hero-accent">Job95 shows it first.</span>
         </h1>

@@ -114,7 +114,7 @@ function FreshnessMeter({ date }: { date: Date }) {
 
 function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-3.5">
+    <div className="rounded-[20px] border border-line bg-surface p-3.5">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
         {icon} {label}
       </p>
@@ -213,7 +213,7 @@ export default async function JobPage({ params }: Props) {
               </div>
             )}
             {job.descriptionText ? (
-              <div className="prose-job mt-4 text-[15px]">{job.descriptionText}</div>
+              <div className="prose-job mt-4 text-[15px]">{tidyDescription(job.descriptionText)}</div>
             ) : (
               <div className="mt-4 rounded-xl bg-surface-2 p-5 text-sm text-fg-soft">
                 <p>{job.companyName} publishes the full description only on its own careers page.</p>
@@ -339,4 +339,12 @@ export default async function JobPage({ params }: Props) {
       )}
     </article>
   );
+}
+
+/** Employer text often has runs of empty lines; keep at most one blank line between paragraphs. */
+function tidyDescription(text: string): string {
+  return text
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { Suspense } from "react";
 import Link from "next/link";
 import { TelegramIcon } from "@/components/Icons";
@@ -10,7 +10,8 @@ import { Tracker } from "@/components/Tracker";
 import { FEATURES, SITE_NAME, TAGLINE, contactEmail, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex", display: "swap", weight: ["400", "500", "600", "700"] });
+const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head", display: "swap", weight: ["600", "700", "800"] });
+const body = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap", weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -25,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b1f3a" },
-    { media: "(prefers-color-scheme: dark)", color: "#061024" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1512" },
   ],
 };
 
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const channel = telegramChannelUrl();
   const email = contactEmail();
   return (
-    <html lang="en-IN" className={plex.variable} suppressHydrationWarning>
+    <html lang="en-IN" className={`${head.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
@@ -51,12 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
 
-        <header className="on-navy sticky top-0 z-40 border-b border-white/10 bg-header">
+        <header className="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl backdrop-saturate-150">
           <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
             <Logo />
-            <nav className="hidden items-center gap-1 text-[15px] font-semibold md:flex" aria-label="Main">
+            <nav className="hidden items-center gap-1 text-[15px] font-medium md:flex" aria-label="Main">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-fg-soft transition hover:bg-surface-2 hover:text-fg">
+                <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-fg-soft transition hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg">
                   {n.label}
                 </Link>
               ))}
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="ml-auto flex items-center gap-2">
               <SavedLink />
               <ThemeToggle />
-              <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition">
+              <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-sm font-semibold transition">
                 <TelegramIcon />
                 <span className="hidden sm:inline">Get job alerts</span>
                 <span className="sm:hidden">Alerts</span>

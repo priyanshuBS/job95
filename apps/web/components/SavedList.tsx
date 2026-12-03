@@ -75,7 +75,7 @@ export function SavedList() {
       {jobs.map((j) => {
         const closed = j.status === "closed";
         return (
-          <article key={j.slug} className={`rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5 ${closed ? "opacity-70" : ""}`}>
+          <article key={j.slug} className={`rounded-[20px] border border-line bg-surface p-4 shadow-card sm:p-5 ${closed ? "opacity-70" : ""}`}>
             <div className="flex gap-4">
               {j.logoUrl ? (
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white">

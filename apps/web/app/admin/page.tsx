@@ -24,7 +24,7 @@ function Delta({ now, before }: { now: number; before: number }) {
 
 function Kpi({ label, value, hint }: { label: string; value: number; hint?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 shadow-card">
+    <div className="rounded-[20px] border border-line bg-surface p-4 shadow-card">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{nf.format(value)}</p>
       <div className="mt-1 min-h-4">{hint}</div>
@@ -34,7 +34,7 @@ function Kpi({ label, value, hint }: { label: string; value: number; hint?: Reac
 
 function Panel({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-line bg-surface p-5 shadow-card ${className}`}>
+    <section className={`rounded-[20px] border border-line bg-surface p-5 shadow-card ${className}`}>
       <h2 className="text-[15px] font-bold">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -204,7 +204,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ["Alerts sent (7d)", product.alerts_7d],
           ["Channel posts (7d)", product.channel_posts_7d],
         ].map(([k, v]) => (
-          <div key={String(k)} className="rounded-xl border border-line bg-surface p-4">
+          <div key={String(k)} className="rounded-[20px] border border-line bg-surface p-4">
             <p className="text-sm text-muted">{k}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums">{nf.format(Number(v ?? 0))}</p>
           </div>
