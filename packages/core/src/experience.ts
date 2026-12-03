@@ -30,8 +30,11 @@ const TITLE_RULES: TitleRule[] = [
 ];
 
 const YEARS_RE =
-  /(\d{1,2}(?:\.\d)?)\s*(?:\+|plus)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b/gi;
+  /(\d{1,2}(?:\.\d)?)\s*(?:\+|plus|or\s+more|or\s+above)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b/gi;
 const EXP_CONTEXT = /experience|exp\b|working|industry|professional|hands[\s-]?on|background|track\s+record/i;
+/** "8+ years designing…", "3 years in frontend", "5 years as an SRE": the words right after imply experience. */
+const AFTER_YEARS =
+  /^['’]?\s*(in|as|of|with|on|at|across|building|designing|developing|leading|managing|working|writing|shipping|running|owning|delivering|hands|professional|industry|relevant|related|post)\b/i;
 
 /** Find explicit "N years" / "N-M years" mentions tied to experience wording. */
 export function yearsFromText(text: string): { min: number; max: number | null } | null {
@@ -40,7 +43,9 @@ export function yearsFromText(text: string): { min: number; max: number | null }
   for (const m of text.matchAll(YEARS_RE)) {
     const idx = m.index ?? 0;
     const window = text.slice(Math.max(0, idx - 80), idx + m[0].length + 80);
-    if (!EXP_CONTEXT.test(window)) continue;
+    const after = text.slice(idx + m[0].length, idx + m[0].length + 30);
+    // A range ("3 to 5 years", "07 - 10 years") in a job post is almost always the required experience.
+    if (!EXP_CONTEXT.test(window) && !m[2] && !AFTER_YEARS.test(after)) continue;
     // ignore things like "5 years old company", "over 20 years of history"
     if (/\b(company|founded|history|old|since|serving|legacy|anniversary)\b/i.test(text.slice(idx, idx + m[0].length + 30))) continue;
     const min = Math.floor(Number(m[1]));

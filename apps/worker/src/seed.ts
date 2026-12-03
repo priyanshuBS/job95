@@ -10,9 +10,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapLimit, type AtsConfig } from "@job95/core";
 import { createNodeDb } from "@job95/db/node";
-import { companyAts, type Ats, type CompanyType } from "@job95/db/schema";
+import { companies, companyAts, type Ats, type CompanyType } from "@job95/db/schema";
 import { and, eq, isNotNull } from "drizzle-orm";
-import { detectAndSave, upsertCompany } from "./lib/companies";
+import { detectAndSave, dueForDetect, upsertCompany } from "./lib/companies";
 import { Run } from "./lib/runs";
 
 type SeedCompany = {
@@ -65,6 +65,12 @@ export async function runSeed(opts: { all?: boolean; limit?: number } = {}) {
             .limit(1);
           if (existing.length) {
             run.inc("already_verified");
+            return;
+          }
+          // Unverified: retry at most once a week instead of every discovery run.
+          const [due] = await db.select({ id: companies.id }).from(companies).where(and(eq(companies.id, companyId), dueForDetect));
+          if (!due) {
+            run.inc("retry_later");
             return;
           }
         }

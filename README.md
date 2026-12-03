@@ -23,6 +23,8 @@ job95/
   packages/core/        ATS adapters, normalizers, classifiers, scam filter, ATS detector, Telegram formatting
   packages/bot/         grammY bot (commands, setup flow), filter matching, rate-limited sender
   data/seed-companies.json   starting company list (every entry is verified live)
+  data/gcc-companies.json    global companies with India tech centres (+ optional Workday tenant hints)
+  data/sources.json          source registry: every data source, its terms and how we use it
   .github/workflows/    crawl-jobs (every 4h), discover (2x/day), ci
 ```
 
@@ -39,6 +41,7 @@ pnpm install
 cp .env.example .env              # fill in values (see below)
 pnpm db:migrate                   # tables, indexes, search trigger
 pnpm --filter worker seed         # load + verify data/seed-companies.json
+pnpm --filter worker import-companies -- --max=50   # grow the list from YC / moreThanFAANGM / GCC / funded
 pnpm --filter worker crawl        # pull jobs from every verified company
 pnpm --filter worker notify -- --dry-run   # preview channel posts / alerts without sending
 pnpm bot:dev                      # run the Telegram bot locally (long polling)
@@ -85,17 +88,29 @@ pnpm --filter web dev             # website on http://localhost:3000
 
 ## How the pipeline works
 
-1. **Sources (employer-owned only).** Public JSON APIs of Greenhouse, Lever, Ashby and SmartRecruiters.
-   Job boards (Naukri, LinkedIn, Indeed, Glassdoor…) are never scraped.
-2. **ATS detection.** Seed hint → careers pages (robots.txt respected) → slug guesses, each confirmed by calling
-   the real endpoint. Guessed slugs must match the company name and, for Indian companies, list India jobs.
-3. **Crawl.** 5 companies at a time, 300–1500 ms jitter, per-host politeness, timeouts, retries with backoff.
-4. **Normalize & tag.** India/remote filter, city normalization, experience band + fresher flag, role category/family,
+1. **Sources (employer-owned only).** Public JSON APIs of Greenhouse, Lever, Ashby and SmartRecruiters, plus
+   employers' own **Workday** career sites (lower trust: robots.txt checked, ~1 request/second, 20 per page,
+   India only, 403/429 backs off). Job boards (Naukri, LinkedIn, Indeed, Glassdoor…) are never scraped.
+   Every source, its terms and how we use it is listed in `data/sources.json`.
+2. **Company discovery.** `import-companies` (part of `discover`) reads public company lists — the YC directory
+   (yc-oss), [moreThanFAANGM](https://github.com/Kaustubh-Natuskar/moreThanFAANGM) (MIT, thanks!),
+   `data/gcc-companies.json` and our funding feed — only for names and websites. A company is activated only when
+   its own job feed is found **and** lists jobs in India; everything else stays inactive and is retried weekly
+   (`IMPORT_MAX_PER_RUN` detections per run).
+3. **ATS detection.** Hint → careers pages (robots.txt respected; follows up to 2 "open positions" links) →
+   Workday tenants (read from the tenant's robots.txt; large employers only) → slug guesses, each confirmed by
+   calling the real endpoint. Guessed slugs must match the company name and, for Indian companies, list India jobs.
+   One Workday 429 pauses all Workday checks for 30 minutes.
+4. **Crawl.** 5 companies at a time, 300–1500 ms jitter, per-host politeness, timeouts, retries with backoff.
+5. **Normalize & tag.** India/remote filter, city normalization, experience band + fresher flag, role category/family,
    ~200 skills, INR salary, scam filter, content hash (includes `ENRICH_VERSION`: bump it to re-tag all jobs).
-5. **Store.** `first_seen_at` is set once and never overwritten. Near-duplicates are kept as `rejected/duplicate`.
-6. **Expiry.** Missing from **2 consecutive successful** fetches → closed. Failed fetches never close anything.
-   Closed jobs show a banner for 30 days, then return **410 Gone**.
-7. **Notify.** Best fresh tech/semi-tech jobs to the channel (cap 40, max 2 per company, "+N more" summary);
+   Experience levels for filters, bot and channel: Fresher, 0–1, 1–2, 2–3, 3–4 and 5+ years, matched on the
+   job's minimum required years (`packages/db/src/levels.ts`); fresher-to-4-years roles rank first in the channel.
+6. **Store.** `first_seen_at` is set once and never overwritten. Near-duplicates are kept as `rejected/duplicate`.
+7. **Expiry.** Missing from **2 consecutive successful** fetches → closed. Failed fetches never close anything.
+   Closed jobs show a banner for 30 days, then return **410 Gone**. To stay inside Neon's free 0.5 GB, closed jobs
+   are deleted after 60 days, analytics after 90, and rejected jobs drop their text (`apps/worker/src/lib/cleanup.ts`).
+8. **Notify.** Best fresh tech/semi-tech jobs to the channel (cap 40, max 2 per company, "+N more" summary);
    personal alerts (instant outside 22:00–08:00 IST, or a 09:00 IST daily digest), ≤25 msg/s, 1 msg/s per chat,
    honours `retry_after`; users who block the bot are paused.
 

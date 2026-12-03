@@ -1,5 +1,5 @@
 /** Company + ATS upserts shared by seed / discover. */
-import { detectAts, slugify, type AtsConfig, type DetectInput, type VerifiedAts } from "@job95/core";
+import { detectAts, registrableDomain, slugify, type AtsConfig, type DetectInput, type VerifiedAts } from "@job95/core";
 import type { NodeDb } from "@job95/db/node";
 import { companies, companyAts, type Ats, type CompanyType } from "@job95/db/schema";
 import { and, eq, sql } from "drizzle-orm";
@@ -18,6 +18,23 @@ export type CompanyInput = {
   source: string;
   hint?: { ats: Ats; slug: string; config?: AtsConfig } | null;
 };
+
+/** Unverified companies are re-checked at most once a week. */
+export const RETRY_DAYS = 7;
+export const dueForDetect = sql`(${companies.detectAttemptedAt} is null or ${companies.detectAttemptedAt} < now() - make_interval(days => ${RETRY_DAYS}))`;
+
+/** Find a company by its website domain ("www.foo.com", "careers.foo.com" → "foo.com"). */
+export async function companyByDomain(db: NodeDb, domain: string | null | undefined): Promise<{ id: number; slug: string; active: boolean; detectAttemptedAt: Date | null } | null> {
+  if (!domain) return null;
+  const d = registrableDomain(domain.replace(/^https?:\/\//, "").split("/")[0] ?? "");
+  if (!d) return null;
+  const [row] = await db
+    .select({ id: companies.id, slug: companies.slug, active: companies.active, detectAttemptedAt: companies.detectAttemptedAt })
+    .from(companies)
+    .where(sql`${companies.domain} = ${d} or ${companies.domain} = ${"www." + d} or ${companies.domain} like ${"%." + d}`)
+    .limit(1);
+  return row ?? null;
+}
 
 export function logoFor(domain: string | null | undefined): string | null {
   if (!domain) return null;
@@ -125,9 +142,16 @@ export async function detectAndSave(
   db: NodeDb,
   companyId: number,
   input: DetectInput,
-): Promise<{ verified: VerifiedAts | null; tried: string[] }> {
+  opts: { requireIndia?: boolean } = {},
+): Promise<{ verified: VerifiedAts | null; tried: string[]; rejected?: VerifiedAts | null }> {
   const res = await detectAts(input);
-  if (res.verified) await saveVerifiedAts(db, companyId, res.verified);
+  // Boards that only list jobs outside India don't help us; keep those companies inactive (retried weekly).
+  const ok = res.verified && (opts.requireIndia ? (res.verified.indiaJobCount ?? 1) > 0 : true);
+  if (ok && res.verified) await saveVerifiedAts(db, companyId, res.verified);
   else await markUnverified(db, companyId);
-  return res;
+  await db
+    .update(companies)
+    .set({ detectAttemptedAt: new Date(), detectAttempts: sql`${companies.detectAttempts} + 1` })
+    .where(eq(companies.id, companyId));
+  return ok ? res : { verified: null, tried: res.tried, rejected: res.verified ?? null };
 }

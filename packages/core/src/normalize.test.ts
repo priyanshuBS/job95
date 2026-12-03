@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { acceptCandidate, extractAtsCandidates, slugGuesses, type VerifiedAts } from "./atsDetect";
 import { enrichJob, withUtm } from "./enrich";
-import { bandFor, parseExperience } from "./experience";
+import { bandFor, parseExperience, yearsFromText } from "./experience";
 import { classifyLocation } from "./location";
 import { isAllowedByRules, parseRobots } from "./robots";
 import { classifyRole } from "./role";
@@ -318,5 +318,22 @@ describe("enrichJob", () => {
     });
     expect(e.skills).toEqual(expect.arrayContaining(["Go", "PostgreSQL"]));
     expect(e.slug).toMatch(/^backend-engineer-sde-1-razorpay-[a-z0-9]+$/);
+  });
+});
+
+describe("experience: more year formats", () => {
+  it("reads ranges without the word 'experience'", () => {
+    expect(yearsFromText("Qualifications B.E. Additional Information 7-12 Years")).toEqual({ min: 7, max: 12 });
+    expect(yearsFromText("Additional Information 07 - 10 years")).toEqual({ min: 7, max: 10 });
+  });
+  it("reads 'N+ years doing X' and 'N or more years'", () => {
+    expect(yearsFromText("You may be a good fit if you have 8+ years designing networks")).toEqual({ min: 8, max: null });
+    expect(yearsFromText("• 4 or more years’ experience with Python")).toEqual({ min: 4, max: null });
+    expect(yearsFromText("3–6 years in frontend engineering")).toEqual({ min: 3, max: 6 });
+  });
+  it("ignores non-experience years", () => {
+    expect(yearsFromText("Teams meet two to four times yearly in person")).toBeNull();
+    expect(yearsFromText("We are a 12 years old company")).toBeNull();
+    expect(yearsFromText("Promotion to a closing role in 2 years or less")).toBeNull();
   });
 });

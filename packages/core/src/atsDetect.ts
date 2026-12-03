@@ -100,7 +100,31 @@ const AbCount = z.object({
 const inIndia = (locations: Array<string | null | undefined>, extra: { countryCodes?: string[]; isRemote?: boolean } = {}) =>
   classifyLocation({ locations: locations.filter((l): l is string => Boolean(l)), ...extra }).keep;
 const addrText = (a: z.infer<typeof AbAddr>) => [a?.postalAddress?.addressLocality, a?.postalAddress?.addressCountry].filter(Boolean).join(", ");
-const WdCount = z.object({ total: z.number().nullish(), jobPostings: z.array(z.unknown()).nullish() });
+type WdValue = { descriptor?: string | null; count?: number | null; values?: WdValue[] | null };
+const WdValueSchema: z.ZodType<WdValue> = z.lazy(() =>
+  z.object({ descriptor: z.string().nullish(), count: z.number().nullish(), values: z.array(WdValueSchema).nullish() }),
+);
+const WdCount = z.object({
+  total: z.number().nullish(),
+  jobPostings: z.array(z.unknown()).nullish(),
+  facets: z.array(z.object({ values: z.array(WdValueSchema).nullish() })).nullish(),
+});
+
+/** India jobs on a Workday site, from its location facet counts ("India" or the sum of "India, <city>"). */
+export function workdayIndiaCount(facets: Array<{ values?: WdValue[] | null }>): number {
+  let exact = 0;
+  let cities = 0;
+  const walk = (vals: WdValue[] | null | undefined) => {
+    for (const v of vals ?? []) {
+      walk(v.values);
+      const d = v.descriptor?.trim() ?? "";
+      if (/^india$/i.test(d)) exact = Math.max(exact, v.count ?? 0);
+      else if (/^india,/i.test(d)) cities += v.count ?? 0;
+    }
+  };
+  for (const f of facets) walk(f.values);
+  return exact || cities;
+}
 const SrCount = z.object({
   totalFound: z.number().nullish(),
   content: z.array(z.object({ company: z.object({ name: z.string().nullish() }).nullish() })).nullish(),
@@ -152,15 +176,18 @@ export async function verifyCandidate(c: AtsCandidate): Promise<VerifiedAts | nu
     }
     case "workday": {
       const { host, tenant, site } = c.config;
-      if (!host || !tenant || !site) return null;
+      if (!host || !tenant || !site || workdayPaused()) return null;
+      const feed = `https://${host}/wday/cxs/${tenant}/${site}/jobs`;
+      if (!(await robotsAllowed(feed))) return null;
       const d = WdCount.safeParse(
-        await getJson(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, {
+        await getJson(feed, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ appliedFacets: {}, limit: 1, offset: 0, searchText: "" }),
         }),
       );
-      return d.success && d.data.jobPostings ? { ...c, jobCount: d.data.total ?? d.data.jobPostings.length, indiaJobCount: null } : null;
+      if (!d.success || !d.data.jobPostings) return null;
+      return { ...c, jobCount: d.data.total ?? d.data.jobPostings.length, indiaJobCount: workdayIndiaCount(d.data.facets ?? []) };
     }
     case "smartrecruiters": {
       // SmartRecruiters answers 200 + empty list for unknown companies, so require ≥1 posting.
@@ -210,15 +237,99 @@ export type DetectInput = {
   /** HQ country (ISO-2). Indian companies' guessed boards must show India jobs. */
   hq?: string | null;
   hint?: { ats: Ats; slug: string; config?: AtsConfig } | null;
+  /** Large employers: also look for a Workday career site (via the tenant's robots.txt). */
+  tryWorkday?: boolean;
 };
 export type DetectResult = { verified: VerifiedAts | null; tried: string[] };
+
+const MAX_PAGES = 7;
+const MAX_FOLLOW = 2;
+const WD_DATA_CENTERS = ["wd1", "wd3", "wd5", "wd12"];
+const WD_SKIP_SITE = /research|recruitads|talentcommunity|refreshfacet|contractor|alumni|internal|referral/i;
+
+/** Site names a Workday tenant lists in its robots.txt ("Allow: /External/"). */
+export function workdaySitesFromRobots(robots: string): string[] {
+  const out: string[] = [];
+  for (const m of robots.matchAll(/^\s*allow:\s*\/([A-Za-z0-9_-]+)\/?\s*$/gim)) {
+    const site = m[1]!;
+    if (!WD_SKIP_SITE.test(site) && !out.includes(site)) out.push(site);
+  }
+  return out;
+}
+
+/** Workday candidates for a tenant: read its robots.txt (which exists for bots to read) to learn its career sites. */
+/**
+ * Workday rate-limits aggressively. One 429 anywhere pauses every Workday check in this process for
+ * 30 minutes, and name guesses are capped per process (a discovery run), so we never hammer it.
+ */
+let workdayPausedUntil = 0;
+let workdayGuessProbes = 0;
+const WD_GUESS_PROBES_PER_RUN = Number(process.env.WD_GUESS_PROBES_PER_RUN) || 60;
+export const workdayPaused = () => Date.now() < workdayPausedUntil;
+
+async function workdayCandidates(tenant: string, dcs: string[], evidence: string): Promise<AtsCandidate[]> {
+  for (const dc of dcs) {
+    if (workdayPaused()) return [];
+    if (evidence === "guess" && ++workdayGuessProbes > WD_GUESS_PROBES_PER_RUN) return [];
+    const host = `${tenant}.${dc}.myworkdayjobs.com`;
+    let text = "";
+    try {
+      const res = await politeFetch(`https://${host}/robots.txt`, { timeoutMs: 10_000, retries: 0, hostGapMs: 1500 });
+      if (res.status === 429 || res.status === 403) {
+        workdayPausedUntil = Date.now() + 30 * 60_000;
+        await res.body?.cancel().catch(() => {});
+        return [];
+      }
+      if (res.status !== 200) {
+        await res.body?.cancel().catch(() => {});
+        continue;
+      }
+      text = await res.text();
+    } catch {
+      continue;
+    }
+    const sites = workdaySitesFromRobots(text).slice(0, 4);
+    if (sites.length) return sites.map((site) => ({ ats: "workday" as const, slug: `${tenant}/${site}`, config: { host, tenant, site }, evidence }));
+  }
+  return [];
+}
+const JOB_LINK_TEXT =
+  /open(ings|\s+(roles|positions))|job\s*openings|current\s+openings|view\s+(all\s+)?(jobs|roles|openings|positions)|see\s+(all\s+)?(jobs|roles|openings)|explore\s+(jobs|roles)|join\s+us|we['’]re\s+hiring/i;
+const JOB_LINK_PATH = /\/(careers?|jobs)\/(openings|positions|search|list|all|open-roles)/i;
+
+/** Same-site links that look like a jobs listing ("Open positions", "/careers/openings", "View jobs"). */
+export function jobLinks(html: string, pageUrl: string): string[] {
+  let origin: URL;
+  try {
+    origin = new URL(pageUrl);
+  } catch {
+    return [];
+  }
+  const site = origin.hostname.replace(/^www\./, "").split(".").slice(-2).join(".");
+  const out: string[] = [];
+  for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+    const href = m[1] ?? "";
+    const text = (m[2] ?? "").replace(/<[^>]+>/g, " ");
+    if (!JOB_LINK_TEXT.test(text) && !JOB_LINK_PATH.test(href)) continue;
+    try {
+      const u = new URL(href, origin);
+      if (!/^https?:$/.test(u.protocol) || !u.hostname.endsWith(site)) continue; // other hosts: caught by ATS patterns
+      const s = u.toString();
+      if (s !== pageUrl && !out.includes(s)) out.push(s);
+    } catch {
+      /* ignore bad hrefs */
+    }
+  }
+  return out;
+}
 
 function careerPageUrls(input: DetectInput): string[] {
   const urls: string[] = [];
   if (input.careersUrl) urls.push(input.careersUrl);
   if (input.domain) {
     const d = input.domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-    urls.push(`https://${d}/careers`, `https://${d}/jobs`, `https://careers.${d.replace(/^www\./, "")}`);
+    const bare = d.replace(/^www\./, "");
+    urls.push(`https://${d}/careers`, `https://careers.${bare}`, `https://${d}/jobs`, `https://jobs.${bare}`, `https://${d}/company/careers`);
   }
   return [...new Set(urls)];
 }
@@ -234,8 +345,11 @@ function rank(c: VerifiedAts): number {
  * slug guesses can collide with other companies ("clear", "pine", "navi"), so they must
  * match the board name (when exposed) and, for Indian companies, actually list India jobs.
  */
-export function acceptCandidate(v: VerifiedAts, input: Pick<DetectInput, "name" | "hq">): boolean {
+export function acceptCandidate(v: VerifiedAts, input: Pick<DetectInput, "name" | "hq" | "tryWorkday">): boolean {
   if (v.evidence !== "guess") return true;
+  // Lever / Ashby boards don't expose a company name, and big employers rarely use them: a guessed
+  // "analog" board is far more likely a small startup than Analog Devices.
+  if (input.tryWorkday && (v.ats === "lever" || v.ats === "ashby")) return false;
   if (!nameMatches(v.boardName, input.name)) return false;
   if (input.hq === "IN" && !(v.indiaJobCount && v.indiaJobCount > 0)) return false;
   return v.jobCount > 0;
@@ -271,7 +385,13 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
 
   // 1. Careers pages.
   if (fetchPages) {
-    for (const url of careerPageUrls(input)) {
+    const queue = careerPageUrls(input);
+    const fetched = new Set<string>();
+    let followed = 0;
+    for (let qi = 0; qi < queue.length && fetched.size < MAX_PAGES; qi++) {
+      const url = queue[qi]!;
+      if (fetched.has(url)) continue;
+      fetched.add(url);
       try {
         if (!(await robotsAllowed(url))) {
           tried.push(`robots-disallowed ${url}`);
@@ -282,6 +402,13 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
         const cands = extractAtsCandidates(`${page.url}\n${page.text}`, `page:${url}`);
         await tryCandidates(cands);
         if (verified.some((v) => (v.indiaJobCount ?? v.jobCount) > 0)) break;
+        // No hiring system linked here: follow a couple of "open positions" links on the same site.
+        if (!cands.length && followed < MAX_FOLLOW) {
+          for (const link of jobLinks(page.text, page.url).slice(0, MAX_FOLLOW - followed)) {
+            queue.splice(qi + 1, 0, link);
+            followed++;
+          }
+        }
       } catch {
         tried.push(`fetch-failed ${url}`);
       }
@@ -289,7 +416,26 @@ export async function detectAts(input: DetectInput, opts: { guess?: boolean; fet
   }
   if (verified.some((v) => v.jobCount > 0)) return { verified: best(verified), tried };
 
-  // 2. Slug guesses against JSON APIs.
+  // 2. Workday: hinted tenant, or (large employers) the first two name-based tenant guesses.
+  const wdTenants: Array<{ tenant: string; dcs: string[]; evidence: string }> = [];
+  if (input.hint?.ats === "workday" && input.hint.config?.tenant && !input.hint.config.site) {
+    const host = String(input.hint.config.host ?? "");
+    const dc = host.match(/\.(wd\d+)\./)?.[1];
+    wdTenants.push({ tenant: String(input.hint.config.tenant), dcs: dc ? [dc] : WD_DATA_CENTERS, evidence: "hint" });
+  }
+  if (input.tryWorkday && guess) {
+    const fromDomain = input.domain ? slugGuesses("", input.domain) : [];
+    const tenants = [...new Set([...fromDomain, ...slugGuesses(input.name)])].filter((t) => /^[a-z0-9]+$/.test(t)).slice(0, 1);
+    for (const t of tenants) wdTenants.push({ tenant: t, dcs: WD_DATA_CENTERS.slice(0, 3), evidence: "guess" });
+  }
+  for (const t of wdTenants) {
+    if (verified.some((v) => v.ats === "workday" && (v.indiaJobCount ?? 0) > 0)) break;
+    tried.push(`workday-robots:${t.tenant}`);
+    await tryCandidates(await workdayCandidates(t.tenant, t.dcs, t.evidence));
+  }
+  if (verified.some((v) => (v.indiaJobCount ?? 0) > 0)) return { verified: best(verified.filter((v) => acceptCandidate(v, input))), tried };
+
+  // 3. Slug guesses against JSON APIs.
   if (guess) {
     const cands: AtsCandidate[] = [];
     for (const slug of slugGuesses(input.name, input.domain)) {

@@ -1,0 +1,992 @@
+{
+  "_comment": "Global companies with technology / engineering centres in India (GCCs). Built from public knowledge of each company's India offices; nothing here is trusted on its own. The import only activates a company after its OWN job feed is found and shows open roles located in India (verified live). Fields: name, domain, type, hq (ISO-2). Optional ats/slug/config are hints (Workday tenant names); every hint is verified live before use.",
+  "_source": "Company careers sites (verified live by the ATS detector: India job count > 0)",
+  "companies": [
+    {
+      "name": "Goldman Sachs",
+      "domain": "goldmansachs.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "JPMorgan Chase",
+      "domain": "jpmorganchase.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Morgan Stanley",
+      "domain": "morganstanley.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Wells Fargo",
+      "domain": "wellsfargo.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "wf/WellsFargoJobs",
+      "config": {
+        "host": "wf.wd1.myworkdayjobs.com",
+        "tenant": "wf",
+        "site": "WellsFargoJobs"
+      }
+    },
+    {
+      "name": "Citi",
+      "domain": "citigroup.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "citi",
+      "config": {
+        "tenant": "citi"
+      }
+    },
+    {
+      "name": "American Express",
+      "domain": "americanexpress.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Visa",
+      "domain": "visa.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Mastercard",
+      "domain": "mastercard.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "mastercard/CorporateCareers",
+      "config": {
+        "host": "mastercard.wd1.myworkdayjobs.com",
+        "tenant": "mastercard",
+        "site": "CorporateCareers"
+      }
+    },
+    {
+      "name": "PayPal",
+      "domain": "paypal.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "paypal",
+      "config": {
+        "tenant": "paypal"
+      }
+    },
+    {
+      "name": "Walmart Global Tech",
+      "domain": "walmart.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Target",
+      "domain": "target.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "target",
+      "config": {
+        "tenant": "target"
+      }
+    },
+    {
+      "name": "Lowe's",
+      "domain": "lowes.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Tesco",
+      "domain": "tesco.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "Intuit",
+      "domain": "intuit.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "intuit",
+      "config": {
+        "tenant": "intuit"
+      }
+    },
+    {
+      "name": "Cisco",
+      "domain": "cisco.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Oracle",
+      "domain": "oracle.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "SAP",
+      "domain": "sap.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Adobe",
+      "domain": "adobe.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "adobe/external_experienced",
+      "config": {
+        "host": "adobe.wd5.myworkdayjobs.com",
+        "tenant": "adobe",
+        "site": "external_experienced"
+      }
+    },
+    {
+      "name": "Salesforce",
+      "domain": "salesforce.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "salesforce/External_Career_Site",
+      "config": {
+        "host": "salesforce.wd12.myworkdayjobs.com",
+        "tenant": "salesforce",
+        "site": "External_Career_Site"
+      }
+    },
+    {
+      "name": "ServiceNow",
+      "domain": "servicenow.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Atlassian",
+      "domain": "atlassian.com",
+      "type": "mnc",
+      "hq": "AU"
+    },
+    {
+      "name": "Uber",
+      "domain": "uber.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "NVIDIA",
+      "domain": "nvidia.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "nvidia/NVIDIAExternalCareerSite",
+      "config": {
+        "host": "nvidia.wd5.myworkdayjobs.com",
+        "tenant": "nvidia",
+        "site": "NVIDIAExternalCareerSite"
+      }
+    },
+    {
+      "name": "Intel",
+      "domain": "intel.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "intel/External",
+      "config": {
+        "host": "intel.wd1.myworkdayjobs.com",
+        "tenant": "intel",
+        "site": "External"
+      }
+    },
+    {
+      "name": "AMD",
+      "domain": "amd.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Qualcomm",
+      "domain": "qualcomm.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "qualcomm",
+      "config": {
+        "tenant": "qualcomm"
+      }
+    },
+    {
+      "name": "Texas Instruments",
+      "domain": "ti.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Analog Devices",
+      "domain": "analog.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "analogdevices",
+      "config": {
+        "tenant": "analogdevices"
+      }
+    },
+    {
+      "name": "Micron",
+      "domain": "micron.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "micron",
+      "config": {
+        "tenant": "micron"
+      }
+    },
+    {
+      "name": "Western Digital",
+      "domain": "westerndigital.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "NetApp",
+      "domain": "netapp.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "netapp",
+      "config": {
+        "tenant": "netapp"
+      }
+    },
+    {
+      "name": "Dell Technologies",
+      "domain": "dell.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "HP",
+      "domain": "hp.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "hp",
+      "config": {
+        "tenant": "hp"
+      }
+    },
+    {
+      "name": "Hewlett Packard Enterprise",
+      "domain": "hpe.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "hpe",
+      "config": {
+        "tenant": "hpe"
+      }
+    },
+    {
+      "name": "IBM",
+      "domain": "ibm.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Autodesk",
+      "domain": "autodesk.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "autodesk",
+      "config": {
+        "tenant": "autodesk"
+      }
+    },
+    {
+      "name": "PTC",
+      "domain": "ptc.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Synopsys",
+      "domain": "synopsys.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Cadence",
+      "domain": "cadence.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "cadence",
+      "config": {
+        "tenant": "cadence"
+      }
+    },
+    {
+      "name": "Siemens",
+      "domain": "siemens.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Bosch",
+      "domain": "bosch.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Honeywell",
+      "domain": "honeywell.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "GE Aerospace",
+      "domain": "geaerospace.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "GE HealthCare",
+      "domain": "gehealthcare.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "gehc",
+      "config": {
+        "tenant": "gehc"
+      }
+    },
+    {
+      "name": "Philips",
+      "domain": "philips.com",
+      "type": "mnc",
+      "hq": "NL",
+      "ats": "workday",
+      "slug": "philips",
+      "config": {
+        "tenant": "philips"
+      }
+    },
+    {
+      "name": "Shell",
+      "domain": "shell.com",
+      "type": "mnc",
+      "hq": "GB",
+      "ats": "workday",
+      "slug": "shell",
+      "config": {
+        "tenant": "shell"
+      }
+    },
+    {
+      "name": "Caterpillar",
+      "domain": "caterpillar.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "cat",
+      "config": {
+        "tenant": "cat"
+      }
+    },
+    {
+      "name": "John Deere",
+      "domain": "deere.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "johndeere",
+      "config": {
+        "tenant": "johndeere"
+      }
+    },
+    {
+      "name": "Mercedes-Benz",
+      "domain": "mercedes-benz.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Continental",
+      "domain": "continental.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Airbus",
+      "domain": "airbus.com",
+      "type": "mnc",
+      "hq": "FR"
+    },
+    {
+      "name": "Boeing",
+      "domain": "boeing.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "boeing",
+      "config": {
+        "tenant": "boeing"
+      }
+    },
+    {
+      "name": "Deutsche Bank",
+      "domain": "db.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Barclays",
+      "domain": "barclays.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "HSBC",
+      "domain": "hsbc.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "Standard Chartered",
+      "domain": "sc.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "UBS",
+      "domain": "ubs.com",
+      "type": "mnc",
+      "hq": "CH"
+    },
+    {
+      "name": "BNY",
+      "domain": "bny.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "bnymellon",
+      "config": {
+        "tenant": "bnymellon"
+      }
+    },
+    {
+      "name": "State Street",
+      "domain": "statestreet.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "statestreet",
+      "config": {
+        "tenant": "statestreet"
+      }
+    },
+    {
+      "name": "Fidelity Investments",
+      "domain": "fidelity.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "fmr",
+      "config": {
+        "tenant": "fmr"
+      }
+    },
+    {
+      "name": "BlackRock",
+      "domain": "blackrock.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "blackrock",
+      "config": {
+        "tenant": "blackrock"
+      }
+    },
+    {
+      "name": "Nomura",
+      "domain": "nomura.com",
+      "type": "mnc",
+      "hq": "JP",
+      "ats": "workday",
+      "slug": "nomura",
+      "config": {
+        "tenant": "nomura"
+      }
+    },
+    {
+      "name": "Societe Generale",
+      "domain": "societegenerale.com",
+      "type": "mnc",
+      "hq": "FR"
+    },
+    {
+      "name": "Optum",
+      "domain": "optum.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "McKinsey & Company",
+      "domain": "mckinsey.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Thoughtworks",
+      "domain": "thoughtworks.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Expedia Group",
+      "domain": "expediagroup.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "expedia",
+      "config": {
+        "tenant": "expedia"
+      }
+    },
+    {
+      "name": "Booking.com",
+      "domain": "booking.com",
+      "type": "mnc",
+      "hq": "NL"
+    },
+    {
+      "name": "Swiss Re",
+      "domain": "swissre.com",
+      "type": "mnc",
+      "hq": "CH"
+    },
+    {
+      "name": "Allianz",
+      "domain": "allianz.com",
+      "type": "mnc",
+      "hq": "DE"
+    },
+    {
+      "name": "Maersk",
+      "domain": "maersk.com",
+      "type": "mnc",
+      "hq": "DK",
+      "ats": "workday",
+      "slug": "maersk",
+      "config": {
+        "tenant": "maersk"
+      }
+    },
+    {
+      "name": "Nike",
+      "domain": "nike.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "nike",
+      "config": {
+        "tenant": "nike"
+      }
+    },
+    {
+      "name": "Ford",
+      "domain": "ford.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "General Motors",
+      "domain": "gm.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "generalmotors",
+      "config": {
+        "tenant": "generalmotors"
+      }
+    },
+    {
+      "name": "Volvo Group",
+      "domain": "volvogroup.com",
+      "type": "mnc",
+      "hq": "SE"
+    },
+    {
+      "name": "Unilever",
+      "domain": "unilever.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "PepsiCo",
+      "domain": "pepsico.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Procter & Gamble",
+      "domain": "pg.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Rubrik",
+      "domain": "rubrik.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Nutanix",
+      "domain": "nutanix.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "nutanix",
+      "config": {
+        "tenant": "nutanix"
+      }
+    },
+    {
+      "name": "Palo Alto Networks",
+      "domain": "paloaltonetworks.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Zscaler",
+      "domain": "zscaler.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Akamai",
+      "domain": "akamai.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "akamai",
+      "config": {
+        "tenant": "akamai"
+      }
+    },
+    {
+      "name": "Databricks",
+      "domain": "databricks.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Snowflake",
+      "domain": "snowflake.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "MongoDB",
+      "domain": "mongodb.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Confluent",
+      "domain": "confluent.io",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Twilio",
+      "domain": "twilio.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Okta",
+      "domain": "okta.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Workday",
+      "domain": "workday.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "workday",
+      "config": {
+        "tenant": "workday"
+      }
+    },
+    {
+      "name": "Broadcom",
+      "domain": "broadcom.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "broadcom",
+      "config": {
+        "tenant": "broadcom"
+      }
+    },
+    {
+      "name": "Arista Networks",
+      "domain": "arista.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Juniper Networks",
+      "domain": "juniper.net",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "F5",
+      "domain": "f5.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "ffive",
+      "config": {
+        "tenant": "ffive"
+      }
+    },
+    {
+      "name": "Commvault",
+      "domain": "commvault.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Zendesk",
+      "domain": "zendesk.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Dropbox",
+      "domain": "dropbox.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Stripe",
+      "domain": "stripe.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Coinbase",
+      "domain": "coinbase.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Wayfair",
+      "domain": "wayfair.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "eBay",
+      "domain": "ebay.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "ebay",
+      "config": {
+        "tenant": "ebay"
+      }
+    },
+    {
+      "name": "Electronic Arts",
+      "domain": "ea.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Ubisoft",
+      "domain": "ubisoft.com",
+      "type": "mnc",
+      "hq": "FR"
+    },
+    {
+      "name": "Sony",
+      "domain": "sony.com",
+      "type": "mnc",
+      "hq": "JP"
+    },
+    {
+      "name": "Samsung R&D",
+      "domain": "samsung.com",
+      "type": "mnc",
+      "hq": "KR"
+    },
+    {
+      "name": "LG Soft India",
+      "domain": "lge.com",
+      "type": "mnc",
+      "hq": "KR"
+    },
+    {
+      "name": "Ericsson",
+      "domain": "ericsson.com",
+      "type": "mnc",
+      "hq": "SE"
+    },
+    {
+      "name": "Nokia",
+      "domain": "nokia.com",
+      "type": "mnc",
+      "hq": "FI"
+    },
+    {
+      "name": "Schneider Electric",
+      "domain": "se.com",
+      "type": "mnc",
+      "hq": "FR"
+    },
+    {
+      "name": "ABB",
+      "domain": "abb.com",
+      "type": "mnc",
+      "hq": "CH"
+    },
+    {
+      "name": "Emerson",
+      "domain": "emerson.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "emerson",
+      "config": {
+        "tenant": "emerson"
+      }
+    },
+    {
+      "name": "Eaton",
+      "domain": "eaton.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "eaton",
+      "config": {
+        "tenant": "eaton"
+      }
+    },
+    {
+      "name": "Johnson Controls",
+      "domain": "johnsoncontrols.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "jci",
+      "config": {
+        "tenant": "jci"
+      }
+    },
+    {
+      "name": "Medtronic",
+      "domain": "medtronic.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "medtronic",
+      "config": {
+        "tenant": "medtronic"
+      }
+    },
+    {
+      "name": "Novartis",
+      "domain": "novartis.com",
+      "type": "mnc",
+      "hq": "CH",
+      "ats": "workday",
+      "slug": "novartis",
+      "config": {
+        "tenant": "novartis"
+      }
+    },
+    {
+      "name": "AstraZeneca",
+      "domain": "astrazeneca.com",
+      "type": "mnc",
+      "hq": "GB",
+      "ats": "workday",
+      "slug": "astrazeneca",
+      "config": {
+        "tenant": "astrazeneca"
+      }
+    },
+    {
+      "name": "Pfizer",
+      "domain": "pfizer.com",
+      "type": "mnc",
+      "hq": "US",
+      "ats": "workday",
+      "slug": "pfizer",
+      "config": {
+        "tenant": "pfizer"
+      }
+    },
+    {
+      "name": "Accenture",
+      "domain": "accenture.com",
+      "type": "mnc",
+      "hq": "IE"
+    },
+    {
+      "name": "Capgemini",
+      "domain": "capgemini.com",
+      "type": "mnc",
+      "hq": "FR"
+    },
+    {
+      "name": "Cognizant",
+      "domain": "cognizant.com",
+      "type": "mnc",
+      "hq": "US"
+    },
+    {
+      "name": "Deloitte",
+      "domain": "deloitte.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "EY",
+      "domain": "ey.com",
+      "type": "mnc",
+      "hq": "GB"
+    },
+    {
+      "name": "KPMG",
+      "domain": "kpmg.com",
+      "type": "mnc",
+      "hq": "NL"
+    },
+    {
+      "name": "PwC",
+      "domain": "pwc.com",
+      "type": "mnc",
+      "hq": "GB"
+    }
+  ]
+}

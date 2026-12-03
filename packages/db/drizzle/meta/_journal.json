@@ -36,6 +36,20 @@
       "when": 1796400000000,
       "tag": "0004_lean_search_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796400100000,
+      "tag": "0005_detect_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796323688919,
+      "tag": "0006_snapshot_sync",
+      "breakpoints": true
     }
   ]
 }

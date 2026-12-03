@@ -81,6 +81,9 @@ export const companies = pgTable(
     isHot: boolean("is_hot").notNull().default(false),
     source: text("source").notNull().default("seed"),
     active: boolean("active").notNull().default(true),
+    /** Last time the ATS detector ran for this company (unverified companies are retried weekly). */
+    detectAttemptedAt: ts("detect_attempted_at"),
+    detectAttempts: integer("detect_attempts").notNull().default(0),
     ...timestamps,
   },
   (t) => [

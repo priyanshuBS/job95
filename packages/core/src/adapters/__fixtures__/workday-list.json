@@ -1,0 +1,95 @@
+{
+ "total": 2000,
+ "jobPostings": [
+  {
+   "title": "DevOps Engineer - Build & CI/CD",
+   "externalPath": "/job/Germany-Berlin/DevOps-Engineer---Build---CI-CD_JR2026439",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "JR2026439"
+   ]
+  }
+ ],
+ "facets": [
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locationHierarchy2",
+     "descriptor": "Location Type",
+     "values": [
+      {
+       "descriptor": "Office",
+       "id": "0c3f5f117e9a0101f6422f0fe79d0000",
+       "count": 2511
+      },
+      {
+       "descriptor": "Remote",
+       "id": "0c3f5f117e9a0101f63dc469c3010000",
+       "count": 572
+      }
+     ]
+    },
+    {
+     "facetParameter": "locationHierarchy1",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "Germany",
+       "id": "2fcb99c455831013ea52adc65f5d3254",
+       "count": 37
+      },
+      {
+       "descriptor": "India",
+       "id": "2fcb99c455831013ea52b82135ba3266",
+       "count": 230
+      },
+      {
+       "descriptor": "United States",
+       "id": "2fcb99c455831013ea52fb338f2932d8",
+       "count": 1417
+      }
+     ]
+    },
+    {
+     "facetParameter": "locations",
+     "descriptor": "Sites",
+     "values": [
+      {
+       "descriptor": "Germany, Berlin",
+       "id": "91336993fab910af6d6fc2799054c1f3",
+       "count": 5
+      },
+      {
+       "descriptor": "Germany, Munich",
+       "id": "91336993fab910af6d6fc4f707bcc1f8",
+       "count": 17
+      },
+      {
+       "descriptor": "Germany, Remote",
+       "id": "91336993fab910af6d6fc96a405cc202",
+       "count": 25
+      },
+      {
+       "descriptor": "Germany, Wuerselen",
+       "id": "91336993fab910af6d6fc737d3e4c1fd",
+       "count": 6
+      },
+      {
+       "descriptor": "India, Bengaluru",
+       "id": "91336993fab910af6d6fb9748af4c1df",
+       "count": 183
+      },
+      {
+       "descriptor": "India, Gurugram",
+       "id": "f28ae3c49d2601aff203e114d301695f",
+       "count": 9
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "userAuthenticated": false
+}

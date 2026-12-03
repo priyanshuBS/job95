@@ -7,6 +7,9 @@ import { FilterSidebar, MobileFilters, ResultBar, SearchBar, filterContext } fro
 import { BellIcon, TelegramIcon } from "./Icons";
 import { JobCard } from "./JobCard";
 
+/** One employer posting 20 roles at once shouldn't fill the list. */
+const PER_COMPANY = 3;
+
 /** Group by freshness (the list order), so the list reads like a live timeline. */
 function bucketOf(j: JobListItem, now: number): string {
   const h = (now - freshnessDate(j).getTime()) / 3_600_000;
@@ -54,7 +57,7 @@ export async function JobBrowser({
   /** Let "/" focus this list's search box (off when the page has its own main search). */
   searchShortcut?: boolean;
 }) {
-  const [{ jobs, nextCursor }, total, roleCounts, homeCounts] = await Promise.all([listJobs(params), countJobs(params), getRoleCounts(), getHomeCounts()]);
+  const [{ jobs, nextCursor }, total, roleCounts, homeCounts] = await Promise.all([listJobs(params, params.q ? 20 : 30), countJobs(params), getRoleCounts(), getHomeCounts()]);
   const ctx = filterContext(params, basePath, hidden);
   const now = Date.now();
 
@@ -64,7 +67,19 @@ export async function JobBrowser({
     const b = bucketOf(j, now);
     groups.set(b, [...(groups.get(b) ?? []), j]);
   }
-  const ordered = [...groups.values()].flatMap((g) => spreadByKey(g, (j) => j.companySlug));
+  const spread = [...groups.values()].flatMap((g) => spreadByKey(g, (j) => j.companySlug));
+  // At most PER_COMPANY cards per company on a page (unless searching); the rest sit behind "+N more at X".
+  const capped = !params.q;
+  const perCompany = new Map<string, number>();
+  for (const j of spread) perCompany.set(j.companySlug, (perCompany.get(j.companySlug) ?? 0) + 1);
+  const shown = new Map<string, number>();
+  const ordered = capped
+    ? spread.filter((j) => {
+        const n = (shown.get(j.companySlug) ?? 0) + 1;
+        shown.set(j.companySlug, n);
+        return n <= PER_COMPANY;
+      })
+    : spread;
 
   const items: React.ReactNode[] = [];
   let lastBucket = "";
@@ -81,6 +96,19 @@ export async function JobBrowser({
       );
     }
     items.push(<JobCard key={j.id} job={j} headingLevel={3} />);
+    const total = perCompany.get(j.companySlug) ?? 0;
+    const isLastShown = capped && total > PER_COMPANY && ordered.filter((x) => x.companySlug === j.companySlug).at(-1)?.id === j.id;
+    if (isLastShown) {
+      items.push(
+        <Link
+          key={`more-${j.companySlug}`}
+          href={`/companies/${j.companySlug}`}
+          className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-primary-text transition hover:bg-primary-soft"
+        >
+          +{total - PER_COMPANY} more at {j.companyName} →
+        </Link>,
+      );
+    }
     if (i === 4 && !params.cursor) items.push(<TelegramNudge key="nudge" start={telegramStart} />);
   });
 

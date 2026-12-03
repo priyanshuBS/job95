@@ -1,0 +1,88 @@
+{
+  "_comment": "Source registry: every place Job95 gets data from, what we use it for and the terms we checked. Job listings only ever come from employers' own hiring systems. Company lists are used only for names and websites, to find those hiring systems.",
+  "sources": [
+    {
+      "id": "greenhouse",
+      "type": "job_feed",
+      "name": "Greenhouse Job Board API (employer boards)",
+      "terms_url": "https://developers.greenhouse.io/job-board.html",
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Public, unauthenticated job board API that employers publish for their own career pages. We link to the employer's apply page."
+    },
+    {
+      "id": "lever",
+      "type": "job_feed",
+      "name": "Lever Postings API (employer boards)",
+      "terms_url": "https://github.com/lever/postings-api",
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Public postings API for employers' own job sites. We link to the employer's apply page."
+    },
+    {
+      "id": "ashby",
+      "type": "job_feed",
+      "name": "Ashby Job Posting API (employer boards)",
+      "terms_url": "https://developers.ashbyhq.com/docs/public-job-posting-api",
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Public job posting API meant for employers' career sites. We link to the employer's apply page."
+    },
+    {
+      "id": "smartrecruiters",
+      "type": "job_feed",
+      "name": "SmartRecruiters Posting API (employer boards)",
+      "terms_url": "https://developers.smartrecruiters.com/docs/posting-api",
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Public posting API for employers' career pages. India postings only."
+    },
+    {
+      "id": "workday",
+      "type": "job_feed",
+      "name": "Workday career sites (employer-hosted)",
+      "terms_url": null,
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Lower trust. The public JSON feed behind each employer's own Workday career site. We check the tenant's robots.txt first and skip it if the feed path is disallowed; one request about every second, 20 results per page, India listings only, descriptions shortened, apply link goes to the employer's own posting. Tenants that answer 403/429 are backed off and deactivated."
+    },
+    {
+      "id": "yc-oss",
+      "type": "company_list",
+      "name": "yc-oss/api (YC company directory data)",
+      "terms_url": "https://github.com/yc-oss/api",
+      "checked": "2026-12-04",
+      "license": "none stated",
+      "attribution_required": false,
+      "usage": "Company facts only (name, website, region, batch, team size), to find each company's own job feed. No job data is taken from it."
+    },
+    {
+      "id": "morethanfaangm",
+      "type": "company_list",
+      "name": "moreThanFAANGM (Kaustubh-Natuskar/moreThanFAANGM)",
+      "terms_url": "https://github.com/Kaustubh-Natuskar/moreThanFAANGM/blob/master/LICENSE.txt",
+      "checked": "2026-12-04",
+      "license": "MIT",
+      "attribution_required": true,
+      "usage": "Company names and careers-page links, to find each company's own job feed. Careers links that point to job boards are ignored. Credited in the README."
+    },
+    {
+      "id": "gcc",
+      "type": "company_list",
+      "name": "data/gcc-companies.json (global companies with India tech centres)",
+      "terms_url": null,
+      "checked": "2026-12-04",
+      "attribution_required": false,
+      "usage": "Our own list of names and websites. A company is activated only after its own job feed shows open roles in India."
+    },
+    {
+      "id": "funding-news",
+      "type": "signal",
+      "name": "Public funding news (RSS)",
+      "terms_url": null,
+      "checked": "2026-12-04",
+      "attribution_required": true,
+      "usage": "Which companies recently raised money. We show the round and link to the news source; jobs still come only from the company's own job feed."
+    }
+  ]
+}

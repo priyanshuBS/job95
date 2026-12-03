@@ -8,6 +8,7 @@
     "seed": "tsx src/seed.ts",
     "crawl": "tsx src/crawl.ts",
     "discover": "tsx src/discover.ts",
+    "import-companies": "tsx src/importCompanies.ts",
     "stats": "tsx src/stats.ts",
     "notify": "tsx src/notify.ts",
     "funding": "tsx src/funding.ts"
