@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function About() {
-  const { companies } = await getCounters();
+  // Prerendered at build time, where CI has no database: fall back to a round number.
+  const companies = await getCounters()
+    .then((c) => c.companies)
+    .catch(() => 150);
   const nf = new Intl.NumberFormat("en-IN");
   const steps = [
     {

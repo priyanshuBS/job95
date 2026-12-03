@@ -11,7 +11,7 @@ import { TelegramSender, andAll, filterConditions, jobCardColumns, jobKeyboard, 
 import { InlineKeyboard } from "grammy";
 import { channelScore, escapeHtml, formatJobLine, formatJobPost, siteUrl, type JobCard } from "@job95/core";
 import { createNodeDb, type NodeDb } from "@job95/db/node";
-import { alertsSent, companies, jobFeedback, jobs, subscribers, type Subscriber } from "@job95/db/schema";
+import { alertsSent, companies, jobs, subscribers, type Subscriber } from "@job95/db/schema";
 import { and, desc, eq, gt, inArray, isNotNull, isNull, notExists, or, sql } from "drizzle-orm";
 import { Run } from "./lib/runs";
 
@@ -85,7 +85,7 @@ async function postToChannel(db: NodeDb, sender: TelegramSender | null, channelI
     const res = await sender.sendMessage(channelId, formatJobPost(c, o.now), {
       parse_mode: "HTML",
       link_preview_options: { is_disabled: true },
-      reply_markup: jobKeyboard(c, { feedback: false }),
+      reply_markup: jobKeyboard(c),
     });
     if (res.ok) {
       await db.update(jobs).set({ postedToChannelAt: new Date() }).where(eq(jobs.id, c.id));
@@ -133,12 +133,6 @@ async function alertSubscriber(db: NodeDb, sender: TelegramSender | null, sub: S
         gt(jobs.firstSeenAt, since),
         freshEnough(o.now),
         notExists(db.select({ x: sql`1` }).from(alertsSent).where(and(eq(alertsSent.subscriberId, sub.id), eq(alertsSent.jobId, jobs.id)))),
-        notExists(
-          db
-            .select({ x: sql`1` })
-            .from(jobFeedback)
-            .where(and(eq(jobFeedback.subscriberId, sub.id), eq(jobFeedback.jobId, jobs.id), eq(jobFeedback.action, "not_relevant"))),
-        ),
       ]),
     )
     .orderBy(desc(jobs.isFresherFriendly), desc(jobs.firstSeenAt))
@@ -159,7 +153,7 @@ async function alertSubscriber(db: NodeDb, sender: TelegramSender | null, sub: S
       const r = await sender.sendMessage(sub.telegramUserId, formatJobPost(c, o.now), {
         parse_mode: "HTML",
         link_preview_options: { is_disabled: true },
-        reply_markup: jobKeyboard(c, { feedback: true }),
+        reply_markup: jobKeyboard(c),
       });
       if (r.ok) delivered.push(c.id);
       else if (r.blocked) {

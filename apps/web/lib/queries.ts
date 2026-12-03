@@ -164,14 +164,14 @@ function toListItem<T extends { firstSeenAt: unknown; postedAt: unknown; descHea
  * Lists show jobs posted in the last LIST_MAX_AGE_DAYS. Older postings that are technically still
  * open look stale to visitors; they stay reachable from company pages and search engines.
  */
-export const LIST_MAX_AGE_DAYS = 60;
+export const LIST_MAX_AGE_DAYS = 90;
 const recentEnough = sql`least(${jobs.firstSeenAt}, coalesce(${jobs.postedAt}, ${jobs.firstSeenAt})) > now() - make_interval(days => ${LIST_MAX_AGE_DAYS})`;
 
 export function listConditions(p: ListParams): SQL[] {
   const c: SQL[] = [eq(jobs.status, "open")];
   if (!p.posted) c.push(recentEnough);
-  if (!p.cat) c.push(inArray(jobs.roleCategory, ["tech", "semi_tech"]));
-  else if (p.cat !== "all") c.push(eq(jobs.roleCategory, p.cat));
+  // Every role type by default; the "Role type" filter narrows it down.
+  if (p.cat && p.cat !== "all") c.push(eq(jobs.roleCategory, p.cat));
   if (p.fam) c.push(eq(jobs.roleFamily, p.fam));
   if (p.exp) c.push(expCondition(p.exp));
   if (p.city) {
@@ -308,7 +308,7 @@ export async function hotCompanies(limit = 60) {
       lastFundingRound: companies.lastFundingRound,
       lastFundingAmountUsd: companies.lastFundingAmountUsd,
       lastFundingAt: companies.lastFundingAt,
-      openJobs: sql<number>`(select count(*)::int from jobs j where j.company_id = ${companies.id} and j.status = 'open' and j.role_category <> 'non_tech')`,
+      openJobs: sql<number>`(select count(*)::int from jobs j where j.company_id = ${companies.id} and j.status = 'open')`,
     })
     .from(companies)
     .where(and(eq(companies.isHot, true), eq(companies.active, true)))
@@ -323,15 +323,15 @@ export const getCounters = unstable_cache(
     const db = getHttpDb();
     const [r] = await db
       .select({
-        today: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '24 hours')`,
-        open: sql<number>`(select count(*)::int from jobs where status = 'open' and role_category <> 'non_tech' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '60 days')`,
+        today: sql<number>`(select count(*)::int from jobs where status = 'open' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - interval '24 hours')`,
+        open: sql<number>`(select count(*)::int from jobs where status = 'open' and least(first_seen_at, coalesce(posted_at, first_seen_at)) > now() - make_interval(days => ${LIST_MAX_AGE_DAYS}))`,
         companies: sql<number>`(select count(*)::int from companies where active)`,
         lastCrawl: sql<string | null>`(select max(finished_at)::text from crawl_runs where kind = 'jobs')`,
       })
       .from(sql`(select 1) as x`);
     return { today: Number(r?.today ?? 0), open: Number(r?.open ?? 0), companies: Number(r?.companies ?? 0), lastCrawl: r?.lastCrawl ?? null };
   },
-  ["counters"],
+  ["counters-v2"],
   { revalidate: 600 },
 );
 
@@ -378,7 +378,7 @@ export async function sitemapCompanies() {
 
 /* ------------------------------------------------------------ home page */
 
-const OPEN_TECH = sql`${jobs.status} = 'open' and ${jobs.roleCategory} <> 'non_tech' and ${recentEnough}`;
+const OPEN_TECH = sql`${jobs.status} = 'open' and ${recentEnough}`;
 
 /** Open jobs per role family (for the "Explore by role" tiles). Cached 10 min. */
 export const getRoleCounts = unstable_cache(
@@ -395,8 +395,6 @@ export const getRoleCounts = unstable_cache(
   { revalidate: 600 },
 );
 
-const LEVEL_KEYS = ["fresher", "0-1", "1-2", "2-3", "3-4", "early"] as const;
-
 /** Open jobs per city, plus remote, fresher and early-career level counts. Cached 10 min. */
 export const getHomeCounts = unstable_cache(
   async () => {
@@ -412,15 +410,12 @@ export const getHomeCounts = unstable_cache(
       .select({
         remote: sql<number>`count(*) filter (where ${jobs.isRemote})::int`,
         freshers: sql<number>`count(*) filter (where ${expCondition("0-1")})::int`,
-        ...Object.fromEntries(LEVEL_KEYS.map((l) => [`lv_${l}`, sql<number>`count(*) filter (where ${expCondition(l)})::int`])),
       })
       .from(jobs)
       .where(OPEN_TECH);
-    const row = (r ?? {}) as Record<string, unknown>;
-    const levels = Object.fromEntries(LEVEL_KEYS.map((l) => [l, Number(row[`lv_${l}`] ?? 0)])) as Record<(typeof LEVEL_KEYS)[number], number>;
-    return { cities: cities.map((c) => ({ city: c.city, n: Number(c.n) })), remote: Number(r?.remote ?? 0), freshers: Number(r?.freshers ?? 0), levels };
+    return { cities: cities.map((c) => ({ city: c.city, n: Number(c.n) })), remote: Number(r?.remote ?? 0), freshers: Number(r?.freshers ?? 0) };
   },
-  ["home-counts-v2"],
+  ["home-counts-v3"],
   { revalidate: 600 },
 );
 

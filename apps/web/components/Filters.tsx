@@ -168,7 +168,7 @@ export function FilterSidebar({ ctx, counts }: { ctx: Ctx; counts: FilterCounts 
       </Group>
       {show("cat") && (
         <Group title="Role type">
-          {Object.entries(CAT_LABEL).map(([v, l]) => (
+          {Object.entries(CAT_LABEL).filter(([v]) => v !== "all").map(([v, l]) => (
             <Option key={v} ctx={ctx} k="cat" value={v} label={l} />
           ))}
         </Group>
@@ -247,7 +247,7 @@ export function MobileFilters({ params, ctx }: { params: ListParams; ctx: Ctx })
           {show("city") &&
             sel("city", "City", params.city, ["bengaluru", "hyderabad", "pune", "mumbai", "chennai", "ncr", "gurugram", "noida", "kolkata", "ahmedabad", "kochi"].map((c) => [c, cityLabel(c)]), "All India")}
           {show("type") && sel("type", "Company", params.type, Object.entries(TYPE_LABEL))}
-          {show("cat") && sel("cat", "Role type", params.cat, Object.entries(CAT_LABEL), "Tech + Semi-tech")}
+          {show("cat") && sel("cat", "Role type", params.cat, Object.entries(CAT_LABEL).filter(([v]) => v !== "all"), "All roles")}
           <div className="col-span-2 flex flex-wrap gap-2">
             {(
               [

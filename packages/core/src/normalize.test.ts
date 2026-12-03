@@ -337,3 +337,11 @@ describe("experience: more year formats", () => {
     expect(yearsFromText("Promotion to a closing role in 2 years or less")).toBeNull();
   });
 });
+
+describe("experience: senior titles", () => {
+  it("never tags a Senior role as fresher because of a stray number", () => {
+    const r = parseExperience("Senior Pre-Sales Solutions Engineer", "Customers with 0+ open tickets… Experience: 0+ years with our API is a plus");
+    expect(r.fresherFriendly).toBe(false);
+    expect(r.min).toBeGreaterThanOrEqual(5);
+  });
+});

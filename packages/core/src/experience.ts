@@ -81,7 +81,12 @@ export function parseExperience(title: string, description = ""): ExperienceResu
 
   const descYears = yearsFromText(description.slice(0, 8000));
   const descFresher = FRESHER_DESC.test(description.slice(0, 8000));
-  if (descYears) return finish(descYears.min, descYears.max, descFresher && descYears.min <= 1, "description");
+  if (descYears) {
+    // A "Senior / Lead / Staff" title can't be a 0-year role, whatever stray number the text contains.
+    const seniorRule = TITLE_RULES.find((r) => r.re.test(t) && r.min >= 5);
+    if (seniorRule && descYears.min < 3) return finish(seniorRule.min, seniorRule.max, false, "title");
+    return finish(descYears.min, descYears.max, descFresher && descYears.min <= 1, "description");
+  }
 
   const rule = TITLE_RULES.find((r) => r.re.test(t));
   if (rule) return finish(rule.min, rule.max, false, "title");

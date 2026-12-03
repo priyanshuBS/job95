@@ -37,6 +37,8 @@ export type JobCard = {
   skills?: string[];
   /** Short summary from jobSnippet(). */
   snippet?: string | null;
+  /** Up to 3 "you should have" points from jobRequirements(). */
+  requirements?: string[];
 };
 
 export function escapeHtml(s: string): string {
@@ -109,16 +111,24 @@ export function jobHashtags(j: JobCard): string[] {
 }
 
 /**
- * Channel / alert message body (HTML parse mode):
+ * Channel / alert message body (HTML parse mode). One fact per line; the details sit in an
+ * expandable quote so the feed stays scannable:
  *
- *   🟢 NEW · 2h ago · 🔥 Funded · YC
- *   <b>Backend Engineer (SDE-1)</b>
- *   🏢 Razorpay · Product
+ *   🟢 NEW · 2h ago  ·  🔥 Recently funded
+ *
+ *   💼 <b>Backend Engineer (SDE-1)</b>
+ *   🏢 <b>Razorpay</b> · Product company
+ *
  *   📍 Bengaluru · Hybrid
- *   🎓 0–2 yrs · 💼 Full-time · 💰 ₹18–25 LPA
- *   🛠 Go · PostgreSQL · Kafka · AWS
+ *   🎓 0–2 yrs · Fresher-friendly
+ *   💰 ₹18–25 LPA
+ *   🕒 Full-time
+ *   🛠 Go · PostgreSQL · Kafka · AWS · Redis
  *
- *   <i>Build payment APIs used by millions of merchants…</i>
+ *   ┃ 📝 About the role
+ *   ┃ Build payment APIs used by millions of merchants.
+ *   ┃ ✅ You should have
+ *   ┃ • 1+ years with Go or Java …
  *
  *   #backend #fresher #bengaluru #razorpay
  */
@@ -128,32 +138,47 @@ export function formatJobPost(j: JobCard, now = new Date()): string {
   const head = ageHours <= 24 ? `🟢 <b>NEW</b> · ${timeAgo(fresh, now)}` : `🕒 Posted ${timeAgo(fresh, now)}`;
 
   const flags: string[] = [];
-  if (j.isHot) flags.push("🔥 Funded");
+  if (j.isHot) flags.push("🔥 Recently funded");
   if (j.isYc) flags.push(j.ycBatch ? `YC ${j.ycBatch}` : "YC");
-  if (j.isFresherFriendly && j.experienceBand !== "fresher") flags.push("🌱 Fresher-friendly");
 
-  const type = COMPANY_TYPE_LABEL[j.companyType];
+  const type = COMPANY_TYPE_NAME[j.companyType];
   const work = j.workplaceType ? WORKPLACE_LABEL[j.workplaceType] : null;
   const loc = locationLabel(j);
   const locLine = work && !(work === "Remote" && /Remote/.test(loc)) ? `${loc} · ${work}` : loc;
   const exp = experienceLabel(j);
+  const fresherNote = j.isFresherFriendly && j.experienceBand !== "fresher" ? "Fresher-friendly" : null;
   const emp = j.employmentType ? EMPLOYMENT_LABEL[j.employmentType] : null;
   const salary = formatSalaryInr(j.salaryMinInr, j.salaryMaxInr);
-  const facts = [exp ? `🎓 ${exp}` : null, emp ? `💼 ${emp}` : null, salary ? `💰 ${salary}` : null].filter(Boolean);
-  const skills = (j.skills ?? []).slice(0, 4);
+  const skills = (j.skills ?? []).slice(0, 5);
 
   const lines = [
-    head + (flags.length ? ` · ${flags.join(" · ")}` : ""),
-    `<b>${escapeHtml(j.title)}</b>`,
-    `🏢 ${escapeHtml(j.companyName)}${type ? ` · ${type}` : ""}`,
+    head + (flags.length ? `  ·  ${flags.join(" · ")}` : ""),
+    "",
+    `💼 <b>${escapeHtml(j.title)}</b>`,
+    `🏢 <b>${escapeHtml(j.companyName)}</b>${type ? ` · ${type}` : ""}`,
+    "",
     `📍 ${escapeHtml(locLine)}`,
   ];
-  if (facts.length) lines.push(facts.join(" · "));
+  if (exp || fresherNote) lines.push(`🎓 ${[exp, fresherNote].filter(Boolean).join(" · ")}`);
+  if (salary) lines.push(`💰 ${salary}`);
+  if (emp) lines.push(`🕒 ${emp}`);
   if (skills.length) lines.push(`🛠 ${skills.map(escapeHtml).join(" · ")}`);
-  if (j.snippet) lines.push("", `<i>${escapeHtml(j.snippet)}</i>`);
+
+  const details: string[] = [];
+  if (j.snippet) details.push(`📝 <b>About the role</b>\n${escapeHtml(j.snippet)}`);
+  if (j.requirements?.length) details.push(`✅ <b>You should have</b>\n${j.requirements.map((r) => `• ${escapeHtml(r)}`).join("\n")}`);
+  if (details.length) lines.push("", `<blockquote expandable>${details.join("\n\n")}</blockquote>`);
+
   lines.push("", jobHashtags(j).join(" "));
   return lines.join("\n");
 }
+
+const COMPANY_TYPE_NAME: Partial<Record<CompanyType, string>> = {
+  startup: "Startup",
+  product: "Product company",
+  mnc: "MNC",
+  service: "IT services",
+};
 
 /** One line per job for grouped alert messages. */
 export function formatJobLine(j: JobCard, now = new Date()): string {

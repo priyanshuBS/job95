@@ -61,14 +61,14 @@ export function jobSnippet(description: string | null | undefined, max = 170): s
     if (!m) continue;
     const inline = l.slice(m[0].length).trim();
     const text = inline.length > 40 ? `${inline} ${collect(i + 1)}` : collect(i + 1);
-    if (text.length >= 40) return clip(text.trim(), max);
+    if (text.length >= 40) return clip(tidyBullets(text.trim()), max);
   }
 
   // 2. First paragraph that isn't boilerplate.
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i] as string;
     if (l.length < 40 || BOILERPLATE.test(l) || JUNK.test(l)) continue;
-    return clip(collect(i), max);
+    return clip(tidyBullets(collect(i)), max);
   }
   return null;
 }
@@ -85,3 +85,39 @@ export const WORKPLACE_LABEL: Record<string, string> = {
   hybrid: "Hybrid",
   onsite: "On-site",
 };
+
+const REQ_HEADING =
+  /^(requirements?|required( qualifications| experience)?|qualifications?|minimum qualifications|basic qualifications|preferred qualifications|must[\s-]have|skills( required| needed)?|required skills|what (we('|’)re|we are) looking for|what you('|’)ll need|what you need|who you are|you (should|will|must) have|you have|about you|your profile|ideal candidate|eligibility|skills (&|and) experience|desired (skills|profile))\b/i;
+const ANY_HEADING = /^[A-Z][^.!?]{2,60}:?$/;
+
+/**
+ * Up to `n` short "you should have" points from a description (requirements / qualifications list),
+ * for Telegram posts. Empty when the description has no recognisable list.
+ */
+export function jobRequirements(description: string | null | undefined, n = 3, max = 120): string[] {
+  if (!description) return [];
+  const lines = description
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  for (let i = 0; i < lines.length; i++) {
+    if (!REQ_HEADING.test(clean(lines[i] as string))) continue;
+    const out: string[] = [];
+    for (let k = i + 1; k < lines.length && out.length < n; k++) {
+      const raw = lines[k] as string;
+      const l = clean(raw);
+      const bullet = /^[•\-*·▪◦]/.test(raw);
+      // Next section heading ends the list.
+      if (!bullet && l.length < 60 && (ANY_HEADING.test(l) || /:$/.test(l)) && out.length) break;
+      if (l.length < 18 || (l.length < 60 && REQ_HEADING.test(l)) || BOILERPLATE.test(l) || JUNK.test(l) || /:$/.test(l)) continue;
+      out.push(clip(l.replace(/[.;]$/, ""), max));
+    }
+    if (out.length) return out;
+  }
+  return [];
+}
+
+/** "- Lead discovery. - Design POCs" → "Lead discovery. Design POCs" (inline bullets read badly in a summary). */
+function tidyBullets(s: string): string {
+  return s.replace(/^[-•*·]\s+/, "").replace(/([.!?:])\s+[-•*·]\s+/g, "$1 ");
+}

@@ -46,7 +46,6 @@ export const roleCategoryEnum = pgEnum("role_category", ["tech", "semi_tech", "n
 export const fundingStatusEnum = pgEnum("funding_status", ["pending", "accepted"]);
 export const frequencyEnum = pgEnum("alert_frequency", ["instant", "daily"]);
 export const crawlKindEnum = pgEnum("crawl_kind", ["jobs", "discover", "notify"]);
-export const feedbackEnum = pgEnum("feedback_action", ["save", "not_relevant", "apply_click"]);
 
 export const ATS_VALUES = atsEnum.enumValues;
 export type Ats = (typeof ATS_VALUES)[number];
@@ -267,23 +266,6 @@ export const alertsSent = pgTable(
     sentAt: ts("sent_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.subscriberId, t.jobId] })],
-);
-
-/* ----------------------------------------------------------- job_feedback */
-
-export const jobFeedback = pgTable(
-  "job_feedback",
-  {
-    subscriberId: integer("subscriber_id")
-      .notNull()
-      .references(() => subscribers.id, { onDelete: "cascade" }),
-    jobId: integer("job_id")
-      .notNull()
-      .references(() => jobs.id, { onDelete: "cascade" }),
-    action: feedbackEnum("action").notNull(),
-    createdAt: ts("created_at").notNull().defaultNow(),
-  },
-  (t) => [primaryKey({ columns: [t.subscriberId, t.jobId, t.action] })],
 );
 
 /* ------------------------------------------------------------- crawl_runs */

@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (id === "static") {
     // Only cities that currently have jobs, so search engines never index an empty page.
     const { cities } = await getHomeCounts();
-    const pages = ["/", "/freshers", "/early-career", "/remote", ...(FEATURES.funded ? ["/funded"] : []), "/about", "/privacy", "/terms", ...cities.filter((c) => c.n >= 5).map((c) => `/city/${c.city}`)];
+    const pages = ["/", "/freshers", "/remote", ...(FEATURES.funded ? ["/funded"] : []), "/about", "/privacy", "/terms", ...cities.filter((c) => c.n >= 5).map((c) => `/city/${c.city}`)];
     body = pages.map((p) => url(`${site}${p}`, null, p === "/" ? "hourly" : "daily")).join("");
     body += (await sitemapCompanies()).map((c) => url(`${site}/companies/${c.slug}`, c.updatedAt)).join("");
   } else {

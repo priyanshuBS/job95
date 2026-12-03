@@ -20,23 +20,34 @@ describe("telegram formatting", () => {
         skills: ["Go", "PostgreSQL", "Kafka", "AWS", "Redis"],
         snippet: "Build payment APIs used by millions of merchants.",
         isHot: true,
+        requirements: ["1+ years building backend services in Go or Java", "Comfort with SQL & queues"],
       }),
       now,
     );
     expect(post).toBe(
       [
-        "🟢 <b>NEW</b> · 2h ago · 🔥 Funded · 🌱 Fresher-friendly",
-        "<b>Backend Engineer (SDE-1)</b>",
-        "🏢 Razorpay · Product",
-        "📍 Bengaluru · Hybrid",
-        "🎓 0–2 yrs · 💼 Full-time · 💰 ₹18–25 LPA",
-        "🛠 Go · PostgreSQL · Kafka · AWS",
+        "🟢 <b>NEW</b> · 2h ago  ·  🔥 Recently funded",
         "",
-        "<i>Build payment APIs used by millions of merchants.</i>",
+        "💼 <b>Backend Engineer (SDE-1)</b>",
+        "🏢 <b>Razorpay</b> · Product company",
+        "",
+        "📍 Bengaluru · Hybrid",
+        "🎓 0–2 yrs · Fresher-friendly",
+        "💰 ₹18–25 LPA",
+        "🕒 Full-time",
+        "🛠 Go · PostgreSQL · Kafka · AWS · Redis",
+        "",
+        "<blockquote expandable>📝 <b>About the role</b>\nBuild payment APIs used by millions of merchants.\n\n✅ <b>You should have</b>\n• 1+ years building backend services in Go or Java\n• Comfort with SQL &amp; queues</blockquote>",
         "",
         "#backend #fresher #bengaluru #razorpay",
       ].join("\n"),
     );
+  });
+  it("pulls 'you should have' points from a requirements list", async () => {
+    const { jobRequirements } = await import("./snippet");
+    const desc = "About the role\nYou will build APIs.\nRequirements:\n• 2+ years of experience with React\n• Strong JavaScript and TypeScript skills\n- Good communication\nBenefits:\n• Free lunch for the whole team";
+    expect(jobRequirements(desc)).toEqual(["2+ years of experience with React", "Strong JavaScript and TypeScript skills", "Good communication"]);
+    expect(jobRequirements("No list here at all.")).toEqual([]);
   });
   it("keeps the minimal layout tidy when details are missing", () => {
     const post = formatJobPost(job({ salaryMinInr: null, salaryMaxInr: null, isFresherFriendly: false }), now);
@@ -55,7 +66,7 @@ describe("telegram formatting", () => {
   it("shows remote and badges", () => {
     const t = formatJobPost(job({ cityNormalized: [], isRemote: true, isYc: true, isHot: true, workplaceType: "remote" }), now);
     expect(t).toContain("📍 Remote (India)\n");
-    expect(t).toContain("🔥 Funded · YC");
+    expect(t).toContain("🔥 Recently funded · YC");
   });
   it("hashtags", () => {
     expect(jobHashtags(job({ roleFamily: "swe", employmentType: "INTERN", companyName: "Pure Storage" }))).toEqual(["#sde", "#internship", "#bengaluru", "#purestorage"]);

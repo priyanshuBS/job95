@@ -1,5 +1,5 @@
 /** Subscriber filters: option lists for the setup keyboards, SQL matching, human summary. */
-import { ROLE_FAMILY_LABELS, jobSnippet, type JobCard, type RoleFamily } from "@job95/core";
+import { ROLE_FAMILY_LABELS, jobRequirements, jobSnippet, type JobCard, type RoleFamily } from "@job95/core";
 import { EXP_LEVEL_LABEL, expConditions } from "@job95/db/levels";
 import { companies, jobs, type SubscriberFilters } from "@job95/db/schema";
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
@@ -113,7 +113,8 @@ export function toCard(r: Record<string, unknown>): JobCard {
     ...(rest as unknown as JobCard),
     firstSeenAt: d(r.firstSeenAt) ?? new Date(),
     postedAt: d(r.postedAt),
-    snippet: jobSnippet(typeof descriptionText === "string" ? descriptionText : null),
+    snippet: jobSnippet(typeof descriptionText === "string" ? descriptionText : null, 220),
+    requirements: jobRequirements(typeof descriptionText === "string" ? descriptionText : null),
   };
 }
 

@@ -12,7 +12,6 @@ export function Landing({
   fixed,
   basePath,
   telegramStart,
-  children,
 }: {
   eyebrow?: string;
   title: string;
@@ -23,8 +22,6 @@ export function Landing({
   fixed: Partial<ListParams>;
   basePath: string;
   telegramStart?: string;
-  /** Extra content under the intro (e.g. level tabs). */
-  children?: React.ReactNode;
 }) {
   const parts = highlight && title.includes(highlight) ? title.split(highlight) : null;
   return (
@@ -46,7 +43,6 @@ export function Landing({
           <a href={telegramBotUrl(telegramStart)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold">
             <TelegramIcon /> Get these jobs on Telegram
           </a>
-          {children}
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">

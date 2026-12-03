@@ -4,8 +4,8 @@
  */
 import { formatJobLine, jobPageUrl, parseDeepLink, siteUrl, withUtm } from "@job95/core";
 import * as schema from "@job95/db/schema";
-import { crawlRuns, jobFeedback, jobs, subscribers, companies, type SubscriberFilters, type Subscriber } from "@job95/db/schema";
-import { and, desc, eq, notExists, sql } from "drizzle-orm";
+import { crawlRuns, jobs, subscribers, companies, type SubscriberFilters, type Subscriber } from "@job95/db/schema";
+import { desc, eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { Bot, InlineKeyboard, type BotConfig, type Context } from "grammy";
 
@@ -33,7 +33,6 @@ export const CONSENT_LINE = "🔒 We store your Telegram ID and filters to send 
 export const BOT_COMMANDS = [
   { command: "jobs", description: "Latest jobs matching your filters" },
   { command: "filters", description: "View or edit your filters" },
-  { command: "saved", description: "Jobs you saved" },
   { command: "pause", description: "Pause alerts" },
   { command: "resume", description: "Resume alerts" },
   { command: "stop", description: "Stop alerts" },
@@ -182,12 +181,6 @@ export async function latestJobsFor(db: AnyDb, sub: Pick<Subscriber, "id" | "fil
     .where(
       andAll([
         ...filterConditions(sub.filters),
-        notExists(
-          db
-            .select({ x: sql`1` })
-            .from(jobFeedback)
-            .where(and(eq(jobFeedback.subscriberId, sub.id), eq(jobFeedback.jobId, jobs.id), eq(jobFeedback.action, "not_relevant"))),
-        ),
       ]),
     )
     .orderBy(desc(jobs.firstSeenAt), desc(jobs.id))
@@ -257,7 +250,6 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
         "",
         "/jobs — latest jobs for your filters",
         "/filters — view or change filters",
-        "/saved — jobs you saved",
         "/pause, /resume — pause or resume alerts",
         "/stop — stop alerts",
         "/deleteme — delete all your data",
@@ -298,21 +290,6 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
     await sendJobsPage(ctx, sub, 0);
   });
 
-  bot.command("saved", async (ctx) => {
-    const sub = await getSub(db, ctx);
-    if (!sub) return needStart(ctx);
-    const rows = await db
-      .select(jobCardColumns)
-      .from(jobFeedback)
-      .innerJoin(jobs, eq(jobs.id, jobFeedback.jobId))
-      .innerJoin(companies, eq(companies.id, jobs.companyId))
-      .where(and(eq(jobFeedback.subscriberId, sub.id), eq(jobFeedback.action, "save")))
-      .orderBy(desc(jobFeedback.createdAt))
-      .limit(20);
-    if (!rows.length) return ctx.reply("You haven't saved any jobs yet. Tap 💾 Save on any alert.");
-    await ctx.reply(`<b>Saved jobs</b>\n\n${rows.map((r) => formatJobLine(toCard(r))).join("\n\n")}`, HTML);
-  });
-
   bot.command(["pause", "stop"], async (ctx) => {
     const sub = await getSub(db, ctx);
     if (!sub) return needStart(ctx);
@@ -336,7 +313,7 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
     const sub = await getSub(db, ctx);
     if (!sub) return ctx.reply("We don't have any data about you. 👍");
     const kb = new InlineKeyboard().text("🗑 Yes, delete everything", "del:yes").text("Cancel", "del:no");
-    await ctx.reply("This deletes your Telegram ID, filters, saved jobs and alert history from Job95. Continue?", { reply_markup: kb });
+    await ctx.reply("This deletes your Telegram ID, filters and alert history from Job95. Continue?", { reply_markup: kb });
   });
 
   bot.command("stats", async (ctx) => {
@@ -435,17 +412,6 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
         await sendJobsPage(ctx, sub, Math.max(0, Number(a) || 0));
         break;
       }
-      case "sv":
-      case "nr": {
-        const jobId = Number(a);
-        if (!Number.isInteger(jobId)) break;
-        await db
-          .insert(jobFeedback)
-          .values({ subscriberId: sub.id, jobId, action: kind === "sv" ? "save" : "not_relevant" })
-          .onConflictDoNothing();
-        await ctx.answerCallbackQuery({ text: kind === "sv" ? "Saved 💾 — see /saved" : "Got it — we'll hide this job." });
-        return;
-      }
       case "del": {
         if (a === "yes") {
           await db.delete(subscribers).where(eq(subscribers.id, sub.id));
@@ -467,10 +433,9 @@ export function createBot(opts: { token: string; db: AnyDb; adminId?: string | n
 }
 
 /** Inline keyboard for a single-job alert / channel post. */
-export function jobKeyboard(job: { id: number; slug: string; applyUrl: string }, opts: { feedback: boolean }) {
+export function jobKeyboard(job: { id: number; slug: string; applyUrl: string }) {
   const kb = new InlineKeyboard().url("Apply ↗", withUtm(job.applyUrl));
   const more = jobPageUrl(job.slug);
   if (more) kb.url("More on Job95", more);
-  if (opts.feedback) kb.row().text("💾 Save", `sv:${job.id}`).text("🙅 Not relevant", `nr:${job.id}`);
   return kb;
 }
