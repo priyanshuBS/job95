@@ -1,5 +1,5 @@
-import { freshnessDate, withUtm } from "@job95/core";
-import { listJobs, parseParams } from "@/lib/queries";
+import { experienceLabel, formatSalaryInr, freshnessDate, locationLabel, withUtm } from "@job95/core";
+import { jobsBySlugs, listJobs, parseParams } from "@/lib/queries";
 import { safeExternalUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +26,18 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const params = parseParams(Object.fromEntries(url.searchParams));
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+  // ?slugs=a,b,c → those jobs (the visitor's saved list), in the order given.
+  const slugParam = url.searchParams.get("slugs");
   let page: Awaited<ReturnType<typeof listJobs>>;
   try {
-    page = await listJobs(params, limit);
+    if (slugParam !== null) {
+      const order = slugParam.split(",").slice(0, 50);
+      const found = await jobsBySlugs(order);
+      found.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+      page = { jobs: found, nextCursor: null };
+    } else {
+      page = await listJobs(params, limit);
+    }
   } catch {
     return Response.json({ error: "unavailable" }, { status: 503 });
   }
@@ -38,7 +47,17 @@ export async function GET(req: Request) {
     {
       jobs: jobs.map((j) => ({
         id: j.id,
+        slug: j.slug,
+        status: j.status,
         title: j.title,
+        logoUrl: j.logoUrl?.startsWith("https://") ? j.logoUrl : null,
+        snippet: j.snippet,
+        skills: j.skills.slice(0, 6),
+        display: {
+          location: locationLabel(j),
+          experience: experienceLabel(j),
+          salary: formatSalaryInr(j.salaryMinInr, j.salaryMaxInr),
+        },
         company: { name: j.companyName, slug: j.companySlug, type: j.companyType, isYc: j.isYc, isFunded: j.isHot },
         cities: j.cityNormalized,
         remote: j.isRemote,
@@ -51,6 +70,6 @@ export async function GET(req: Request) {
       })),
       nextCursor,
     },
-    { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } },
+    { headers: { "Cache-Control": slugParam !== null ? "private, no-store" : "public, s-maxage=120, stale-while-revalidate=600" } },
   );
 }

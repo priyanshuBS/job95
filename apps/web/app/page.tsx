@@ -18,6 +18,7 @@ import {
   TestIcon,
 } from "@/components/Icons";
 import { JobBrowser } from "@/components/JobBrowser";
+import { SearchBox } from "@/components/SearchBox";
 import { getCounters, getHomeCounts, getRoleCounts, parseParams } from "@/lib/queries";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -72,7 +73,7 @@ export default async function Home({ searchParams }: Props) {
     <>
       {/* Search banner */}
       <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-        <div className="hero-band overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-14">
+        <div className="hero-band relative z-10 rounded-3xl px-6 py-10 sm:px-10 sm:py-14">
           <div className="grid items-end gap-10 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
@@ -82,25 +83,9 @@ export default async function Home({ searchParams }: Props) {
                 Fresh openings from {nf.format(counters.companies)}+ startups, product companies and MNCs hiring in India, straight from their own career pages. Apply
                 early, while the applicant list is still short.
               </p>
-              <form action="/" method="get" role="search" className="mt-7 max-w-2xl">
-                <div className="flex gap-2 rounded-2xl bg-white p-1.5 shadow-lift">
-                  <label className="relative min-w-0 flex-1">
-                    <span className="sr-only">Search jobs</span>
-                    <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6a668e]" />
-                    <input
-                      type="search"
-                      name="q"
-                      maxLength={100}
-                      placeholder="What job are you looking for?"
-                      className="h-12 w-full rounded-xl border-0 bg-transparent pl-11 pr-3 text-base text-[#1f1b4d] outline-none placeholder:text-[#8a86a8] focus-visible:outline-none"
-                      style={{ background: "transparent", border: 0 }}
-                    />
-                  </label>
-                  <button type="submit" className="btn-primary h-12 rounded-xl px-6 font-bold">
-                    Search
-                  </button>
-                </div>
-              </form>
+              <div className="mt-7 max-w-2xl">
+                <SearchBox action="/" size="lg" shortcut placeholder="Job title or skill" />
+              </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 {QUICK.map(([label, href]) => (
                   <Link key={href} href={href} className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-hero-ink transition hover:bg-white/20">
@@ -179,7 +164,7 @@ export default async function Home({ searchParams }: Props) {
         <h2 id="latest-h" className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Latest jobs
         </h2>
-        <JobBrowser params={params} basePath="/" />
+        <JobBrowser params={params} basePath="/" searchShortcut={false} />
       </section>
     </>
   );

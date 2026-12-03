@@ -416,3 +416,17 @@ export const getHomeCounts = unstable_cache(
   ["home-counts"],
   { revalidate: 600 },
 );
+
+/** Jobs by slug, for the visitor's saved list (open or closed, never rejected). */
+export async function jobsBySlugs(slugs: string[]): Promise<JobListItem[]> {
+  const clean = [...new Set(slugs.filter((s) => /^[a-z0-9-]{3,120}$/.test(s)))].slice(0, 50);
+  if (!clean.length) return [];
+  const db = getHttpDb();
+  const rows = await db
+    .select(jobListColumns)
+    .from(jobs)
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(and(inArray(jobs.slug, clean), ne(jobs.status, "rejected")))
+    .limit(50);
+  return rows.map(toListItem);
+}

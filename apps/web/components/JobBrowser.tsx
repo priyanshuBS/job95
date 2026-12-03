@@ -45,11 +45,14 @@ export async function JobBrowser({
   basePath,
   hidden = [],
   telegramStart,
+  searchShortcut = true,
 }: {
   params: ListParams;
   basePath: string;
   hidden?: Array<keyof ListParams>;
   telegramStart?: string;
+  /** Let "/" focus this list's search box (off when the page has its own main search). */
+  searchShortcut?: boolean;
 }) {
   const [{ jobs, nextCursor }, total, roleCounts, homeCounts] = await Promise.all([listJobs(params), countJobs(params), getRoleCounts(), getHomeCounts()]);
   const ctx = filterContext(params, basePath, hidden);
@@ -90,7 +93,7 @@ export async function JobBrowser({
       </div>
 
       <div className="min-w-0 space-y-4">
-        <SearchBar params={params} ctx={ctx} />
+        <SearchBar params={params} ctx={ctx} shortcut={searchShortcut} />
         <MobileFilters params={params} ctx={ctx} />
         <ResultBar total={total} ctx={ctx} />
 

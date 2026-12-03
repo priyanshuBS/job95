@@ -128,6 +128,8 @@ describe("role", () => {
     ["Customer Success Manager", "non_tech", "other"],
     ["Senior Executive Assistant - EPD Leadership", "non_tech", "other"],
     ["Chief of Staff, Engineering", "non_tech", "other"],
+    ["Process Associate", "non_tech", "other"],
+    ["Customer Service Executive - Voice Process", "non_tech", "other"],
   ];
   it.each(cases)("%s → %s/%s", (title, cat, fam) => {
     expect(classifyRole(title)).toEqual({ category: cat, family: fam });

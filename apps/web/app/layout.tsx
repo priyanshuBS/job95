@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google";
 import Link from "next/link";
 import { TelegramIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
+import { BackToTop, SavedLink } from "@/components/Saved";
 import { THEME_INIT_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
 import { FEATURES, SITE_NAME, TAGLINE, contactEmail, siteUrl, telegramBotUrl, telegramChannelUrl } from "@/lib/site";
 import "./globals.css";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-2">
+              <SavedLink />
               <ThemeToggle />
               <a href={telegramBotUrl()} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition">
                 <TelegramIcon />
@@ -77,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
 
         <main id="main">{children}</main>
+        <BackToTop />
 
         <footer className="mt-24 border-t border-line bg-bg-2">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">

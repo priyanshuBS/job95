@@ -13,6 +13,7 @@ import {
 import type { JobListItem } from "@/lib/queries";
 import { safeExternalUrl } from "@/lib/site";
 import { ArrowUpRight, BriefcaseIcon, CapIcon, PinIcon, WalletIcon } from "./Icons";
+import { SaveButton } from "./Saved";
 
 type Tone = "fresh" | "hot" | "saffron" | "sky" | "violet" | "primary" | "plain";
 
@@ -89,26 +90,27 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
 
   return (
     <article className="group relative rounded-2xl border border-line bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift sm:p-5">
-      <div className="flex gap-4">
-        <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <H className="text-[17px] font-extrabold leading-snug tracking-tight sm:text-lg">
-                <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-saffron group-hover:decoration-2 group-hover:underline-offset-4">
-                  {job.title}
-                </Link>
-              </H>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-muted">
-                <Link href={`/companies/${job.companySlug}`} className="relative z-10 font-semibold text-fg-soft hover:text-saffron-text">
-                  {job.companyName}
-                </Link>
-                {type && <span>· {type}</span>}
-                {job.isHot && <Badge tone="hot" className="ml-1">Recently funded</Badge>}
-              </p>
-            </div>
-            <AgePill job={job} />
-          </div>
+      {/* Company row: logo, name, age. The title below gets the full card width. */}
+      <div className="flex items-center gap-3">
+        <CompanyLogo name={job.companyName} logoUrl={job.logoUrl} size={40} />
+        <p className="min-w-0 flex-1 text-sm leading-tight">
+          <Link href={`/companies/${job.companySlug}`} className="relative z-10 block truncate font-bold text-fg-soft hover:text-saffron-text">
+            {job.companyName}
+          </Link>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+            {type || "Company"}
+            {job.isHot && <Badge tone="hot">Recently funded</Badge>}
+          </span>
+        </p>
+        <AgePill job={job} />
+      </div>
+      <div className="mt-3">
+        <div className="min-w-0">
+          <H className="text-[17px] font-extrabold leading-snug tracking-tight sm:text-lg">
+            <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0 after:rounded-2xl visited:text-muted group-hover:underline group-hover:decoration-saffron group-hover:decoration-2 group-hover:underline-offset-4">
+              {job.title}
+            </Link>
+          </H>
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] text-fg-soft">
             <Fact icon={<PinIcon />}>{locText}</Fact>
@@ -135,6 +137,7 @@ export function JobCard({ job, headingLevel = 2 }: { job: JobListItem; headingLe
               {skills.length > 4 && <span className="text-xs font-semibold text-muted">+{skills.length - 4} more</span>}
             </div>
             <div className="relative z-10 flex items-center gap-1">
+              <SaveButton slug={job.slug} title={job.title} />
               <Link href={`/jobs/${job.slug}`} className="hidden rounded-full px-3 py-1.5 text-[13px] font-bold text-fg-soft hover:text-fg sm:inline-flex">
                 View details
               </Link>

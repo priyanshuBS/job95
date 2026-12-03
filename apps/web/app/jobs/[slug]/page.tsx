@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CITIES, COMPANY_TYPE_LABEL, ROLE_FAMILY_LABELS, experienceLabel, formatSalaryInr, freshnessDate, locationLabel, timeAgo, withUtm, type RoleFamily } from "@job95/core";
 import { ArrowUpRight, BellIcon, BuildingIcon, CapIcon, ClockIcon, PinIcon, ShieldIcon, WalletIcon } from "@/components/Icons";
 import { AgePill, Badge, CompanyLogo, JobCard } from "@/components/JobCard";
+import { CopyShare, SaveButton } from "@/components/Saved";
 import { getJob, similarJobs, type JobDetail } from "@/lib/queries";
 import { safeExternalUrl, siteUrl, telegramBotUrl } from "@/lib/site";
 
@@ -257,6 +258,18 @@ export default async function JobPage({ params }: Props) {
                 Apply on {job.companyName} <ArrowUpRight className="h-4 w-4" />
               </a>
               <p className="mt-3 text-center text-xs text-muted">Opens the official careers page · Free, always</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2 border-t border-line pt-4">
+                <SaveButton slug={job.slug} title={job.title} variant="full" />
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`${job.title} at ${job.companyName}: ${siteUrl()}/jobs/${job.slug}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-bold transition hover:border-saffron"
+                >
+                  WhatsApp
+                </a>
+                <CopyShare url={`${siteUrl()}/jobs/${job.slug}`} title={`${job.title} at ${job.companyName}`} />
+              </div>
             </div>
           )}
 

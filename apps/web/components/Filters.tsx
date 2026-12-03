@@ -3,7 +3,8 @@ import { CITIES, ROLE_FAMILY_LABELS, type RoleFamily } from "@job95/core";
 import { FAMILY_VALUES, toQuery, type ListParams } from "@/lib/queries";
 import { FEATURES } from "@/lib/site";
 import { AutoSubmitForm } from "./AutoSubmitForm";
-import { SearchIcon, SlidersIcon, XIcon } from "./Icons";
+import { SlidersIcon, XIcon } from "./Icons";
+import { SearchBox } from "./SearchBox";
 
 export const EXP_LABEL: Record<string, string> = { fresher: "Fresher", "0-2": "0–2 yrs", "2-5": "2–5 yrs", "5-10": "5–10 yrs", "10+": "10+ yrs" };
 export const TYPE_LABEL: Record<string, string> = { startup: "Startups", product: "Product companies", mnc: "MNCs", service: "IT services" };
@@ -22,32 +23,12 @@ function hrefFor(ctx: Ctx, key: keyof ListParams, value: string | boolean | unde
 
 /* ---------------------------------------------------------------- search */
 
-export function SearchBar({ params, ctx }: { params: ListParams; ctx: Ctx }) {
+export function SearchBar({ params, ctx, shortcut = true }: { params: ListParams; ctx: Ctx; shortcut?: boolean }) {
   // Keep the other active filters when searching.
-  const keep = Object.entries(ctx.visible).filter(([k, v]) => k !== "q" && k !== "cursor" && v !== undefined && v !== false && v !== "");
-  return (
-    <AutoSubmitForm action={ctx.action}>
-      {keep.map(([k, v]) => (
-        <input key={k} type="hidden" name={k} value={v === true ? "1" : String(v)} />
-      ))}
-      <div className="flex gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 shadow-card focus-within:border-saffron">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">Search jobs</span>
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            name="q"
-            defaultValue={params.q}
-            placeholder="Search role, company or skill: “SDE 1”, “golang”, “Razorpay”"
-            className="h-11 w-full rounded-xl border-0 bg-transparent pl-11 pr-3 text-[15px] outline-none placeholder:text-muted focus-visible:outline-none"
-          />
-        </label>
-        <button type="submit" className="btn-primary h-11 rounded-xl px-5 text-sm font-bold">
-          Search
-        </button>
-      </div>
-    </AutoSubmitForm>
-  );
+  const keep = Object.entries(ctx.visible)
+    .filter(([k, v]) => k !== "q" && k !== "cursor" && v !== undefined && v !== false && v !== "")
+    .map(([k, v]) => [k, v === true ? "1" : String(v)] as [string, string]);
+  return <SearchBox action={ctx.action} defaultQuery={params.q ?? ""} hidden={keep} shortcut={shortcut} placeholder="Search role, skill or company" />;
 }
 
 /* ------------------------------------------------------- active pills */
